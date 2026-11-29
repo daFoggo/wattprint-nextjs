@@ -4,7 +4,7 @@ Shortcuts and deferred findings. Each entry: what, why it was left, when to pay 
 
 ## Open
 
-### Quyền riêng tư: phần còn hoãn (2026-11-28, nhánh backend `feat/privacy-load-data`)
+### Quyền riêng tư: phần còn hoãn (2026-11-28)
 
 Chi tiết: wattprint-backend `docs/evidence/privacy.md` mục "Chưa làm", `docs/evidence/privacy/attacks.md` "Còn mở".
 

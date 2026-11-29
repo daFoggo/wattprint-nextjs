@@ -3,6 +3,7 @@
 Dashboard và trang giới thiệu của WattPrint: Next.js 16 và React 19 trong monorepo pnpm + Turborepo, giao diện shadcn/ui và Hairline UI, đăng nhập bằng Keycloak, dữ liệu từ backend FastAPI.
 
 - Backend: repo `wattprint-backend` (https://github.com/daFoggo/wattprint-backend). Web cần backend đang chạy (API ở `:11093`, Keycloak ở `:11095`).
+- [Bàn giao WattPrint](docs/handoff.md): các repo và thứ tự khởi động.
 - Quy ước dự án nằm ở [docs/](docs/); mục lục ở [AGENTS.md](AGENTS.md).
 
 ## Kiến trúc
