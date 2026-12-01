@@ -25,7 +25,7 @@ import { answerState } from "../moods"
 import type { DataTier } from "../schemas"
 import { citedSegments, plainText } from "../text"
 import type { AssistantMessage } from "../threads"
-import { speechUrl } from "../voice"
+import { speechUrl, VOICE_SUSPENDED } from "../voice"
 import { useCopilot } from "./copilot-provider"
 import { SentOutside } from "./sent-outside"
 import { WappiAvatar } from "./wappi-avatar"
@@ -63,10 +63,11 @@ export function UserMessage({ text }: { text: string }) {
 
 /** Reads the answer aloud in Wappi's voice (backend text to speech, streamed), and stops it on a second press. */
 function SpeakButton({ messageId }: { messageId: string }) {
-  const t = useTranslations("copilot.message")
+  const t = useTranslations("copilot")
   const locale = useLocale()
   const { consents, askConsent } = useCopilot()
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle")
+  const [suspended, setSuspended] = useState(false)
   const audio = useRef<HTMLAudioElement>(null)
   const release = () => {
     const player = audio.current
@@ -78,6 +79,11 @@ function SpeakButton({ messageId }: { messageId: string }) {
     player.load()
   }
   useEffect(() => release, [])
+  useEffect(() => {
+    if (!suspended) return
+    const timer = setTimeout(() => setSuspended(false), 4000)
+    return () => clearTimeout(timer)
+  }, [suspended])
   const stop = () => {
     release()
     setState("idle")
@@ -91,26 +97,39 @@ function SpeakButton({ messageId }: { messageId: string }) {
     player.play().catch(() => audio.current === player && stop())
   }
   const busy = state !== "idle"
-  const label = busy ? t("stopSpeaking") : t("speak")
+  const label = busy ? t("message.stopSpeaking") : t("message.speak")
   return (
-    <Tooltip content={label}>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={label}
-        aria-pressed={busy}
-        // Reading aloud sends the answer's text to the voice provider: the voice yes comes first.
-        onClick={() =>
-          busy ? stop() : consents?.voice ? play() : askConsent("voice", play)
-        }
-      >
-        {busy ? (
-          <IconPlayerStopFilled aria-hidden className="size-4" />
-        ) : (
-          <IconVolume aria-hidden className="size-4" />
-        )}
-      </Button>
-    </Tooltip>
+    <>
+      <Tooltip content={label}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={label}
+          aria-pressed={busy}
+          // Reading aloud sends the answer's text to the voice provider: the voice yes comes first.
+          onClick={() =>
+            VOICE_SUSPENDED
+              ? setSuspended(true)
+              : busy
+                ? stop()
+                : consents?.voice
+                  ? play()
+                  : askConsent("voice", play)
+          }
+        >
+          {busy ? (
+            <IconPlayerStopFilled aria-hidden className="size-4" />
+          ) : (
+            <IconVolume aria-hidden className="size-4" />
+          )}
+        </Button>
+      </Tooltip>
+      {suspended ? (
+        <span role="status" className="text-xs text-muted-foreground">
+          {t("voice.suspended")}
+        </span>
+      ) : null}
+    </>
   )
 }
 

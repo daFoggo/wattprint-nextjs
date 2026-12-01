@@ -153,6 +153,7 @@
       "noSpeech": "Didn't hear you"
     },
     "unavailable": "Voice is not available (the service is not set up).",
+    "suspended": "Voice is suspended until a new provider is added. You can still type to ask Wappi.",
     "failed": "Didn't catch that; try again."
   },
   "suggestions": {
@@ -206,9 +207,9 @@
       "title": "Let Wappi use an outside AI?",
       "description": "To answer, Wappi asks an outside AI service. Here is what gets sent.",
       "what": "Your question, the open conversation and the figures about your home's electricity needed to answer, at your home's level of detail (daily or hourly).",
-      "to": "OpenRouter, a service that passes the question to an AI model. When OpenRouter is down, the provider AstralX answers instead.",
-      "where": "OpenRouter is outside Vietnam. Where AstralX processes it, and whether it passes it on to anyone else, is not yet confirmed.",
-      "note": "WattPrint asks OpenRouter to use only processors that keep nothing and do not train on the data. This request cannot yet be made to AstralX.",
+      "to": "OpenRouter, a service that passes the question to an AI model.",
+      "where": "OpenRouter is outside Vietnam.",
+      "note": "WattPrint asks OpenRouter to use only processors that keep nothing and do not train on the data. Before 2 December 2026, when OpenRouter was down, the provider AstralX answered instead, without this request; where AstralX processed it, and whether it passed it on to anyone else, is not confirmed.",
       "who": "The WattPrint team.",
       "off": "In Settings. Once off, Wappi stops answering until you agree again."
     },
@@ -216,9 +217,9 @@
       "title": "Let Wappi listen and read aloud?",
       "description": "Your voice is sent to an outside service to turn it into text and read answers aloud.",
       "what": "A recording of your voice, and the text of the answer to be read aloud. What you said, once turned into text and sent to Wappi, is handled like a typed question.",
-      "to": "The provider AstralX: speech to text, and reading answers aloud.",
-      "where": "At the provider AstralX. Where they process it, and whether they pass it on to anyone else, is not yet confirmed.",
-      "note": "Personal details cannot be hidden in a recording: whatever you say, such as a phone number or address, is sent as it is.",
+      "to": "No one for now: voice is suspended until a new provider is added, and you will be asked again before anything is sent.",
+      "where": "Nothing is sent while voice is suspended.",
+      "note": "Personal details cannot be hidden in a recording: whatever you say, such as a phone number or address, is sent as it is. Before 2 December 2026, voice went through the provider AstralX; where they processed it, and whether they passed it on to anyone else, is not confirmed.",
       "who": "The WattPrint team.",
       "off": "In Settings. Once off, the microphone and voice mode stop working."
     },
@@ -232,7 +233,7 @@
       "body": "Wappi has sent nothing. Try again in a few minutes."
     }
   },
-  "notice": "Your question and the figures needed to answer it go to OpenRouter (outside Vietnam), or to AstralX when OpenRouter is down.",
+  "notice": "Your question and the figures needed to answer it go to OpenRouter (outside Vietnam).",
   "sent": {
     "title": "Sent outside",
     "to": "Sent to",

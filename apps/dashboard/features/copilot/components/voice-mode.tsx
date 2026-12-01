@@ -13,7 +13,12 @@ import {
 } from "@workspace/ui/components/hairline/voice-session"
 import { VoiceTalk } from "@workspace/ui/components/hairline/voice-talk"
 
-import { speechUrl, transcribeAudio, VoiceError } from "../voice"
+import {
+  speechUrl,
+  transcribeAudio,
+  VOICE_SUSPENDED,
+  VoiceError,
+} from "../voice"
 import { useCopilot } from "./copilot-provider"
 import { MOODS } from "../moods"
 import { WappiAvatar, useWappiState } from "./wappi-avatar"
@@ -108,36 +113,48 @@ export function VoiceMode({
     <div className="flex flex-1 flex-col items-center justify-center gap-8 px-4 py-8 text-center">
       <div className="flex max-w-sm flex-col items-center gap-2">
         <h2 className="text-lg font-medium">{t("voice.title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("voice.hint")}</p>
+        <p className="text-sm text-muted-foreground">
+          {t(VOICE_SUSPENDED ? "voice.suspended" : "voice.hint")}
+        </p>
       </div>
-      <VoiceTalk
-        visual={
-          <div
-            role="img"
-            aria-label={t("name")}
-            className="relative flex items-center justify-center"
-            style={{ width: size, height: size }}
-          >
-            <DitherHorizon
-              state={session.state}
-              getLevel={session.getLevel}
-              getSpectrum={session.getSpectrum}
-              shape="card"
-              colors={FIELD}
-            />
-            <span ref={body} className="relative">
-              <WappiAvatar
-                size={Math.round(size * 0.56)}
-                state={faces[session.phase]}
-                live
-              />
-            </span>
-          </div>
+      {/* Suspended: Wappi shows, but neither its button nor Wappi itself starts the microphone. */}
+      <div
+        inert={VOICE_SUSPENDED}
+        className={
+          VOICE_SUSPENDED
+            ? "flex flex-col items-center gap-8 opacity-50"
+            : "contents"
         }
-        label={t("name")}
-        labels={labels}
-        session={session}
-      />
+      >
+        <VoiceTalk
+          visual={
+            <div
+              role="img"
+              aria-label={t("name")}
+              className="relative flex items-center justify-center"
+              style={{ width: size, height: size }}
+            >
+              <DitherHorizon
+                state={session.state}
+                getLevel={session.getLevel}
+                getSpectrum={session.getSpectrum}
+                shape="card"
+                colors={FIELD}
+              />
+              <span ref={body} className="relative">
+                <WappiAvatar
+                  size={Math.round(size * 0.56)}
+                  state={faces[session.phase]}
+                  live
+                />
+              </span>
+            </div>
+          }
+          label={t("name")}
+          labels={labels}
+          session={session}
+        />
+      </div>
       <Button
         variant="ghost"
         size="sm"
