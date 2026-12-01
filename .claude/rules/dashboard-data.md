@@ -16,5 +16,5 @@ Source of truth: docs/adding-a-feature.md §1–4, §8 and docs/data-fetching.md
 - Authorize next to the data (`requirePermission` / `verifySession` in the query or action), never in a layout.
 - Actions are public endpoints: authorize → Zod-validate → write → `updateTag` → `redirect`.
 - Per-user data: `"use cache: private"`. Never a token, email or other secret as a cache argument or tag; use stable ids.
-- Prefer `io()` over `connection()`; today's date via `getToday()` (`lib/clock.ts`), never a bare `new Date()` in a cached scope.
+- Prefer `io()` over `connection()`; read the clock once after `await io()` (`getOverview` in `features/energy/queries.ts`), never a bare `new Date()` in a cached scope.
 - New logic in schemas/server/actions gets a Vitest case in `features/<name>/__tests__/` (`vi.mock("server-only", () => ({}))`).

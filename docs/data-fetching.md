@@ -4,7 +4,7 @@ How `apps/dashboard` reads data, caches it and changes it. Written against **Nex
 `cacheComponents: true` and `partialPrefetching: true` ([next.config.ts](../apps/dashboard/next.config.ts)).
 Sources are the docs shipped with the package (`apps/dashboard/node_modules/next/dist/docs/01-app/`, written `DOCS/` below);
 re-read them after upgrading Next. Authentication details live in [authentication.md](authentication.md).
-Advanced production extensions (distributed cache, large file uploads, SSE, telemetry and instant-navigation tests) live in [advanced-patterns.md](advanced-patterns.md).
+Advanced production extensions (large file uploads, SSE, telemetry and instant-navigation tests) live in [advanced-patterns.md](advanced-patterns.md).
 
 Performance work (growing the static shell, prefetch tuning, instant-navigation tests) is summarized in
 [section 9](#9-navigation-and-prefetching-optimization) and treated separately in [advanced-patterns.md](advanced-patterns.md).
@@ -28,8 +28,8 @@ fix cards (`DOCS/02-guides/instant-navigation.md`). `<Suspense>` alone does not 
 `"use cache"`, or call `await io()` (from `next/cache`) first so it runs per request (`DOCS/03-api-reference/04-functions/io.md`).
 Prefer `io()` over `connection()`: `connection()` waits for a real request and also blocks prefetches; `io()` resolves
 immediately inside cache scopes and at request time, and only suspends while prerendering.
-`io()` outside a cache scope still keeps everything after it out of the App Shell (prefetch), so a clock read that feeds
-per-user reads goes in `"use cache: private"` instead (`lib/clock.ts` `getToday`): request-time, prefetchable, never shared.
+`io()` outside a cache scope still keeps everything after it out of the App Shell (prefetch), so call it late and behind `<Suspense>`.
+The repo reads the clock in one place, `getOverview` (`apps/dashboard/features/energy/queries.ts`): `await io()` after the session read, then `Date.now()`, deduped by `React.cache`. It is not `"use cache: private"`, because its session check joined the page's own session read from inside the cache scope and hung until the use-cache timeout.
 
 ## 2. Where code lives
 
@@ -105,7 +105,7 @@ A read that needs another's result (`getPlaylists(artist.id)`) is sequential by 
 
 Each sequential `await` that hits the network costs one round trip: ~5 ms to a local API, ~150 ms to a far database.
 Count them per page. A value most reads need first (the user's timezone for "today") is best carried in the session
-token (`getCalendar()`), and a not-found check can run alongside the reads it guards
+token (`session.calendar`), and a not-found check can run alongside the reads it guards
 ([providers.md §5](providers.md#5-latency-what-was-measured-and-what-to-do)).
 
 **Preload** when a known input is available before other blocking work: call the read without `await` (`void getItem(id)`)
@@ -246,7 +246,7 @@ Two options (`DOCS/02-guides/authentication-with-cache-components.md`):
 
 Stores entries in a remote cache handler (`cacheHandlers.remote` in `next.config.ts`) shared by every instance. Worth it only
 for request-time content with a high hit rate (rate-limited or slow upstreams); key on low-cardinality values (category,
-language), never on user ids. It cannot nest with `private` in either direction. See [advanced-patterns.md](advanced-patterns.md#2-distributed-remote-cache-cachehandlers--redis--upstash) for Redis implementation details. Not configured in this repo.
+language), never on user ids. It cannot nest with `private` in either direction. Not configured in this repo.
 
 ### 5.4 What not to use
 
@@ -430,7 +430,7 @@ Summary only; tuning is a separate task.
 - [ ] Reads throw on failure; `apiFetch` responses are Zod-parsed into DTOs.
 - [ ] Every action: `verifySession`, Zod, ownership check, minimal return, expected errors as values, others rethrown.
 - [ ] Every write invalidates what it changed (`updateTag` for the user's own change).
-- [ ] Clock and random values are cached (`"use cache: private"` when per request, like `getToday`) or behind `io()`.
+- [ ] Clock and random values come after `io()` (as in `getOverview`) or inside a cache scope.
 - [ ] Links to pages that read `searchParams` / `params` use `prefetch`.
 - [ ] Filters and pagination live in URL search params and render on the server; no client data library (rule in 7.3).
 - [ ] Client data: promise + `use()`; instant feedback with `useOptimistic` / `useTransition` / `useActionState`.

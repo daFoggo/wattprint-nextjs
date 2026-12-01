@@ -116,7 +116,7 @@ Add things only when data asks for them: a failing instant test or a measured co
 - **Eager `prefetch` on the home tiles**: measured on a full home scroll, total prefetches rose from 22-23 to 35 on desktop (1.56x) and from 17 to 29 on mobile (1.7x), including 12 uncacheable `Next-Router-Prefetch: 2` renders (the comparison is the same page with default-link tiles, not the Task 3 baseline). Tiles stay on the default link; their locked navigation shows the fallback (see the Home tiles bullet in 1.4).
 - **Pending feedback on the search sheet**: the sheet stays open until the navigation commits (it closes on the pathname change, so the suggestion link is not unmounted mid-navigation); there is no pending indicator. A follow-up if it feels slow.
 - **The `next-partial-prefetching-optimizer` skill**: it edits code autonomously; changes here come from a measured diagnosis instead.
-- **`"use cache: remote"`**: no test or measurement needs it, and it adds a cache handler dependency (see §2).
+- **`"use cache: remote"`**: no test or measurement needs it, and it adds a cache handler dependency.
 - **`navigation()`**: no navigation-only content is needed to pass the gate.
 - **`loading.tsx`**: the `<Suspense>` fallbacks sit beside the data and are sized; a route-level `loading.tsx` would hide whole pages behind one skeleton.
 
@@ -126,162 +126,13 @@ To add it, all of these must hold: a seeded backend reachable from CI without un
 
 ---
 
-## 2. Distributed Remote Cache (`cacheHandlers` + Redis / Upstash)
+## 2. Large File & Media Uploads (Presigned URL Architecture)
 
-### 2.1 Why and When
-The default cache store in Next.js 16 is an in-memory LRU cache limited to 50 MB (`cacheMaxMemorySize`).
-In serverless environments (Vercel, AWS Lambda) or multi-container clusters (Docker/Kubernetes):
-- Memory is ephemeral and isolated per container/instance.
-- In-memory entries do not survive serverless container restarts or scale-out events.
-
-`"use cache: remote"` combined with `cacheHandlers` in `next.config.ts` delegates storage to a shared external store (e.g. Redis, Keyv, DynamoDB) (`DOCS/03-api-reference/05-config/01-next-config-js/cacheHandlers.md`).
-
-### 2.2 Implementing `CacheHandler`
-A custom cache handler must implement the 5 required methods from `next/cache`:
-`get`, `set`, `refreshTags`, `getExpiration`, `updateTags`.
-
-> [!IMPORTANT]
-> - `entry.value` arrives as a `ReadableStream<Uint8Array>`. It can only be consumed once. Do NOT store the stream directly; buffer the bytes into your storage.
-> - On every `get()` hit, wrap the stored bytes in a **fresh** `new ReadableStream()`.
-> - Never store tokens, passwords, or PII in `cacheKey` or tags.
-
-```ts
-// apps/dashboard/cache-handlers/redis-handler.js
-const { createClient } = require('redis')
-
-const client = createClient({ url: process.env.REDIS_URL })
-client.connect().catch((err) => console.error('Redis Cache Handler error:', err))
-
-const localTagTimestamps = new Map()
-
-module.exports = {
-  async get(cacheKey, softTags) {
-    try {
-      const raw = await client.get(`cache:${cacheKey}`)
-      if (!raw) return undefined
-
-      const data = JSON.parse(raw)
-
-      // Reconstruct single-use ReadableStream over stored base64 bytes
-      return {
-        value: new ReadableStream({
-          start(controller) {
-            controller.enqueue(Buffer.from(data.value, 'base64'))
-            controller.close()
-          },
-        }),
-        tags: data.tags,
-        stale: data.stale,
-        timestamp: data.timestamp,
-        expire: data.expire,
-        revalidate: data.revalidate,
-      }
-    } catch {
-      // Safe fallback on cache failure: return undefined to trigger dynamic render
-      return undefined
-    }
-  },
-
-  async set(cacheKey, pendingEntry) {
-    const entry = await pendingEntry
-    const reader = entry.value.getReader()
-    const chunks = []
-
-    try {
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        chunks.push(value)
-      }
-    } finally {
-      reader.releaseLock()
-    }
-
-    const buffer = Buffer.concat(chunks.map((c) => Buffer.from(c)))
-
-    await client.set(
-      `cache:${cacheKey}`,
-      JSON.stringify({
-        value: buffer.toString('base64'),
-        tags: entry.tags,
-        stale: entry.stale,
-        timestamp: entry.timestamp,
-        expire: entry.expire,
-        revalidate: entry.revalidate,
-      }),
-      { EX: entry.expire } // Redis TTL
-    )
-  },
-
-  async refreshTags() {
-    // Sync invalidated tags from Redis before serving cache entries
-    const tagKeys = await client.sMembers('revalidated-tags')
-    if (tagKeys.length > 0) {
-      const values = await client.mGet(tagKeys.map((k) => `tag:${k}`))
-      for (let i = 0; i < tagKeys.length; i++) {
-        localTagTimestamps.set(tagKeys[i], Number(values[i]))
-      }
-    }
-  },
-
-  async getExpiration(tags) {
-    const timestamps = tags.map((t) => localTagTimestamps.get(t) || 0)
-    return Math.max(...timestamps, 0)
-  },
-
-  async updateTags(tags, durations) {
-    const now = Date.now()
-    const pipeline = client.multi()
-    for (const tag of tags) {
-      pipeline.set(`tag:${tag}`, String(now))
-      pipeline.sAdd('revalidated-tags', tag)
-      localTagTimestamps.set(tag, now)
-    }
-    await pipeline.exec()
-  },
-}
-```
-
-### 2.3 Configuration in `next.config.ts`
-```ts
-// apps/dashboard/next.config.ts
-import type { NextConfig } from 'next'
-
-const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
-  cacheHandlers: process.env.REDIS_URL
-    ? {
-        remote: require.resolve('./cache-handlers/redis-handler.js'),
-      }
-    : undefined,
-}
-
-export default nextConfig
-```
-
-### 2.4 Code Directive Usage
-```ts
-// features/reports/queries.ts
-import { cacheLife, cacheTag } from 'next/cache'
-
-export async function getAggregatedReport(dateRange: string) {
-  'use cache: remote'
-  cacheTag('reports:aggregated')
-  cacheLife('hours')
-  return fetchExpensiveReportFromBackend(dateRange)
-}
-```
-
----
-
-## 3. Large File & Media Uploads (Presigned URL Architecture)
-
-### 3.1 Constraints
+### 2.1 Constraints
 - Next.js Server Actions have a default body limit (`serverActions.bodySizeLimit: '1mb'`).
 - Streaming large payloads (10 MB – 1 GB+) through Node.js or serverless instances exhausts memory, blocks the event loop, and causes timeout failures.
 
-### 3.2 The Presigned Direct Upload Pattern
+### 2.2 The Presigned Direct Upload Pattern
 To preserve high performance and keep the DAL boundaries clean:
 1. **Request Upload Ticket**: Client Component calls a Server Action to request a presigned URL.
 2. **Authorize & Sign**: Server Action validates session (`verifySession`), checks authorization, enforces MIME type / max file size via Zod, and requests a Presigned PUT URL from storage (S3 / Cloudflare R2).
@@ -314,14 +165,14 @@ sequenceDiagram
 
 ---
 
-## 4. Real-time Streaming & Live Data (SSE & Channels)
+## 3. Real-time Streaming & Live Data (SSE & Channels)
 
-### 4.1 Server-Sent Events (SSE) Route Handler
+### 3.1 Server-Sent Events (SSE) Route Handler
 When a feature requires live updates without installing heavy client libraries, Server-Sent Events (SSE) can be implemented in a Route Handler.
 
 > [!NOTE]
 > **Why `connection()` here instead of `io()`?**
-> In normal Server Components and queries, the repo rule is **prefer `io()` from `next/cache`** because `io()` allows prefetching and works inside `"use cache: private"`. Values that per-user reads depend on (the DAL's `getSession`, `getToday` in `lib/clock.ts`) go one step further and are `"use cache: private"` themselves, so the reads after them stay in the App Shell (data-fetching §1, §4.3).
+> In normal Server Components and queries, the repo rule is **prefer `io()` from `next/cache`** because `io()` allows prefetching and works inside `"use cache: private"`. The DAL's `getSession` is `"use cache: private"`, so the reads after it stay in the App Shell. The clock is read once per request in `getOverview` (`features/energy/queries.ts`) after `await io()` (data-fetching §1).
 > However, an SSE Route Handler is one of the rare legitimate use cases for `connection()` from `next/server`: you **must wait for a real user request** and **deliberately block prefetching** (`DOCS/03-api-reference/04-functions/io.md`). You never want a `<Link>` hover or prefetch to trigger an open, persistent event stream and leak server connections.
 
 ```ts
@@ -365,7 +216,7 @@ export async function GET(request: Request) {
 }
 ```
 
-### 4.2 Revalidating Server Components from Real-time Events
+### 3.2 Revalidating Server Components from Real-time Events
 When a real-time event arrives on the client (via SSE), instead of keeping parallel state in React state:
 1. Call `router.refresh()`.
 2. Next.js re-executes the route's Server Components in the background.
@@ -373,9 +224,9 @@ When a real-time event arrives on the client (via SSE), instead of keeping paral
 
 ---
 
-## 5. Observability, Background Tasks & Error Telemetry
+## 4. Observability, Background Tasks & Error Telemetry
 
-### 5.1 Non-blocking Work with `after()`
+### 4.1 Non-blocking Work with `after()`
 `after()` (from `next/server`) schedules asynchronous work to run **after** the response stream has completed (`DOCS/03-api-reference/04-functions/after.md`).
 Use it for audit logs, analytics, and notification dispatch without delaying the user's paint:
 
@@ -407,7 +258,7 @@ export async function updateItemAction(itemId: string, note: string) {
 }
 ```
 
-### 5.2 Centralized Server Error Tracking with `instrumentation.ts`
+### 4.2 Centralized Server Error Tracking with `instrumentation.ts`
 Next.js 16 provides the `onRequestError` export in `instrumentation.ts` to capture unhandled errors across Server Components, Route Handlers, Server Actions, and Proxy (`DOCS/03-api-reference/03-file-conventions/instrumentation.md`):
 
 ```ts
@@ -451,10 +302,9 @@ export const onRequestError: Instrumentation.onRequestError = async (
 
 ---
 
-## 6. Production Architecture Checklist
+## 5. Production Architecture Checklist
 
 - [ ] **E2E Regressions**: High-value flows (e.g. Dashboard, Case Lists) have `@next/playwright` `instant()` test coverage.
-- [ ] **Distributed Cache**: If deploying on multi-instance serverless/containers, `cacheHandlers.remote` is connected to Redis/Upstash.
 - [ ] **File Uploads**: Files larger than 1 MB bypass Server Actions and use presigned direct-to-storage URLs.
 - [ ] **Live Data**: SSE handlers call `await connection()` and coordinate with `router.refresh()`.
 - [ ] **Telemetry**: Server Actions offload audit logs to `after()`; server crashes are captured in `instrumentation.ts` via `onRequestError`.

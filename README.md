@@ -2,7 +2,7 @@
 
 Dashboard và trang giới thiệu của WattPrint: Next.js 16 và React 19 trong monorepo pnpm + Turborepo, giao diện shadcn/ui và Hairline UI, đăng nhập bằng Keycloak, dữ liệu từ backend FastAPI.
 
-- Backend: repo `wattprint-backend` (https://github.com/daFoggo/wattprint-backend). Web cần backend đang chạy (API ở `:11093`, Keycloak ở `:11095`).
+- Backend: repo GitHub `wattprint-backend` (https://github.com/daFoggo/wattprint-backend), thư mục local `wattprint-fastapi`. Web cần backend đang chạy (API ở `:11093`, Keycloak ở `:11095`).
 - [Bàn giao WattPrint](docs/handoff.md): các repo và thứ tự khởi động.
 - Quy ước dự án nằm ở [docs/](docs/); mục lục ở [AGENTS.md](AGENTS.md).
 
@@ -27,18 +27,16 @@ Dashboard và trang giới thiệu của WattPrint: Next.js 16 và React 19 tron
 ![Đăng nhập](docs/diagrams/web-sign-in.svg)
 
 - Chỉ hỗ trợ `AUTH_PROVIDER=keycloak`. Token nằm trong cookie `httpOnly` (`.access`, `.refresh`, `.id`, `.pkce`); `proxy.ts` làm mới token và chuyển người chưa đăng nhập khỏi `/dashboard`. Token không bao giờ tới trình duyệt.
-- Dữ liệu: `features/<tên>/server.ts` gọi `apiFetch` (`lib/http.ts`) với Bearer token rồi kiểm bằng schema Zod; lỗi 401 từ API đưa người dùng tới `/auth/expired` để xóa cookie. Chat Wappi đi qua `/api/copilot/chat` (SSE), `/api/copilot/voice/*`.
+- Dữ liệu: `features/<tên>/server.ts` gọi `apiFetch` (`lib/http.ts`) với Bearer token rồi kiểm bằng schema Zod; lỗi 401 từ API đưa người dùng tới `/auth/expired` để xóa cookie. Chat Wappi đi qua `/api/copilot/chat` (SSE).
 - **Xem nhà demo** (không cần tài khoản): dashboard gọi `POST /demo/homes/{key}/guest` của backend với `X-Demo-Secret` (chính là `KEYCLOAK_CLIENT_SECRET`); tài khoản khách bị xóa sau khoảng một ngày.
 - Chi tiết: [docs/providers.md](docs/providers.md), [docs/authentication.md](docs/authentication.md).
 
 ## Cài đặt
 
-> Trong bản nộp, web được build và chạy bằng Docker bởi `./setup.sh` ở thư mục gốc; phần này dành cho phát triển.
-
 ### Yêu cầu
 
 - Node.js 22 (`.nvmrc`) và pnpm 11.25 (`corepack enable`; `packageManager` trong `package.json`).
-- Backend đang chạy: `docker compose up -d` trong `wattprint-backend` (API `:11093`, Keycloak `:11095`).
+- Backend đang chạy: `docker compose up -d` trong `wattprint-fastapi` (API `:11093`, Keycloak `:11095`).
 - Java 21 và Maven, chỉ khi build lại giao diện Keycloak (`pnpm --filter keycloak-theme build:jar`).
 
 ### Các bước
@@ -82,7 +80,7 @@ docker compose up -d --build
 ```bash
 pnpm check          # lint + typecheck + test (vitest) của mọi package
 pnpm build
-pnpm --filter dashboard test:e2e     # Playwright, cần BASE_URL
+pnpm --filter dashboard test:e2e     # Playwright, BASE_URL mặc định http://localhost:11092
 ```
 
 `.github/workflows/ci.yml` chạy `pnpm turbo run lint typecheck test --affected` rồi `pnpm turbo run build --affected` trên mỗi pull request và push lên `main`. Commit theo Conventional Commits (commitlint qua husky). Xem [CONTRIBUTING.md](CONTRIBUTING.md).

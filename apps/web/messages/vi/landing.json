@@ -125,11 +125,11 @@
       },
       "price": {
         "question": "Giá bao nhiêu?",
-        "answer": "WattPrint đang chuẩn bị thí điểm với 5 đến 10 hộ và chưa bán. Dự kiến là phí thuê bao hằng tháng gồm cả thiết bị, với gói thường và gói Pro có thêm Wappi."
+        "answer": "WattPrint đang chuẩn bị thí điểm với 5 đến 10 hộ và chưa bán. Dự kiến là phí thuê bao hằng tháng gồm cả thiết bị."
       },
       "wappi": {
         "question": "Wappi trả lời dựa vào đâu?",
-        "answer": "Dữ liệu điện của chính nhà bạn, thời tiết và biểu giá EVN. Con số do hệ thống tính, mô hình ngôn ngữ chỉ giải thích, và mỗi câu trả lời ghi rõ nguồn."
+        "answer": "Dữ liệu điện của chính nhà bạn, thời tiết và biểu giá EVN. Con số do hệ thống tính, mô hình ngôn ngữ chỉ giải thích, và câu trả lời có số liệu kèm nguồn của số liệu đó."
       }
     }
   },

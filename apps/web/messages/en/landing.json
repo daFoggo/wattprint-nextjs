@@ -125,11 +125,11 @@
       },
       "price": {
         "question": "What does it cost?",
-        "answer": "WattPrint is preparing a pilot with 5 to 10 homes and is not on sale yet. The plan is a monthly subscription that includes the device, in a standard plan and a Pro plan that adds Wappi."
+        "answer": "WattPrint is preparing a pilot with 5 to 10 homes and is not on sale yet. The plan is a monthly subscription that includes the device."
       },
       "wappi": {
         "question": "What does Wappi base its answers on?",
-        "answer": "Your own home's electricity data, the weather and the EVN tariff. The figures are computed by the system, the language model only explains them, and every answer names its sources."
+        "answer": "Your own home's electricity data, the weather and the EVN tariff. The figures are computed by the system, the language model only explains them, and an answer with figures lists the sources of those figures."
       }
     }
   },
