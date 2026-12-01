@@ -1,6 +1,9 @@
 import { TranscriptSchema } from "./schemas"
 
-// Voice goes through the backend (AstralX: Whisper and Wappi's voice), never the browser's speech services.
+// Voice goes through the backend, never the browser's speech services.
+
+/** No voice provider since AstralX ended (2026-12-02): the controls stay, ask for nothing and say so. */
+export const VOICE_SUSPENDED = true
 
 const MIME = [
   "audio/webm;codecs=opus",

@@ -15,7 +15,7 @@ import {
 } from "@workspace/ui/components/hairline/voice-input"
 
 import { redact, type PersonalKind } from "../privacy"
-import { record, transcribeAudio, VoiceError } from "../voice"
+import { record, transcribeAudio, VOICE_SUSPENDED, VoiceError } from "../voice"
 import { NEW, useCopilot } from "./copilot-provider"
 
 /** Dictation: the recording goes to the backend's speech to text, and its words land in the field. */
@@ -30,6 +30,10 @@ function useDictation(onText: (text: string) => void, onRefused: () => void) {
 
   const start = async () => {
     setFailed(undefined)
+    if (VOICE_SUSPENDED) {
+      setFailed("voice_suspended")
+      return setStatus("error")
+    }
     try {
       recorder.current = await record()
     } catch (error) {
@@ -85,9 +89,9 @@ export function CopilotComposer({
   const locale = useLocale()
   const { send, stop, status, active, threads, consents, askConsent } =
     useCopilot()
-  /** The microphone only after the voice invite is agreed. */
+  /** The microphone only after the voice invite is agreed (suspended: nothing is sent, so nothing to agree to). */
   const withVoice = (run: () => void) =>
-    consents?.voice ? run() : askConsent("voice", run)
+    VOICE_SUSPENDED || consents?.voice ? run() : askConsent("voice", run)
   // Each conversation keeps its own draft ("" is a new one): switching never carries text across.
   const thread = active?.id ?? ""
   const [drafts, setDrafts] = useState<Record<string, string>>({})
@@ -208,11 +212,13 @@ export function CopilotComposer({
               onStop={dictation.stop}
               onCancel={dictation.cancel}
               errorText={
-                dictation.failed === "voice_unavailable"
-                  ? t("voice.unavailable")
-                  : dictation.failed
-                    ? t("voice.failed")
-                    : undefined
+                dictation.failed === "voice_suspended"
+                  ? t("voice.suspended")
+                  : dictation.failed === "voice_unavailable"
+                    ? t("voice.unavailable")
+                    : dictation.failed
+                      ? t("voice.failed")
+                      : undefined
               }
             />
           </div>
