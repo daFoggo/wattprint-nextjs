@@ -6,7 +6,7 @@ Shortcuts and deferred findings. Each entry: what, why it was left, when to pay 
 
 ### Quyền riêng tư: phần còn hoãn (2026-11-28)
 
-Chi tiết: wattprint-backend `docs/evidence/privacy.md` mục "Chưa làm", `docs/evidence/privacy/attacks.md` "Còn mở".
+Chi tiết: wattprint-backend `docs/legal/privacy.md` mục "Chưa làm", `docs/legal/privacy/attacks.md` "Còn mở".
 
 - **Người "theo ngày": số hôm nay của từng thiết bị và tiền điện hôm nay vẫn chạy liên tục** (`/energy/devices`,
   `/billing/current`, cảnh báo `bill_*`): đọc ô ngày của `*_1d` nên chưa cắt theo mốc 6 giờ như tổng hôm nay
@@ -20,7 +20,7 @@ Quy tắc cho phần số liệu: chỉ ghi số đo thật; chỗ chưa đo th�
 | # | Việc | Ưu tiên | Khó | Hiện trạng (đã kiểm chứng trong code) |
 |---|------|---------|-----|----------------------------------------|
 | 12 | Video motion graphic giới thiệu | P3 | Vừa | Chưa có; việc ngoài code (kịch bản, dựng) |
-| 13 | ~~RAG trên tài liệu~~ | Xong (bản đầu) | Khó | Công cụ `search_documents` trên 6 tài liệu, 16 đoạn (QĐ 2892, QĐ 1279, VAT 8%, luật dữ liệu cá nhân/AI, tiết kiệm năng lượng gồm NĐ 30/2026, trích Thông tư 60/2025 về nhà thuê); embedding bge-m3 qua OpenRouter, dự phòng AstralX. Nhóm câu pháp lý 2/8 lên 8/8. Còn: toàn văn Thông tư 60/2025 (trang trả phí) và Nghị định 30/2026 (PDF ảnh, cần OCR) mới có phần trích; Nghị định 174/2025 (hướng dẫn VAT, mục 4) chỉ có bản quét, chưa nạp; lịch kiểm tra văn bản mới; đo lại ngưỡng khoảng cách khi kho lớn (xem `wattprint-backend/docs/rag-research.md`) |
+| 13 | ~~RAG trên tài liệu~~ | Xong (bản đầu) | Khó | Công cụ `search_documents` trên 6 tài liệu, 16 đoạn (QĐ 2892, QĐ 1279, VAT 8%, luật dữ liệu cá nhân/AI, tiết kiệm năng lượng gồm NĐ 30/2026, trích Thông tư 60/2025 về nhà thuê); embedding bge-m3 qua OpenRouter, dự phòng AstralX. Nhóm câu pháp lý 2/8 lên 8/8. Còn: toàn văn Thông tư 60/2025 (trang trả phí) và Nghị định 30/2026 (PDF ảnh, cần OCR) mới có phần trích; Nghị định 174/2025 (hướng dẫn VAT, mục 4) chỉ có bản quét, chưa nạp; lịch kiểm tra văn bản mới; đo lại ngưỡng khoảng cách khi kho lớn (xem `wattprint-backend/docs/wappi/rag.md`) |
 | 14 | Nhận diện tên, địa chỉ trong PII (NER) | P3 | Khó | Hiện: regex và Luhn, báo trước khi gửi ở trình duyệt, thay bằng nhãn ở backend; không nhận ra tên, địa chỉ (`shortcut:` trong `privacy.py`) |
 | 16 | Mô hình dự báo thua ở House 2, khoảng P10-P90 phủ thiếu | P3 | Khó | Người khác đang làm module forecast; xem mục 2026-11-22 |
 | 17 | NILM: chỉ 5/18 mô hình thiết bị thắng trung bình; run vỡ vụn; mặt nạ giờ đo | P3 | Khó | Xem các mục 2026-11-23, 2026-11-24 |
@@ -28,8 +28,8 @@ Quy tắc cho phần số liệu: chỉ ghi số đo thật; chỗ chưa đo th�
 
 Đã đóng (không còn việc):
 
-- Xong: Keycloak nạp trang đăng nhập mới (#1), 👎 tới Telegram (#3), căn cứ giá điện trên hóa đơn kèm VAT 8% và biểu giá từ 2027-01-01 (#4; nguồn trong `wattprint-backend/docs/legal-basis.md`), storytelling/tác động xã hội ở landing (#10), tên thiết bị REFIT giữ tiếng Anh gốc (#18).
-- Bỏ khỏi phạm vi: mở rộng phép đo chatbot (#2), tối ưu token (#5), guard prompt-injection đo tỉ lệ chặn (#15) vì cần đo bằng gọi mô hình thật; agent thao tác trên web (#6); test sinh tự động, ảnh. Mốc đo chatbot đã có ở wattprint-backend `docs/chatbot-eval.md`.
+- Xong: Keycloak nạp trang đăng nhập mới (#1), 👎 tới Telegram (#3), căn cứ giá điện trên hóa đơn kèm VAT 8% và biểu giá từ 2027-01-01 (#4; nguồn trong `wattprint-backend/docs/legal/basis.md`), storytelling/tác động xã hội ở landing (#10), tên thiết bị REFIT giữ tiếng Anh gốc (#18).
+- Bỏ khỏi phạm vi: mở rộng phép đo chatbot (#2), tối ưu token (#5), guard prompt-injection đo tỉ lệ chặn (#15) vì cần đo bằng gọi mô hình thật; agent thao tác trên web (#6); test sinh tự động, ảnh. Mốc đo chatbot đã có ở wattprint-backend `docs/wappi/eval.md`.
 - Đóng: hiệu năng mobile landing và dashboard (#8): đo lại 2026-11-26, vi và en như nhau (Lighthouse mobile 74–77), chênh vài điểm giữa các lần là nhiễu; chưa thay đổi nào chứng minh cải thiện.
 - Không làm: sidebar và page header sang Hairline (#9): `PageHeader`/`Sidebar` của Hairline không chứa Weather, Stepper, phần ghim hiện có, đổi sẽ mất chức năng.
 
@@ -104,7 +104,7 @@ torch index, on/off thresholds from the NILM bundle; wattprint-web: the Hairline
   - The landing preloads two Geist files instead of five; the production Docker build stops when
     `apps/web/.env.local` lacks `NEXT_PUBLIC_APP_URL`; dashboard pages carry the Open Graph image (a link to
     `/sign-in` previews; takes effect on the next deploy); the alert mail links to the alerts page.
-  - Measured, not guessed: `scripts/eval_wappi.py` and `docs/chatbot-eval.md` in the backend (84/84 right on 7 kinds of
+  - Measured, not guessed: `scripts/eval_wappi.py` and `docs/wappi/eval.md` in the backend (84/84 right on 7 kinds of
     question over 4 homes, first word about 2 s; its limits are written there); every stored answer now carries `first_ms`
     and `ms`. A thumbs-down on Wappi reaches the maintainers' Telegram chat (`app/common/notify.py`, off until
     `FEEDBACK_TELEGRAM_TOKEN` and `_CHAT` are set; a repeat adds nothing).

@@ -4,7 +4,7 @@
 
 | Thư mục local | Repo | Hướng dẫn chạy |
 | --- | --- | --- |
-| `wattprint-fastapi` | [wattprint-backend](https://github.com/daFoggo/wattprint-backend) | [Backend, Keycloak và dữ liệu demo](https://github.com/daFoggo/wattprint-backend#readme) |
+| `wattprint-fastapi` (GitHub: `wattprint-backend`) | [wattprint-backend](https://github.com/daFoggo/wattprint-backend) | [Backend, Keycloak và dữ liệu demo](https://github.com/daFoggo/wattprint-backend#readme) |
 | `wattprint-agent` | [wattprint-agent](https://github.com/daFoggo/wattprint-agent) | [Agent Text2SQL và cấu hình gọi từ WattPrint](https://github.com/daFoggo/wattprint-agent#readme) |
 | `wattprint-nextjs` | [wattprint-nextjs](https://github.com/daFoggo/wattprint-nextjs) | [Web, dashboard và Keycloak theme](../README.md) |
 | `wattprint-expo` | [wattprint-expo](https://github.com/daFoggo/wattprint-expo) | [Ứng dụng mobile và cách chạy trên thiết bị](https://github.com/daFoggo/wattprint-expo#readme) |
@@ -19,4 +19,4 @@ Trong workspace nội bộ, `wattprint-document/AI26C0062/final-review/` giữ b
 4. Chạy `pnpm install` và `pnpm dev` trong repo Next.js. Mở dashboard ở cổng 11092 hoặc trang giới thiệu ở cổng 11091.
 5. Kiểm tra theo `AGENTS.md` và README của repo vừa sửa. Xem [debt.md](debt.md) để biết các việc còn mở.
 
-[Bối cảnh sản phẩm](https://github.com/daFoggo/wattprint-backend/blob/main/docs/PROJECT_CONTEXT.md) và [kiến trúc hệ thống](https://github.com/daFoggo/wattprint-backend/blob/main/docs/architecture/README.md) nằm trong repo backend. Các spec và kết quả theo từng thay đổi của web nằm trong [docs/work](work/).
+[Kiến trúc hệ thống](https://github.com/daFoggo/wattprint-backend/blob/main/docs/architecture/README.md) nằm trong repo backend. Các spec và kết quả theo từng thay đổi của web nằm trong [docs/work](work/).

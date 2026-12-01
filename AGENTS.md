@@ -29,12 +29,11 @@ The docs in `docs/` are the single source of truth for `apps/dashboard` (the das
 | Data fetching, caching, mutations, Server Actions | `docs/data-fetching.md` |
 | Routes, layouts, parallel and intercepting routes | `docs/routing-and-layouts.md` |
 | UI text, languages (vi/en), `[locale]` routing, number/date formatting | `docs/internationalization.md` |
-| Client-only shared state (Zustand) | `docs/client-state.md` |
 | Auth, sessions, DAL, roles, per-app cookies, `packages/auth` (Keycloak only; env template `apps/dashboard/.env.example`) | `docs/authentication.md` |
 | The Keycloak + FastAPI stack: realm, client, Google sign-in, env, seams | `docs/providers.md` |
 | Performance, code splitting, lazy loading, Core Web Vitals | `docs/performance-optimization.md` |
-| Redis cache, large uploads, SSE, telemetry, instant-navigation tests | `docs/advanced-patterns.md` |
-| UI: theme tokens, typography, spacing, responsive, shadcn component sizes, pixel art, updating shadcn and Hairline UI, patterns, page templates, motion, admin shell | `docs/design-system.md` |
+| Large uploads, SSE, telemetry, instant-navigation tests | `docs/advanced-patterns.md` |
+| UI: theme tokens, typography, spacing, responsive, shadcn component sizes, pixel art, updating shadcn and Hairline UI, patterns, page templates, motion | `docs/design-system.md` |
 
 For a fast decision (which pattern applies) use the skill `.agents/skills/next-mono-base/SKILL.md`; it links back to the docs above.
 For any className, layout, theme or motion work use `.agents/skills/design-system/SKILL.md` (no arbitrary Tailwind values; component sizes via props) and `.agents/skills/hairline-ui/SKILL.md` (always prioritize Hairline UI components in `@workspace/ui/components/hairline/*` over shadcn in `@workspace/ui/components/ui/*`; never install Hairline with a bare `shadcn add`).

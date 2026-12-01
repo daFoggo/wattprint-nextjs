@@ -9,10 +9,10 @@ Use when implementing data fetching for a page, layout, or passing server data i
 | :--- | :--- |
 | **Independent reads** | Sibling Server Components behind separate `<Suspense>`, or `Promise.all([getA(), getB()])`. |
 | **Sequential reads** | Render dependent read in a child component behind its own `<Suspense>`. |
-| **"Today" / week start before other reads** | `const { timezone, weekStart, adoptedOn } = await getCalendar()` (from the token when the provider carries it, no round trip), then `getToday(timezone)`. Not `getSettings()` first. |
+| **Timezone / week start before other reads** | `session.calendar` from the DAL session, set when the token carries it (no round trip). |
 | **Entity + reads that need it to exist** | Start the reads, `reads.catch(() => {})`, `await` the entity and `notFound()`, then `await reads` (goal page). |
 | **Client Component needs data** | Pass the **un-awaited promise** as a prop, read via `use(promise)`. |
-| **Sync runtime values (`Date.now()`, random)** | Today's date: `getToday()` (`"use cache: private"`, keeps dependent reads in the App Shell). Other values: `await io()` inside `<Suspense>`. |
+| **Sync runtime values (`Date.now()`, random)** | Today's date: `getOverview` (`features/energy/queries.ts`, `await io()` then `Date.now()`). Other values: `await io()` inside `<Suspense>`. |
 
 ## 3. Canonical Pattern
 
