@@ -12,21 +12,9 @@ For data fetching and caching rules, see [data-fetching.md](data-fetching.md).
 
 Next.js nests route files inside each folder in a deterministic hierarchy (`DOCS/01-getting-started/02-project-structure.md`):
 
-```mermaid
-graph TD
-    Layout["layout.tsx (persists state across navigation)"]
-    Template["template.tsx (re-mounts on navigation)"]
-    ErrorB["error.tsx (React Error Boundary for children)"]
-    LoadingB["loading.tsx (Suspense fallback for page)"]
-    NotFoundB["not-found.tsx (404 boundary)"]
-    PageC["page.tsx (or children slot)"]
+![Nested boxes: layout.tsx wraps template.tsx, error.tsx, loading.tsx and not-found.tsx, which all wrap page.tsx. template.tsx and loading.tsx are dashed because apps/dashboard does not use them.](diagrams/route-segment-nesting.svg)
 
-    Layout --> Template
-    Template --> ErrorB
-    ErrorB --> LoadingB
-    LoadingB --> NotFoundB
-    NotFoundB --> PageC
-```
+*Figure: how segment files wrap each other (outermost first).*
 
 ### 1.1 `layout.tsx` vs `template.tsx`
 

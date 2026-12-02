@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Each route segment wraps the next, layout outermost</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #ffffff;
+      --color-ink:    #16392c;
+      --color-muted:  #526b5e;
+      --color-accent: #155737;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-sans); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 1.75rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Routing · Segment hierarchy</p>
+    <h1>Each route segment wraps the next, layout outermost</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="route-segment-nesting-title route-segment-nesting-desc">
+        <title id="route-segment-nesting-title">Each route segment wraps the next, layout outermost</title>
+        <desc id="route-segment-nesting-desc">In a Next.js route segment, layout wraps template, error boundary, loading fallback and not-found boundary, which all wrap page.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="40" y="32" width="880" height="536" rx="8" fill="rgba(22,57,44,0.015)" stroke="rgba(22,57,44,0.30)" stroke-width="1"/><rect x="68" y="68" width="824" height="464" rx="8" fill="rgba(22,57,44,0.02)" stroke="rgba(22,57,44,0.40)" stroke-width="1" stroke-dasharray="4,3"/><rect x="96" y="104" width="768" height="392" rx="8" fill="rgba(22,57,44,0.025)" stroke="rgba(22,57,44,0.55)" stroke-width="1"/><rect x="124" y="140" width="712" height="320" rx="8" fill="rgba(22,57,44,0.03)" stroke="rgba(22,57,44,0.70)" stroke-width="1" stroke-dasharray="4,3"/><rect x="152" y="176" width="656" height="248" rx="8" fill="rgba(22,57,44,0.04)" stroke="#16392c" stroke-width="1"/><rect x="52" y="24" width="88" height="16" rx="2" fill="#ffffff"/><text x="96" y="36" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">layout.tsx</text><text x="56" y="58" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">persists across navigation · used in apps/dashboard</text><rect x="80" y="60" width="104" height="16" rx="2" fill="#ffffff"/><text x="132" y="72" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">template.tsx</text><text x="84" y="94" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">re-mounts on every navigation · not used in apps/dashboard</text><rect x="108" y="96" width="84" height="16" rx="2" fill="#ffffff"/><text x="150" y="108" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">error.tsx</text><text x="112" y="130" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">React error boundary for everything inside · used</text><rect x="136" y="132" width="96" height="16" rx="2" fill="#ffffff"/><text x="184" y="144" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">loading.tsx</text><text x="140" y="166" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Suspense fallback for the page · not used in apps/dashboard</text><rect x="164" y="168" width="112" height="16" rx="2" fill="#ffffff"/><text x="220" y="180" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">not-found.tsx</text><text x="168" y="202" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">404 boundary · used</text><rect x="180" y="212" width="600" height="176" rx="8" fill="rgba(21,87,55,0.08)" stroke="#155737" stroke-width="1.2"/><rect x="192" y="204" width="76" height="16" rx="2" fill="#ffffff"/><text x="230" y="216" fill="#155737" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">page.tsx</text><text x="480" y="304" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">the route UI, or the children slot of the nearest layout</text><text x="40" y="588" fill="#526b5e" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif" text-anchor="start">Dashed ring: Next.js file convention that apps/dashboard does not use (no template.tsx or loading.tsx).</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
