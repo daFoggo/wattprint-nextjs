@@ -94,7 +94,7 @@ $env:EXPOSE_TESTING_API="1"; $env:BASE_URL="http://localhost:3100"; pnpm --filte
 Mutations (b) and (c) break `next build` rather than a test: Cache Components rejects blocking data awaited outside Suspense at build time, so the build is the guard for that class. Home -> category no longer catches (b') and (c'): with default-link tiles it only sees the shell, so the Header menu test is what guards the cached listing.
 
 ### 1.5 Baseline Numbers
-Chromium against a local production build (unflagged); method and caveats in [the instant navigation report](superpowers/reports/2026-10-23-instant-navigation-report.md).
+Chromium against a local production build (unflagged); the report that held the method and caveats is no longer in the repo.
 
 | Metric | Baseline (`64c515b`) | After (`85cb580` and later) |
 | :--- | :--- | :--- |
@@ -134,34 +134,14 @@ To add it, all of these must hold: a seeded backend reachable from CI without un
 
 ### 2.2 The Presigned Direct Upload Pattern
 To preserve high performance and keep the DAL boundaries clean:
-1. **Request Upload Ticket**: Client Component calls a Server Action to request a presigned URL.
-2. **Authorize & Sign**: Server Action validates session (`verifySession`), checks authorization, enforces MIME type / max file size via Zod, and requests a Presigned PUT URL from storage (S3 / Cloudflare R2).
-3. **Direct Upload from Browser**: Client sends the raw file binary directly to cloud storage via `fetch` with `PUT`.
-4. **Confirm & Invalidate**: Client calls a second Server Action to confirm the upload, record the asset in the database, and call `updateTag()` to refresh UI caches.
+Pattern only: `apps/dashboard` has no upload feature yet, so the call names below are placeholders.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor User as Client Component
-    participant Action as Server Action (actions.ts)
-    participant Storage as Cloud Storage (S3 / R2)
-    participant DB as Backend Database
-
-    User->>Action: getUploadTicketAction({ filename, mimeType, size })
-    Action->>Action: verifySession() + Zod Validation
-    Action->>Storage: Generate Presigned PUT URL (TTL: 5m)
-    Storage-->>Action: { uploadUrl, fileKey }
-    Action-->>User: { uploadUrl, fileKey }
-
-    User->>Storage: PUT file binary (direct from browser)
-    Storage-->>User: 200 OK
-
-    User->>Action: confirmUploadAction({ fileKey })
-    Action->>Action: verifySession()
-    Action->>DB: Save asset metadata
-    Action->>Action: updateTag("profile:avatar")
-    Action-->>User: { success: true }
-```
+| Step | From to | Call | What happens |
+| :--- | :--- | :--- | :--- |
+| 1. Request upload ticket | Client Component to Server Action | `getUploadTicketAction({ filename, mimeType, size })` | The action runs `verifySession()`, checks authorization, and enforces MIME type and max size with Zod. |
+| 2. Sign | Server Action to Cloud Storage (S3 / R2) | presigned PUT URL, TTL 5 minutes | Storage returns `{ uploadUrl, fileKey }`; the action passes both to the client. |
+| 3. Upload | Client Component to Cloud Storage | `fetch` with `PUT`, raw file binary | The file never passes through Next.js. Storage answers `200 OK`. |
+| 4. Confirm | Client Component to Server Action to backend | `confirmUploadAction({ fileKey })` | The action runs `verifySession()`, saves the asset metadata, calls `updateTag("profile:avatar")` and returns `{ success: true }`. |
 
 ---
 

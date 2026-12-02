@@ -8,7 +8,7 @@ Dashboard và trang giới thiệu của WattPrint: Next.js 16 và React 19 tron
 
 ## Kiến trúc
 
-![Kiến trúc monorepo](docs/diagrams/web-architecture.svg)
+![Trình duyệt vào apps/web, chuyển tiếp sang apps/dashboard; dashboard gọi backend FastAPI và đăng nhập qua Keycloak, nơi apps/keycloak-theme được nạp dưới dạng jar; packages dùng chung](docs/diagrams/web-architecture.svg)
 
 | Thư mục | Là gì | Cổng dev / prod |
 |---|---|---|
@@ -24,7 +24,7 @@ Dashboard và trang giới thiệu của WattPrint: Next.js 16 và React 19 tron
 
 ### Đăng nhập và lấy dữ liệu
 
-![Đăng nhập](docs/diagrams/web-sign-in.svg)
+![Đăng nhập PKCE: dashboard chuyển trình duyệt sang Keycloak, đổi code lấy token, lưu cookie httpOnly rồi gọi API bằng Bearer token](docs/diagrams/web-sign-in.svg)
 
 - Chỉ hỗ trợ `AUTH_PROVIDER=keycloak`. Token nằm trong cookie `httpOnly` (`.access`, `.refresh`, `.id`, `.pkce`); `proxy.ts` làm mới token và chuyển người chưa đăng nhập khỏi `/dashboard`. Token không bao giờ tới trình duyệt.
 - Dữ liệu: `features/<tên>/server.ts` gọi `apiFetch` (`lib/http.ts`) với Bearer token rồi kiểm bằng schema Zod; lỗi 401 từ API đưa người dùng tới `/auth/expired` để xóa cookie. Chat Wappi đi qua `/api/copilot/chat` (SSE).

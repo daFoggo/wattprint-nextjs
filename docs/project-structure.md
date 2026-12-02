@@ -177,25 +177,9 @@ UI components consume this interface via `use(Context)`. This allows swapping th
 
 ### Layer Hierarchy
 
-```mermaid
-flowchart TD
-    App["app/ (Routing & Composition)"]
-    Features["features/* (Domain Slices)"]
-    Components["components/ (App Shell & Layout)"]
-    Lib["lib/ (DAL, HTTP, Env)"]
-    UI["@workspace/ui (Primitive UI)"]
+![Dependency graph of five layers: app imports features, components, lib and the UI package; features import lib, shared components and the UI package; components import only the UI package.](diagrams/layer-dependencies.svg)
 
-    App --> Features
-    App --> Components
-    App --> UI
-    Features --> Lib
-    Features --> UI
-    Components --> UI
-
-    classDef allowed fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
-    classDef boundary fill:#ffebee,stroke:#d32f2f,stroke-width:2px;
-    class App,Features,Components,Lib,UI allowed;
-```
+*Figure: layers of `apps/dashboard`. An arrow means "imports"; the number is how many layers import that one.*
 
 ### Boundary Rules Enforced in `apps/dashboard/eslint.config.js`
 
@@ -226,37 +210,13 @@ flowchart TD
 
 ## 5. Data Flow & State Management
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor User
-    participant Page as app/.../page.tsx (RSC)
-    participant Queries as features/queries.ts
-    participant DAL as lib/dal.ts
-    participant Server as features/server.ts
-    participant Component as features/components (Client)
-    participant Action as features/actions.ts
+![Sequence diagram of a read: page.tsx calls queries.ts, which gets the session from dal.ts, calls server.ts with the access token, and returns the parsed data to the page.](diagrams/dashboard-read-path.svg)
 
-    Note over User,Page: 1. Read Flow
-    User->>Page: Navigate to route
-    Page->>Queries: getItems(params)
-    Queries->>DAL: verifySession()
-    DAL-->>Queries: session (userId, role)
-    Queries->>Server: fetchItemsFromBackend(userId, params)
-    Server-->>Queries: DTO list
-    Queries-->>Page: items
-    Page->>Component: <ItemTable list={items} />
+*Figure: read path. The page never touches `server.ts` or the backend.*
 
-    Note over User,Action: 2. Write Flow (Mutation)
-    User->>Component: Submit mutation
-    Component->>Action: updateItemAction(formData)
-    Action->>Action: ZodSchema.safeParse(formData)
-    Action->>DAL: verifySession()
-    Action->>Server: updateItemInBackend(id, data)
-    Action->>Action: updateTag(`item:${id}`)
-    Action-->>Component: { success: true }
-    Component->>User: Toast notification & optimistic update
-```
+![Sequence diagram of a write: a client component calls a Server Action, which authorizes through dal.ts, validates with Zod, writes through server.ts, calls refresh() and returns the result.](diagrams/dashboard-write-path.svg)
+
+*Figure: write path. The action authorizes first, then validates, then writes.*
 
 ### Client State Rules
 - **URL First**: Filter state, search queries, pagination, and active tabs live in URL `searchParams`. Do not duplicate URL state into React state or client stores.
