@@ -19,7 +19,7 @@ export async function viewDemoHome(token: string, key: string) {
   })
 }
 
-/** Erases the account (and its home with every reading when it is the only member); the backend answers 204. */
+/** Erases the account (and its home with every reading when it is the only member); the backend answers 204, or 202 when it finishes in the background. */
 export async function deleteAccount(token: string) {
   await apiFetch("/users/me", { token, method: "DELETE" })
 }
