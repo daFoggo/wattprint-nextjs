@@ -226,3 +226,24 @@ torch index, on/off thresholds from the NILM bundle; wattprint-web: the Hairline
   only avatar-core validates our bundled Wappi character in the client). The alias key matches avatar-core 1.2.1's exact
   specifier; on an avatar-core upgrade, re-grep the client chunks for Ajv codegen, since a changed specifier brings the
   CSP crash back while the config test still passes. (R1 Minor)
+
+## SOA migration debt (wattprint-fastapi, M2, 2026-12-02)
+- Container and worker diagrams (`architecture-containers.svg`, `architecture-workers.svg`) still show insight sending mail and no Envoy/RabbitMQ/notification: redraw at M5 when containers are final.
+- `/health` for insight, nilm and replay workers: M5.4.
+- First green GitHub CI run of the `test` job not yet confirmed (`gh run list`).
+- `/internal/authz` runs two queries (consents, demo flag) that no service reads: drop at M4 if still unread (`shortcut:` in code).
+- `tb_outbox` rows are never pruned; `consume` handles one message at a time (fine at demo load; revisit with prefetch > 1).
+- Notification revision downgrade/upgrade round trip (`-m migrations`) not run.
+- OpenAPI JSON and `docs/course` still list moved routes: M7.
+- Sender gives up on a parent after 5 non-outage errors without a spec; lease (60 s) is safe only with one notification process.
+- Event published just before account deletion can recreate a notification row after erase: closed by the M3.3 saga or a user-existence check at send time.
+- `X-Missing-Services` is not in CORS `expose_headers`; browsers cannot read it cross-origin.
+- Retention test flake (passes alone, unexplained).
+- Tables `tb_user_preference`, `tb_notification_log` in the main DB are dropped at M5.4.
+- `DELETE /users/me` can now answer 202 `{saga_id}` (saga not finished in 8 s); the web (`features/auth/server.ts`) still waits for 204 only.
+- M3 (backend): `STALE` (15 min) in core `app/common/erase.py` and the 60 s sweeper for ORPHAN/EXPIRING guests are shortcuts; no concurrency test for the join-vs-delete advisory lock; `scripts/eval_wappi.py`, `wappi_eval.py`, `seed_demo_plans.py` read members by raw SQL until M5.
+
+## M4 (2026-12-03)
+- `wattprint_common.claims` is signed but nothing verifies it until M6.2; text2sql still uses the energy-minted scope token and reads `copilot_ro` (temporary path, removed at M6.4).
+- `ctx.report` progress of long energy tools is dropped (`shortcut:` NDJSON streaming if users miss it); `create_watch` dedupe not checked beyond the idempotency key.
+- `copilot_service/idempotency.py` copies core's erase helper until M5; `scripts/eval_wappi.py` imports both services (EXEMPT in check_boundaries).
