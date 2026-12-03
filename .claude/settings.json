@@ -1,6 +1,7 @@
 {
   "enabledPlugins": {
-    "hallmark@hallmark": true
+    "hallmark@hallmark": true,
+    "sdlc@ai-native-sdlc": true
   },
   "extraKnownMarketplaces": {
     "ai-native-sdlc": {
