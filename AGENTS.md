@@ -11,7 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 # Monorepo conventions
 
 - pnpm workspace + Turborepo. `apps/*` are runnable, `packages/*` are shared (`@workspace/*`). Do not nest packages.
-- Run tasks via `pnpm turbo run <task> [--filter=<pkg>]`; verify with `pnpm check` and `pnpm build`.
+- Run tasks via `pnpm turbo run <task> [--filter=<pkg>]`; verify with `pnpm check` and `pnpm build` (the sdlc `verify` command does not build: `build` runs in CI or by hand).
 - Dependencies go in the package that uses them; root holds only repo tooling. No root `tsconfig.json`.
 - Turbopack compiles workspace packages automatically; do not add `transpilePackages` for them.
 - Import workspace packages through their `exports` (e.g. `@workspace/ui/components/hairline/button`); do not add tsconfig `paths` for them.

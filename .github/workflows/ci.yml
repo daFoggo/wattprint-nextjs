@@ -21,6 +21,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      # the same two checks as "verify" in .claude/sdlc.json, besides `pnpm check`
+      - run: diff -rq --strip-trailing-cr .agents/skills .claude/skills
+      - run: cmp apps/dashboard/i18n/routing.ts apps/web/i18n/routing.ts
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run lint typecheck test --affected
       # Separate step: `next build` and `tsc` both rewrite apps/*/.next/types, so running them together flakes.
