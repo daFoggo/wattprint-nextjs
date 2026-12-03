@@ -17,7 +17,7 @@ Dashboard và trang giới thiệu của WattPrint: Next.js 16 và React 19 tron
 | [`apps/keycloak-theme`](apps/keycloak-theme) | Giao diện đăng nhập, đăng ký, đặt lại mật khẩu của Keycloak, build thành file jar | 11098 (xem trước) |
 | [`packages/auth`](packages/auth) | `@workspace/auth`: Keycloak OIDC, cookie phiên, kiểm tra JWT; chỉ dashboard import | |
 | [`packages/ui`](packages/ui) | `@workspace/ui`: component shadcn/ui và Hairline UI, kiểu chung | |
-| [`packages/ui-patterns`](packages/ui-patterns) | `@workspace/ui-patterns`: ThemeProvider, ThemeToggle, AppLogo, avatar Wappi, StackGrid | |
+| [`packages/ui-patterns`](packages/ui-patterns) | `@workspace/ui-patterns`: ThemeProvider, ThemeToggle, AppLogo, avatar Wappi | |
 | `packages/eslint-config`, `packages/typescript-config` | Cấu hình dùng chung | |
 
 `apps/` chứa thứ chạy được, `packages/` chứa thứ dùng chung; package có tên `@workspace/*`, khai báo bằng `workspace:*`, không lồng nhau và không import bằng `../`.
