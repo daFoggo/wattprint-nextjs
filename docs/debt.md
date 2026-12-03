@@ -31,6 +31,6 @@ Quy tắc cho phần số liệu: chỉ ghi số đo thật; chỗ chưa đo th�
 
 Deliberate scale limits stay as `shortcut:` comments in the code, each with its trigger
 (wattprint-fastapi: SSE polling, per-process copilot rate counts, per-process demo guest rate windows
-(`auth/services/demo.py` `_quota`), pattern-only privacy, hourly
+(`services/account/account_service/services/demo.py` `_quota`), pattern-only privacy, hourly
 bill recompute, CPU
 torch index, on/off thresholds from the NILM bundle; wattprint-nextjs: the Hairline `action-receipt` type exclusion).
