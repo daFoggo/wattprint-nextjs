@@ -68,6 +68,16 @@ describe("deleteAccountAction", () => {
     expect(signOut).not.toHaveBeenCalled()
   })
 
+  it("says so when a first delete is still running in the background", async () => {
+    deleteAccount.mockRejectedValue(
+      new ApiError(409, "Conflict", { code: "account_deleting" })
+    )
+    expect(await deleteAccountAction()).toEqual({
+      error: "deleteAccount.alreadyDeleting",
+    })
+    expect(signOut).not.toHaveBeenCalled()
+  })
+
   it("lets an unexpected failure through", async () => {
     deleteAccount.mockRejectedValue(new Error("boom"))
     await expect(deleteAccountAction()).rejects.toThrow("boom")
