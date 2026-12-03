@@ -1,4 +1,4 @@
-// Copies the built theme into the Keycloak providers folder that wattprint-backend/docker-compose.yml mounts.
+// Copies the built theme into the Keycloak providers folder that wattprint-fastapi/docker-compose.yml mounts.
 // The backend is a sibling checkout by default; set KEYCLOAK_PROVIDERS_DIR to put the jar elsewhere.
 import { copyFileSync, existsSync } from "node:fs"
 import { join, resolve } from "node:path"
@@ -8,7 +8,7 @@ const JAR = "wattprint-keycloak-theme.jar"
 const target = resolve(
   // eslint-disable-next-line turbo/no-undeclared-env-vars -- read by this local install step, not a turbo task
   process.env.KEYCLOAK_PROVIDERS_DIR ??
-    new URL("../../../../wattprint-backend/keycloak/providers", import.meta.url)
+    new URL("../../../../wattprint-fastapi/keycloak/providers", import.meta.url)
       .pathname
 )
 if (!existsSync(target)) {
