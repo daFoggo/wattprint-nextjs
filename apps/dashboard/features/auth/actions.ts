@@ -105,14 +105,11 @@ export async function viewDemoHomeAction(
 /**
  * Deletes the signed-in account for good. The backend refuses while other people belong to the home
  * (`home_has_members`) and when Keycloak could not finish (503): both come back as words to show, and the session
- * stays. On success the local session is cleared (the Keycloak one went with the account) and sign-in opens.
+ * stays. A 202 means the backend finishes in the background: a second try meanwhile gets `account_deleting`. On success the local session is cleared and sign-in opens.
  */
 export async function deleteAccountAction(): Promise<{ error: string } | void> {
   const { accessToken } = await requirePermission("account:view")
-  const [locale, t] = await Promise.all([
-    getLocale(),
-    getTranslations("auth"),
-  ])
+  const [locale, t] = await Promise.all([getLocale(), getTranslations("auth")])
   try {
     await deleteAccount(accessToken)
   } catch (error) {
@@ -120,6 +117,8 @@ export async function deleteAccountAction(): Promise<{ error: string } | void> {
     const code = (error.body as { code?: string } | undefined)?.code
     if (code === "home_has_members")
       return { error: t("deleteAccount.homeHasMembers") }
+    if (code === "account_deleting")
+      return { error: t("deleteAccount.alreadyDeleting") }
     if (code === "account_delete_unavailable")
       return { error: t("deleteAccount.unavailable") }
     throw error

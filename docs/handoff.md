@@ -15,7 +15,7 @@ Trong workspace nội bộ, `wattprint-document/AI26C0062/final-review/` giữ b
 
 1. Tạo các file môi trường từ template của từng repo. Với dashboard, giá trị `KEYCLOAK_CLIENT_SECRET` phải khớp `WATTPRINT_WEB_CLIENT_SECRET` của backend.
 2. Chạy stack FastAPI. API mặc định ở cổng 11093 và Keycloak ở cổng 11095. Làm theo README backend nếu cần nạp dữ liệu demo.
-3. Nếu cần Wappi hỏi đáp số liệu, chạy thêm agent Text2SQL. Cấu hình `TEXT2SQL_URL`, `TEXT2SQL_CONNECTION_ID` và `TEXT2SQL_SERVICE_KEY` ở backend theo README hai repo.
+3. Nếu cần Wappi hỏi đáp số liệu, chạy thêm agent Text2SQL. Cấu hình `TEXT2SQL_URL`, `TEXT2SQL_CONNECTION_ID`, `TEXT2SQL_SERVICE_KEY` và `TEXT2SQL_EXPORT_KEY` ở backend theo README hai repo; text2sql là service thứ năm, chạy bằng `compose.wattprint.yaml` của repo agent.
 4. Chạy `pnpm install` và `pnpm dev` trong repo Next.js. Mở dashboard ở cổng 11092 hoặc trang giới thiệu ở cổng 11091.
 5. Kiểm tra theo `AGENTS.md` và README của repo vừa sửa. Xem [debt.md](debt.md) để biết các việc còn mở.
 
