@@ -1,7 +1,7 @@
 # Routing, Layouts & Route Segments
 
 How `apps/dashboard` organizes routes, handles multi-panel layouts, modals, and segment boundaries.
-Written against **Next.js 16.4.2** with React 19, `cacheComponents: true`, and `partialPrefetching: true`.
+Written against **Next.js 16.4.6** with React 19, `cacheComponents: true`, and `partialPrefetching: true`.
 Sources are the docs shipped with the package (`apps/dashboard/node_modules/next/dist/docs/01-app/`, written `DOCS/` below).
 For feature folder layout and component tiers, see [project-structure.md](project-structure.md).
 For data fetching and caching rules, see [data-fetching.md](data-fetching.md).
@@ -377,7 +377,7 @@ export async function generateMetadata({
 Generate search engine sitemaps dynamically (`DOCS/03-api-reference/03-file-conventions/04-metadata-file-conventions/sitemap.md`):
 
 ```ts
-// apps/dashboard/app/sitemap.ts
+// apps/web/app/sitemap.ts
 import type { MetadataRoute } from 'next'
 import { getPublicCaseSlugs } from '@/features/cases/server'
 

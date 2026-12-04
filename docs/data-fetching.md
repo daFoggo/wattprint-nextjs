@@ -1,6 +1,6 @@
 # Data fetching, caching and mutation
 
-How `apps/dashboard` reads data, caches it and changes it. Written against **Next.js 16.4.2** with
+How `apps/dashboard` reads data, caches it and changes it. Written against **Next.js 16.4.6** with
 `cacheComponents: true` and `partialPrefetching: true` ([next.config.ts](../apps/dashboard/next.config.ts)).
 Sources are the docs shipped with the package (`apps/dashboard/node_modules/next/dist/docs/01-app/`, written `DOCS/` below);
 re-read them after upgrading Next. Authentication details live in [authentication.md](authentication.md).
@@ -105,8 +105,7 @@ A read that needs another's result (`getPlaylists(artist.id)`) is sequential by 
 
 Each sequential `await` that hits the network costs one round trip: ~5 ms to a local API, ~150 ms to a far database.
 Count them per page. A value most reads need first (the user's timezone for "today") is best carried in the session
-token (`session.calendar`), and a not-found check can run alongside the reads it guards
-([providers.md §5](providers.md#5-latency-what-was-measured-and-what-to-do)).
+token (`session.calendar`), and a not-found check can run alongside the reads it guards.
 
 **Preload** when a known input is available before other blocking work: call the read without `await` (`void getItem(id)`)
 early, then call it again where it renders; the second call reuses the first because the read is deduplicated.
@@ -419,7 +418,7 @@ Summary only; tuning is a separate task.
 - Prefetches run layouts and pages: keep render pure (no analytics or writes during render).
 - Default `<Link>` vs `prefetch`: the default is shell-only, and under `instant()` it ignores the per-URL page prefetch. Add `prefetch={true}` to a single link only when a failing instant test or a measured cost shows the destination needs URL data (e.g. the menu link to the `searchParams`-driven listing). Do not set it on grids of links to listings (one runtime render per link). A deliberate exception is the search suggestion list: at most 6 product links that appear only on typing and point at static, cacheable pages (about two prefetch requests per suggestion: 8/10/6 for "sofa"/"ban"/"ke" against 5/5/4 without; see advanced-patterns.md 1.6).
 - Pages in dynamic segments (`[slug]`) read `params` inside `<Suspense>` with a sized fallback; awaited at the top of the page the shell is empty and a locked navigation never commits.
-- The gate is `apps/dashboard/e2e/instant.spec.ts` (`pnpm --filter dashboard test:e2e:instant` (the script pins one worker) against a build with `EXPOSE_TESTING_API=1`). It is a local gate, not a CI job. Runbook, baseline numbers and what was deliberately not adopted: [advanced-patterns.md §1](advanced-patterns.md#1-instant-navigation--regression-testing-nextplaywright).
+- The gate spec `apps/dashboard/e2e/instant.spec.ts` is not in the repo at the moment; it runs as `pnpm --filter dashboard test:e2e:instant` (the script pins one worker) against a build with `EXPOSE_TESTING_API=1`). It is a local gate, not a CI job. Runbook, baseline numbers and what was deliberately not adopted: [advanced-patterns.md §1](advanced-patterns.md#1-instant-navigation--regression-testing-nextplaywright).
 
 ## 10. Checklist
 
@@ -437,7 +436,7 @@ Summary only; tuning is a separate task.
 
 ## 11. Sources
 
-All under `DOCS/` (Next.js 16.4.2): `01-getting-started/` 05 server and client components, 06 fetching data, 07 mutating data,
+All under `DOCS/` (Next.js 16.4.6): `01-getting-started/` 05 server and client components, 06 fetching data, 07 mutating data,
 08 caching, 09 revalidating, 10 error handling, 15 route handlers; `02-guides/` client-side-data-fetching (index, swr,
 tanstack-query; read, not adopted), backend-for-frontend, server-actions, forms, interactive-apps, single-page-applications, data-security,
 streaming, authentication-with-cache-components, caching-without-cache-components, how-revalidation-works,

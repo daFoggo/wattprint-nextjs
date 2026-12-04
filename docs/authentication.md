@@ -56,4 +56,4 @@ In `apps/dashboard/` unless they start with `packages/`:
 
 ## 3. FastAPI side
 
-FastAPI verifies the same Keycloak access token against the realm JWKS (`iss`, `aud`, `exp`, `typ`, `azp`); it issues no token itself. See [keycloak.md](https://github.com/daFoggo/wattprint-backend/blob/main/docs/auth/keycloak.md).
+FastAPI verifies the same Keycloak access token against the realm JWKS (`iss`, `aud`, `exp`, `typ`, `azp`); it issues no token itself. See [keycloak.md](https://github.com/daFoggo/wattprint-backend/blob/main/docs/system/auth/keycloak.md).

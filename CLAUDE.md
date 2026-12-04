@@ -31,7 +31,7 @@ Adapted from the four principles in [andrej-karpathy-skills](https://github.com/
   Healthy: `Tasks: 17 successful, 17 total` and no output from `diff`/`cmp`.
 - One file: `pnpm exec eslint --max-warnings 0 <file>` from its package (the check hook runs this after each edit).
 - CI only: `pnpm turbo run build --affected` (`next build`; needs `KEYCLOAK_CLIENT_SECRET`, any value). Run it yourself only when
-  asked, never while it could clash with the running dev servers. Local only: `test:e2e` and `test:e2e:instant` (CONTRIBUTING.md).
+  asked, never while it could clash with the running dev servers. Local only: `test:e2e` (CONTRIBUTING.md).
 
 ## Process (sdlc plugin)
 - Every change goes through the `sdlc` skill (lane S/M/L). Lane L artifacts: `docs/work/<date>-<slug>/`; debt: `docs/debt.md`.

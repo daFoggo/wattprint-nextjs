@@ -481,7 +481,6 @@ Next Mono Base look is composed on top in `apps/dashboard/components/layout/`, g
 | `DashboardBreadcrumb`, `CrumbMenu` | `header/dashboard-breadcrumb.tsx`, `header/crumb-menu.tsx` | shadcn `Breadcrumb` (links stay `next/link`); scoped pages start with a Hairline `DropdownMenu` of siblings (`Crumb.options`, `router.push` on select) then the page title from the nav |
 | `ScopedNav` | `sidebar/scoped-nav.tsx` | Client; the sidebar sections of the current scope, over `NavTree` |
 | `PageHead`, `Metrics`, `SpecList` | `page-head.tsx`, `components/shared/` | Plain markup; `PageHead` takes an optional `action` beside the title (the Overview's weather card), which drops under it on narrow screens |
-| `InfoHint` | `components/shared/info-hint.tsx` | `Popover` + ghost `icon-xs` `Button`; copy comes from `config/help.ts` (also read by the Guide page). `PageHead`, `Metric` and section titles take a `hint` key |
 | `ResponsiveDialog` | `components/shared/responsive-dialog.tsx` | Hairline `Dialog` from `md` up, bottom Hairline `Sheet` below; `size` `md` (520px) or `lg` (680px); `DialogActions` for the button row. Use it for every form that opens over a page |
 
 The sidebar switches to a Sheet below `md` (768px, shadcn's `useIsMobile` from `@workspace/ui/hooks/use-mobile`) and keeps one width (`16rem`). A fixed third column
@@ -625,7 +624,6 @@ Applied in `apps/dashboard`:
 | Pattern | Where | Implementation |
 | :--- | :--- | :--- |
 | Stagger on enter (slide up 8px, `duration-500`, `delay-75` steps) | Dashboard body, auth form column | `components/shared/stagger.tsx` (direct children, `*:nth-N:delay-*`). Plays once per element: Cache Components hides visited routes with `display: none` and a CSS animation restarts when its element is shown again, so each child switches its animation off when it ends (`onAnimationEnd`) and going back is instant |
-| Stack logos reveal in order | Auth rail | `app/(auth)/_components/stack-showcase.tsx` (`Stagger`) |
 | Sun sets into a moon, circular reveal | Theme toggle | `packages/ui-patterns/src/theme-toggle.tsx` (Hairline) |
 | TOC nudge (`translate-x-1`, `duration-200`) | Sidebar nav rows | `NavTree` `RowLabel` |
 | Arrow slides on hover (`translate-x-1`) | Auth switch link, 403 CTA | `group-hover` on the icon |

@@ -21,7 +21,7 @@
 ## Tests, commits, CI
 
 - Unit tests use Vitest (`pnpm test`, or `pnpm turbo run test --filter=@workspace/ui`).
-- E2E specs (Playwright, `apps/dashboard/e2e`) run with `pnpm --filter dashboard test:e2e` against a running app (`BASE_URL`). The instant navigation gate is separate: `pnpm --filter dashboard test:e2e:instant` needs a production build and server started with `EXPOSE_TESTING_API=1`; see `docs/advanced-patterns.md` §1.4. It is a local gate, CI does not run it.
+- E2E specs (Playwright, `apps/dashboard/e2e`) run with `pnpm --filter dashboard test:e2e` against a running app (`BASE_URL`). The instant navigation gate (`docs/advanced-patterns.md` §1) has no spec in the repo at the moment.
 - Commit messages follow Conventional Commits, enforced by commitlint via a husky `commit-msg` hook.
 - CI runs `lint typecheck test build` with `--affected` on a full-history checkout.
   `next build` needs `KEYCLOAK_CLIENT_SECRET` to exist; CI sets a placeholder (`ci.yml`).

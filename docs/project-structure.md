@@ -1,6 +1,6 @@
 # Project Structure and Monorepo Architecture
 
-Comprehensive architectural guide for **next-mono-base** running on **Next.js 16.4.2** and **Turborepo**.
+Comprehensive architectural guide for **next-mono-base** running on **Next.js 16.4.6** and **Turborepo**.
 This document defines how code is organized across the monorepo, the feature-based layout inside `apps/dashboard`, boundary rules enforced by ESLint, and strict criteria for extracting shared packages.
 
 ---
@@ -23,8 +23,8 @@ next-mono-base/
 │   ├── web/                                # Public landing page (no auth, links to dashboard)
 │   └── dashboard/                             # The dashboard: auth, the app shell, everything signed-in
 │       ├── app/                            # Routing & composition only (page.tsx, layout.tsx)
-│       │   ├── (auth)/                     # Route group: sign-in
-│       │   ├── (dashboard)/                # Route group: authenticated application shell (sidebar, Wappi panel)
+│       │   ├── [locale]/(auth)/            # Route group: sign-in
+│       │   ├── [locale]/(dashboard)/       # Route group: authenticated application shell (sidebar, Wappi panel)
 │       │   │   ├── (pages)/                # Main column with the breadcrumb (layout.tsx)
 │       │   │   │   └── dashboard/
 │       │   │   │       └── page.tsx        # Protected dashboard home
@@ -34,7 +34,6 @@ next-mono-base/
 │       │   ├── global-error.tsx            # Root layout fatal error boundary
 │       │   ├── not-found.tsx               # 404 handler
 │       │   ├── robots.ts                   # Programmatic SEO robots.txt
-│       │   ├── sitemap.ts                  # Programmatic XML sitemap
 │       │   └── layout.tsx                  # Root HTML shell
 │       ├── features/                       # Vertical business domain slices
 │       │   ├── auth/                       # Authentication reference feature (forms, actions, schemas)
@@ -48,7 +47,7 @@ next-mono-base/
 │       │   ├── env.ts                      # Validated environment variables (Zod)
 │       │   ├── http.ts                     # Backend HTTP client (apiFetch)
 │       │   ├── errors.ts                   # Domain & API error classes
-│       │   └── utils.ts                    # General helpers
+│       │   └── url.ts                      # URL helpers
 │       ├── config/                         # Static site metadata, navigation items, constants
 │       ├── hooks/                          # App-wide reusable React hooks (client-only)
 │       ├── proxy.ts                        # Optimistic session check & token refresh (runs in middleware)
