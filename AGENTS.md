@@ -37,7 +37,7 @@ The docs in `docs/` are the single source of truth for `apps/dashboard` (the das
 
 For a fast decision (which pattern applies) use the skill `.agents/skills/next-mono-base/SKILL.md`; it links back to the docs above.
 For any className, layout, theme or motion work use `.agents/skills/design-system/SKILL.md` (no arbitrary Tailwind values; component sizes via props) and `.agents/skills/hairline-ui/SKILL.md` (always prioritize Hairline UI components in `@workspace/ui/components/hairline/*` over shadcn in `@workspace/ui/components/ui/*`; never install Hairline with a bare `shadcn add`).
-`.claude/skills/` is a copy of `.agents/skills/` (Claude Code reads it): change a skill in both, then check with `diff -rq --strip-trailing-cr .agents/skills .claude/skills`.
+`.claude/skills/` is a copy of `.agents/skills/` (Claude Code reads it): change a skill in both, then check with `diff -rq --strip-trailing-cr -x impeccable .agents/skills .claude/skills` (`impeccable` differs per provider by design; update it with `npx impeccable update`).
 
 <!-- BEGIN:turborepo-agent-rules -->
 
