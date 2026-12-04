@@ -10,11 +10,8 @@ const fake = (files) => ({
 
 describe("hairline patches", () => {
   it("matches a multi-line patch in a CRLF file", () => {
-    const patch = PATCHES.find((p) => p.from.includes("
-"))
-    const files = { [patch.file]: patch.from.replaceAll("
-", "
-") }
+    const patch = PATCHES.find((p) => p.from.includes("\n"))
+    const files = { [patch.file]: patch.from.replaceAll("\n", "\r\n") }
     const { read, write } = fake(files)
     expect(apply(read, write, [patch])).toEqual([])
     expect(files[patch.file]).toBe(patch.to)
