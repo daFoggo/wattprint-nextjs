@@ -36,7 +36,6 @@ export function SiteFooter() {
           {
             title: t("footer.project"),
             links: [
-              { label: t("nav.demo"), href: dashboardHref("/sign-in", locale) },
               {
                 label: t("footer.signIn"),
                 href: dashboardHref("/sign-in", locale),
@@ -52,10 +51,6 @@ export function SiteFooter() {
           },
         ]}
         legal={t("footer.copyright")}
-        legalLinks={[
-          { label: t("footer.terms"), href: page("/terms") },
-          { label: t("footer.privacy"), href: page("/privacy") },
-        ]}
       />
     </div>
   )
