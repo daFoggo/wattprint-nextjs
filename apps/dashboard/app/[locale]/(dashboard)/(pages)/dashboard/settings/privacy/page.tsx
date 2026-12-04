@@ -3,7 +3,7 @@ import { Suspense } from "react"
 import { getTranslations } from "next-intl/server"
 
 import { Alert } from "@workspace/ui/components/hairline/alert"
-import { actionIcons } from "@workspace/ui-patterns/action-icons"
+import { actionIcons } from "@/components/shared/action-icons"
 import { linkButton } from "@workspace/ui-patterns/link-button"
 
 import { Tile } from "@/components/shared/tile"

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl"
 
 import { Alert } from "@workspace/ui/components/hairline/alert"
 import { Button } from "@workspace/ui/components/hairline/button"
-import { PendingButton } from "@workspace/ui-patterns/pending-button"
+import { PendingButton } from "@/components/shared/pending-button"
 
 import {
   DialogActions,

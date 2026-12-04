@@ -8,7 +8,7 @@ import {
   parseDate,
 } from "@workspace/ui/components/hairline/date-picker"
 import { SegmentedControl } from "@workspace/ui/components/hairline/segmented-control"
-import { actionIcons } from "@workspace/ui-patterns/action-icons"
+import { actionIcons } from "@/components/shared/action-icons"
 
 import { eraseHistoryAction } from "../actions"
 import { DeleteRow } from "./delete-row"

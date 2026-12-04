@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { IntentButton } from "@workspace/ui-patterns/intent-button"
+import { IntentButton } from "@/components/shared/intent-button"
 import { DitherHorizon } from "@workspace/ui/components/hairline/dither-horizon"
 import { useInteractionReducedMotion } from "@workspace/ui/components/hairline/motion"
 import {

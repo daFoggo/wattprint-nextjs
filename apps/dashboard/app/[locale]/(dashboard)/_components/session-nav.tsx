@@ -1,4 +1,4 @@
-import { actionIcons } from "@workspace/ui-patterns/action-icons"
+import { actionIcons } from "@/components/shared/action-icons"
 import { getTranslations } from "next-intl/server"
 import { hasPermission } from "@workspace/auth/permissions"
 import { linkButton } from "@workspace/ui-patterns/link-button"

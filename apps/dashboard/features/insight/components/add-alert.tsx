@@ -14,8 +14,8 @@ import {
 import { useLocale, useTranslations } from "next-intl"
 
 import { Alert } from "@workspace/ui/components/hairline/alert"
-import { PendingButton } from "@workspace/ui-patterns/pending-button"
-import { IntentButton } from "@workspace/ui-patterns/intent-button"
+import { PendingButton } from "@/components/shared/pending-button"
+import { IntentButton } from "@/components/shared/intent-button"
 import { PillSelect } from "@workspace/ui/components/hairline/pill-select"
 import { StepperInput } from "@workspace/ui/components/hairline/stepper-input"
 import { Switch } from "@workspace/ui/components/hairline/switch"

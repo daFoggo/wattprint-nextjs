@@ -6,7 +6,7 @@ import {
 import Image from "next/image"
 import { useTranslations } from "next-intl"
 
-import { actionIcons } from "@workspace/ui-patterns/action-icons"
+import { actionIcons } from "@/components/shared/action-icons"
 import { ThemeToggle } from "@workspace/ui-patterns/theme-toggle"
 import { LocaleSwitch } from "@/components/shared/locale-switch"
 import { Stagger } from "@/components/shared/stagger"

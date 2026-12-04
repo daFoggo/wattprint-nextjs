@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { IconPlayerStopFilled, IconTool, IconVolume } from "@tabler/icons-react"
-import { actionIcons } from "@workspace/ui-patterns/action-icons"
+import { actionIcons } from "@/components/shared/action-icons"
 import { useLocale, useTranslations } from "next-intl"
 
 import { Link } from "@/i18n/navigation"

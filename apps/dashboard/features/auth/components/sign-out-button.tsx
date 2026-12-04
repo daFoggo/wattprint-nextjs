@@ -3,7 +3,7 @@
 import { useTransition } from "react"
 import { useTranslations } from "next-intl"
 
-import { IntentButton } from "@workspace/ui-patterns/intent-button"
+import { IntentButton } from "@/components/shared/intent-button"
 
 /** Sign out row of the account menu; the action redirects to sign-in when done. */
 export function SignOutButton({ action }: { action: () => Promise<void> }) {

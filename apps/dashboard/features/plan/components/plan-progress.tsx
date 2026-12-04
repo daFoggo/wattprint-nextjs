@@ -6,7 +6,7 @@ import { useTransition } from "react"
 
 import { Badge, type BadgeTone } from "@workspace/ui/components/hairline/badge"
 import { BalanceMeter } from "@workspace/ui/components/hairline/balance-meter"
-import { IntentButton } from "@workspace/ui-patterns/intent-button"
+import { IntentButton } from "@/components/shared/intent-button"
 import { ComboChart } from "@workspace/ui/components/hairline/combo-chart"
 import { HoldToConfirm } from "@workspace/ui/components/hairline/hold-to-confirm"
 import { EmptyState } from "@workspace/ui/components/hairline/empty-state"

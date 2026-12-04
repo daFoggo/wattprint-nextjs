@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl"
 
-import { actionIcons } from "@workspace/ui-patterns/action-icons"
+import { actionIcons } from "@/components/shared/action-icons"
 
 import { Tile } from "@/components/shared/tile"
 import { useLandingHref } from "@/lib/use-landing-href"

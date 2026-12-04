@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl"
 import { getLocale, getTranslations } from "next-intl/server"
 
 import { Skeleton } from "@workspace/ui/components/hairline/skeleton"
-import { actionIcons } from "@workspace/ui-patterns/action-icons"
+import { actionIcons } from "@/components/shared/action-icons"
 import { linkButton } from "@workspace/ui-patterns/link-button"
 
 import { PageHead } from "@/components/layout/page-head"
