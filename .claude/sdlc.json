@@ -1,5 +1,5 @@
 {
-  "verify": "pnpm check && diff -rq --strip-trailing-cr .agents/skills .claude/skills && cmp apps/dashboard/i18n/routing.ts apps/web/i18n/routing.ts",
+  "verify": "pnpm check && diff -rq --strip-trailing-cr -x impeccable .agents/skills .claude/skills && cmp apps/dashboard/i18n/routing.ts apps/web/i18n/routing.ts",
   "verifyFast": "pnpm lint",
   "verifyTimeout": 540,
   "check": [
@@ -117,6 +117,7 @@
     {
       "glob": [
         "apps/dashboard/**/*.{tsx,css}",
+        "apps/web/**/*.{tsx,css}",
         "packages/ui-patterns/**/*.tsx",
         "packages/ui/src/styles/**"
       ],
@@ -131,6 +132,15 @@
       ],
       "skill": "hairline-ui",
       "label": "Build React components"
+    },
+    {
+      "glob": [
+        "apps/dashboard/**/*.{tsx,css}",
+        "apps/web/**/*.{tsx,css}",
+        "packages/ui-patterns/**/*.tsx"
+      ],
+      "skill": "impeccable",
+      "label": "Design, critique and polish UI"
     },
     {
       "glob": ["packages/ui/src/**", "packages/ui/components.json"],

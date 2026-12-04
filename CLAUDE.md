@@ -27,7 +27,7 @@ Adapted from the four principles in [andrej-karpathy-skills](https://github.com/
 
 ## Commands
 - Verify (the Stop hook runs it; ~35 s cold, seconds when turbo-cached):
-  `pnpm check && diff -rq --strip-trailing-cr .agents/skills .claude/skills && cmp apps/dashboard/i18n/routing.ts apps/web/i18n/routing.ts`
+  `pnpm check && diff -rq --strip-trailing-cr -x impeccable .agents/skills .claude/skills && cmp apps/dashboard/i18n/routing.ts apps/web/i18n/routing.ts`
   Healthy: `Tasks: 17 successful, 17 total` and no output from `diff`/`cmp`.
 - One file: `pnpm exec eslint --max-warnings 0 <file>` from its package (the check hook runs this after each edit).
 - CI only: `pnpm turbo run build --affected` (`next build`; needs `KEYCLOAK_CLIENT_SECRET`, any value). Run it yourself only when
