@@ -52,7 +52,7 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
           <span className="truncate font-medium">{auth.attemptedUsername}</span>
           <a
             href={url.loginRestartFlowUrl}
-            className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            className="inline-flex min-h-6 items-center text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
           >
             {msg("restartLoginTooltip")}
           </a>
@@ -78,7 +78,7 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
           <input type="hidden" name="tryAnotherWay" value="on" />
           <button
             type="submit"
-            className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            className="inline-flex min-h-6 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
           >
             {msg("doTryAnotherWay")}
           </button>

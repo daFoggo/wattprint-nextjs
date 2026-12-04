@@ -52,9 +52,6 @@ export default function Login(
       classes={classes}
       displayMessage={!invalid}
       headerNode={msg("loginAccountTitle")}
-      socialProvidersNode={
-        <SocialProviders providers={social?.providers} i18n={i18n} />
-      }
       displayInfo={
         realm.password && realm.registrationAllowed && !registrationDisabled
       }
@@ -63,7 +60,7 @@ export default function Login(
           {msg("noAccount")}{" "}
           <a
             href={url.registrationUrl}
-            className="font-medium text-foreground underline underline-offset-4 hover:text-muted-foreground"
+            className="inline-flex min-h-6 items-center font-medium text-foreground underline underline-offset-4 hover:text-muted-foreground"
           >
             {msg("doRegister")}
           </a>
@@ -73,6 +70,11 @@ export default function Login(
       <p className="-mt-6 text-muted-foreground">
         {msg("loginAccountSubtitle")}
       </p>
+      <SocialProviders
+        providers={social?.providers}
+        i18n={i18n}
+        showDivider={realm.password}
+      />
       {realm.password ? (
         <form
           action={url.loginAction}
@@ -107,7 +109,7 @@ export default function Login(
           {realm.resetPasswordAllowed ? (
             <a
               href={url.loginResetCredentialsUrl}
-              className="self-end text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              className="inline-flex min-h-6 items-center self-end text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
               {msg("doForgotPassword")}
             </a>
@@ -119,7 +121,7 @@ export default function Login(
           />
           <Button
             type="submit"
-            size="lg"
+            size="md"
             className="mt-2 w-full"
             loading={submitting}
             disabled={submitting}

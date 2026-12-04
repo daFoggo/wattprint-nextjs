@@ -202,7 +202,7 @@ export default function Register(props: PageProps<RegisterContext, I18n>) {
           value={currentLanguage.languageTag}
         />
         {/* Vietnamese names read family name first. */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {currentLanguage.languageTag === "vi"
             ? [lastName, firstName]
             : [firstName, lastName]}
@@ -236,7 +236,7 @@ export default function Register(props: PageProps<RegisterContext, I18n>) {
         <input type="hidden" name="password-confirm" value={password} />
         <Button
           type="submit"
-          size="lg"
+          size="md"
           className="mt-2 w-full"
           loading={submitting}
           disabled={submitting}
