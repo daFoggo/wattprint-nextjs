@@ -349,6 +349,7 @@ vendored file is committed without its patch (for example after a bare `shadcn a
 | `log-stream.tsx` | A `timeZone` prop: every row's time in that IANA zone, on the server and in the browser (feature patch) | The device log showed the browser's timezone while the rest of the app shows the home's |
 | `token-bucket.tsx` | A `header` node that replaces the title row; `title` still names the meter (feature patch) | The Overview's tier card: the price now and the next one, large, with an arrow between |
 | `password-input.tsx`, `prompt-composer.tsx`, `text-morph.tsx` | Strength word wraps; Stop no longer also submits; no duplicate keys under Strict Mode | See the notes in `patch.mjs` |
+| `date-picker.tsx` | Placeholder, error, button and aria text go through `useHairlineText()` | They were English only ("Today", "Clear") on a Vietnamese page. Typed words ("tomorrow", "4 Nov") are still parsed in English; `4/11/2026` works in both |
 | `voice-talk.tsx`, `voice-input.tsx`, `usage-meter.tsx` | A `visual` orb prop; translation hooks (feature patches) | See the notes in `patch.mjs` |
 | `empty-state-scenes.ts`, `empty-state.tsx` | `box` and `Shapes` exported (feature patch) | The demo-home cards on sign-in (`features/auth/components/demo-house-scene.tsx`) draw an isometric house in the EmptyState style without copying its geometry or theme tokens |
 

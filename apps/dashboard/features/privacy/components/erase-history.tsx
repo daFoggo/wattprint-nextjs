@@ -21,15 +21,15 @@ export function EraseHistory() {
   const [scope, setScope] = useState("before")
   const [day, setDay] = useState<string | null>(null)
   const [badDate, setBadDate] = useState(false)
-  // The picker keeps its own English error after its "Today" button: a fresh picker drops it.
+  // The picker keeps its own error after its "Today" button: a fresh picker drops it.
   const [picker, setPicker] = useState(0)
   const all = scope === "all"
   // Today in Vietnam. A later date would erase everything while naming a day.
   const [today] = useState(() =>
     new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10)
   )
-  // The picker keeps its value while the text is retyped, and words a bad date in English only: forget the day as
-  // soon as the text changes, and say what is wrong in the page's language.
+  // The picker keeps its value while the text is retyped, and its error does not say that a later day is refused:
+  // forget the day as soon as the text changes, and say what is wrong ourselves.
   const check = (field: EventTarget) => {
     if (!(field instanceof HTMLInputElement) || !field.value.trim()) return
     const parsed = parseDate(field.value, today)

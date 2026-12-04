@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useHairlineText } from "../hairline-text"; // patched (hairline/patch.mjs)
 import { createPortal } from "react-dom";
 import { Field, fieldSurface, useFieldIds, useShake } from "./field";
 import { enterStyle, themeVars, useDismiss, useFloating, usePresence } from "./floating";
@@ -141,6 +142,7 @@ export function DatePicker({
   disabled,
   className = "",
 }: DatePickerProps) {
+  const say = useHairlineText(); // patched (hairline/patch.mjs)
   const reduced = useInteractionReducedMotion();
   const ids = useFieldIds(id);
   const today = React.useSyncExternalStore(subscribeDay, localToday, () => null);
@@ -289,13 +291,13 @@ export function DatePicker({
   const describedBy = [hint && !error && !badInput ? ids.hint : null, error || badInput ? ids.error : null].filter(Boolean).join(" ") || undefined;
 
   return (
-    <Field id={ids.id} label={label} hint={hint} error={error ?? (badInput ? "Couldn't read that date. Try “tomorrow” or “4 Nov”." : undefined)} className={className}>
+    <Field id={ids.id} label={label} hint={hint} error={error ?? (badInput ? say("Couldn't read that date. Try “tomorrow” or “4 Nov”.") : undefined)} className={className}>
       <div ref={anchor}>
         <div ref={shakeRef} className={`${fieldSurface({ invalid: !!error || badInput, disabled })} h-9 text-[16px] sm:text-[13.5px]`}>
           <input
             id={ids.id}
             value={shownText}
-            placeholder={placeholder}
+            placeholder={say(placeholder)}
             disabled={disabled}
             aria-invalid={error || badInput ? true : undefined}
             aria-describedby={describedBy}
@@ -319,7 +321,7 @@ export function DatePicker({
           />
           <button
             type="button"
-            aria-label="Choose date"
+            aria-label={say("Choose date")}
             aria-haspopup="dialog"
             aria-expanded={open}
             disabled={disabled}
@@ -338,7 +340,7 @@ export function DatePicker({
           <div
             ref={surface}
             role="dialog"
-            aria-label="Choose date"
+            aria-label={say("Choose date")}
             className="fixed left-0 top-0 z-[55] w-[284px] rounded-[18px] bg-popover p-3 text-popover-foreground shadow-[0_0_0_1px_var(--border)]"
             style={{ ...vars, left: place.x, top: place.y, transformOrigin: place.origin, ...enterStyle(shown, place.side, reduced) }}
           >
@@ -351,7 +353,7 @@ export function DatePicker({
                   <button
                     key={n}
                     type="button"
-                    aria-label={n < 0 ? "Previous month" : "Next month"}
+                    aria-label={say(n < 0 ? "Previous month" : "Next month")}
                     onClick={() => goMonth(n)}
                     className={`flex size-7 items-center justify-center rounded-full text-muted-foreground cursor-pointer hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                   >
@@ -407,11 +409,11 @@ export function DatePicker({
             </div>
             <div className="mt-2 flex justify-between border-t border-border pt-2">
               <button type="button" onClick={() => { const t = today ?? localToday(); commit(t); setDraft(null); close(true); }} className={`h-7 rounded-full px-2.5 text-[12.5px] font-medium text-foreground cursor-pointer hover:bg-accent ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}>
-                Today
+                {say("Today")}
               </button>
               {current && (
                 <button type="button" onClick={() => { commit(null); setDraft(null); close(true); }} className={`h-7 rounded-full px-2.5 text-[12.5px] text-muted-foreground cursor-pointer hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}>
-                  Clear
+                  {say("Clear")}
                 </button>
               )}
             </div>

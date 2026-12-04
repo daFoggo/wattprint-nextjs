@@ -17,6 +17,14 @@ export const hairlineMessages: Record<string, Record<string, string>> = {
     "{left} of {limit} {unit} left": "Còn {left}/{limit} {unit}",
     "{unit} left": "{unit} còn lại",
 
+    // DatePicker
+    "Pick a date or type one": "Chọn hoặc nhập ngày",
+    "Couldn't read that date. Try “tomorrow” or “4 Nov”.":
+      "Không đọc được ngày này. Thử nhập dạng 4/11/2026.",
+    "Choose date": "Chọn ngày",
+    "Previous month": "Tháng trước",
+    "Next month": "Tháng sau",
+
     // Button, Skeleton
     Save: "Lưu",
     Saving: "Đang lưu",

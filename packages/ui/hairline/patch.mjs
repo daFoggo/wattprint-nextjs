@@ -586,6 +586,37 @@ export const PATCHES = [
     'aria-label={t("Notifications (Alt+T)")}'
   ),
 
+  // `t` is taken there (typed text, timers).
+  imports("date-picker.tsx"),
+  text(
+    "date-picker.tsx",
+    "}: DatePickerProps) {\n",
+    "}: DatePickerProps) {\n  const say = useHairlineText(); // patched (hairline/patch.mjs)\n"
+  ),
+  text("date-picker.tsx", "placeholder={placeholder}", "placeholder={say(placeholder)}"),
+  text(
+    "date-picker.tsx",
+    'badInput ? "Couldn\'t read that date. Try “tomorrow” or “4 Nov”." : undefined',
+    'badInput ? say("Couldn\'t read that date. Try “tomorrow” or “4 Nov”.") : undefined'
+  ),
+  text(
+    "date-picker.tsx",
+    'aria-label="Choose date"\n            aria-haspopup',
+    'aria-label={say("Choose date")}\n            aria-haspopup'
+  ),
+  text(
+    "date-picker.tsx",
+    'role="dialog"\n            aria-label="Choose date"',
+    'role="dialog"\n            aria-label={say("Choose date")}'
+  ),
+  text(
+    "date-picker.tsx",
+    'aria-label={n < 0 ? "Previous month" : "Next month"}',
+    'aria-label={say(n < 0 ? "Previous month" : "Next month")}'
+  ),
+  text("date-picker.tsx", "\n                Today\n", '\n                {say("Today")}\n'),
+  text("date-picker.tsx", "\n                  Clear\n", '\n                  {say("Clear")}\n'),
+
   imports("sheet.tsx"),
   hook("sheet.tsx", "}: SheetProps) {\n"),
   text("sheet.tsx", 'aria-label="Close"', 'aria-label={t("Close")}'),
@@ -1678,7 +1709,8 @@ export const PATCHES = [
 export function apply(read, write, patches = PATCHES) {
   const failed = []
   for (const patch of patches) {
-    const source = read(patch.file)
+    // A Windows checkout or install has CRLF; patches are written with LF.
+    const source = read(patch.file).replaceAll("\r\n", "\n")
     if (source.includes(patch.to)) continue
     if (!source.includes(patch.from)) {
       failed.push(`${patch.file}: ${patch.why}`)
