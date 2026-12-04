@@ -1,4 +1,5 @@
 import {
+  IconArrowUpRight,
   IconDevices,
   IconMessageCircle,
   IconReceipt,
@@ -33,11 +34,12 @@ export function Frame({
   const link = (path: string, label: React.ReactNode) => (
     <a
       href={`${landingUrl}${path}`}
-      className="text-foreground underline underline-offset-4 hover:text-muted-foreground"
+      className="inline-flex min-h-6 items-center gap-0.5 text-foreground underline underline-offset-4 hover:text-muted-foreground"
       target="_blank"
       rel="noreferrer"
     >
       {label}
+      <IconArrowUpRight aria-hidden className="size-3.5 shrink-0" />
     </a>
   )
   return (
@@ -90,7 +92,7 @@ export function Frame({
           </a>
           <a
             href={landingUrl}
-            className="hidden text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground lg:block"
+            className="hidden min-h-6 items-center text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground lg:inline-flex"
           >
             {msg("goHome")}
           </a>

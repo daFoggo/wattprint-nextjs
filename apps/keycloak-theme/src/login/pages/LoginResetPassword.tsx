@@ -74,7 +74,7 @@ export default function LoginResetPassword(
         />
         <Button
           type="submit"
-          size="lg"
+          size="md"
           className="mt-2 w-full"
           loading={submitting}
           disabled={submitting}
