@@ -680,12 +680,12 @@ export function SettingsForm({
       {/* One bar for every unsaved edit; it rises from the foot of the form and stays in view while you scroll. */}
       <div className="sticky bottom-0 z-10">
         <Fold open={barOpen} reduced={reduced}>
-          <div className="flex items-center gap-3 rounded-b-[21px] border-t border-border bg-background px-4 py-3 @md:px-5" role="group" aria-label="Unsaved changes">
+          <div className="flex items-center gap-3 rounded-b-[21px] border-t border-border bg-background px-4 py-3 @md:px-5" role="group" aria-label={t("Unsaved changes")}>
             <p className={`min-w-0 flex-1 text-[12.5px] ${bar === "error" ? "text-red-600 dark:text-red-400" : "text-muted-foreground"}`}>
               {bar !== "success" && !barNote ? (
                 <span className="flex items-baseline tabular-nums">
                   <NumberRoll value={shown} />
-                  &nbsp;<TextMorph>{shown === 1 ? "unsaved change" : "unsaved changes"}</TextMorph>
+                  &nbsp;<TextMorph>{t(shown === 1 ? "unsaved change" : "unsaved changes")}</TextMorph>
                 </span>
               ) : (
                 <Line text={left} reduced={reduced} />

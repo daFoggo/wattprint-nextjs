@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useHairlineText } from "../hairline-text"; // patched (hairline/patch.mjs)
 import { StatusButton, type ActionStatus } from "./status-button";
 
 /* ─────────────────────────────────────────────────────────
@@ -68,6 +69,7 @@ export function ConfirmAction({
   ...props
 }: ConfirmActionProps) {
   const reduced = useReducedMotion();
+  const say = useHairlineText(); // patched (hairline/patch.mjs)
   const [asking, setAsking] = React.useState(false);
   const [status, setStatus] = React.useState<ActionStatus>("idle");
   const wrapRef = React.useRef<HTMLDivElement>(null);
@@ -157,7 +159,7 @@ export function ConfirmAction({
               size="sm"
               variant="ghost"
               status={status}
-              labels={{ idle: "Confirm", pending: "Working", success: "Done", error: "Try again", ...labels }}
+              labels={{ idle: say("Confirm"), pending: say("Working"), success: say("Done"), error: say("Try again"), ...labels }}
               onClick={confirm}
               onReset={resetAfter ? () => cancel(false) : undefined}
               resetAfter={resetAfter || undefined}
@@ -169,7 +171,7 @@ export function ConfirmAction({
       <button
         ref={iconRef}
         type="button"
-        aria-label={asking ? "Cancel" : label}
+        aria-label={asking ? say("Cancel") : label}
         aria-expanded={asking}
         disabled={disabled}
         onClick={() => {

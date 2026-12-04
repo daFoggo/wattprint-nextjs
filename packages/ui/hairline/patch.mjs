@@ -30,7 +30,8 @@ const hook = (file, line) =>
 const ORB =
   "Voice mode shows Wappi (the app's character) on a dither field where the orb was: the plasma orb did not fit the brand."
 
-const SCENE = "Exported for the demo-home illustrations, drawn in the EmptyState style without copying its geometry or tokens."
+const SCENE =
+  "Exported for the demo-home illustrations, drawn in the EmptyState style without copying its geometry or tokens."
 
 export const PATCHES = [
   {
@@ -78,8 +79,8 @@ export const PATCHES = [
   {
     file: "prompt-composer.tsx",
     why: "Stop re-renders the button into Send (type=submit) during its own click, so the click's default action then submitted the form: stopping an answer also sent whatever was typed.",
-    from: "onClick={action === \"stop\" ? onStop : undefined}",
-    to: "onClick={action === \"stop\" ? (e) => { e.preventDefault(); /* patched (hairline/patch.mjs) */ onStop?.(); } : undefined}",
+    from: 'onClick={action === "stop" ? onStop : undefined}',
+    to: 'onClick={action === "stop" ? (e) => { e.preventDefault(); /* patched (hairline/patch.mjs) */ onStop?.(); } : undefined}',
   },
   {
     file: "text-morph.tsx",
@@ -156,14 +157,14 @@ export const PATCHES = [
   {
     file: "donut-chart.tsx",
     why: "Renders the slice's mark (above) in its legend row and adds its words to the row's name.",
-    from: '{a.label}</span>\n',
-    to: '{a.label}</span>\n                    {a.mark /* patched (hairline/patch.mjs) */}\n',
+    from: "{a.label}</span>\n",
+    to: "{a.label}</span>\n                    {a.mark /* patched (hairline/patch.mjs) */}\n",
   },
   {
     file: "donut-chart.tsx",
     why: "The row's name says the mark too.",
     from: "aria-label={`${a.label}: ${fmt(a.amount)}",
-    to: "aria-label={`${a.label}${a.markLabel ? ` (${a.markLabel})` : \"\"}: ${fmt(a.amount)}",
+    to: 'aria-label={`${a.label}${a.markLabel ? ` (${a.markLabel})` : ""}: ${fmt(a.amount)}',
   },
   {
     file: "compare-bars.tsx",
@@ -258,8 +259,8 @@ export const PATCHES = [
   {
     file: "area-chart.tsx",
     why: "Takes the `unit` prop above.",
-    from: "  format,\n  locales,\n  className = \"\",\n  ...props\n}: AreaChartProps) {",
-    to: "  format,\n  locales,\n  unit, // patched (hairline/patch.mjs)\n  className = \"\",\n  ...props\n}: AreaChartProps) {",
+    from: '  format,\n  locales,\n  className = "",\n  ...props\n}: AreaChartProps) {',
+    to: '  format,\n  locales,\n  unit, // patched (hairline/patch.mjs)\n  className = "",\n  ...props\n}: AreaChartProps) {',
   },
   {
     file: "area-chart.tsx",
@@ -486,15 +487,15 @@ export const PATCHES = [
 
   {
     file: "stepper-input.tsx",
-    why: "The number between − and + ignored the page's language: an amount read \"₫1,400,000\" beside Vietnamese figures (\"1.400.000 ₫\"). It takes `locales` and passes it to NumberRoll.",
-    from: '  /** Format options passed to NumberRoll when not editing. */\n  format?: Intl.NumberFormatOptions;\n',
-    to: '  /** Format options passed to NumberRoll when not editing. */\n  format?: Intl.NumberFormatOptions;\n  /** Locale(s) for the number (patched (hairline/patch.mjs)). */\n  locales?: string | string[];\n',
+    why: 'The number between − and + ignored the page\'s language: an amount read "₫1,400,000" beside Vietnamese figures ("1.400.000 ₫"). It takes `locales` and passes it to NumberRoll.',
+    from: "  /** Format options passed to NumberRoll when not editing. */\n  format?: Intl.NumberFormatOptions;\n",
+    to: "  /** Format options passed to NumberRoll when not editing. */\n  format?: Intl.NumberFormatOptions;\n  /** Locale(s) for the number (patched (hairline/patch.mjs)). */\n  locales?: string | string[];\n",
   },
   {
     file: "stepper-input.tsx",
     why: "Reads `locales` (see above).",
-    from: "  unit,\n  format,\n  variant = \"pill\",",
-    to: "  unit,\n  format,\n  locales, // patched (hairline/patch.mjs)\n  variant = \"pill\",",
+    from: '  unit,\n  format,\n  variant = "pill",',
+    to: '  unit,\n  format,\n  locales, // patched (hairline/patch.mjs)\n  variant = "pill",',
   },
   {
     file: "stepper-input.tsx",
@@ -504,7 +505,7 @@ export const PATCHES = [
   },
   {
     file: "stepper-input.tsx",
-    why: "A typed amount went through parseFloat: \"500.000\" (half a million in Vietnamese) became 500, then rounded to the step, often 0. It is read in `locales` (src/lib/parse-number.ts).",
+    why: 'A typed amount went through parseFloat: "500.000" (half a million in Vietnamese) became 500, then rounded to the step, often 0. It is read in `locales` (src/lib/parse-number.ts).',
     from: 'import * as React from "react";\n',
     to: 'import * as React from "react";\nimport { editableNumber, parseNumber } from "../../lib/parse-number"; // patched (hairline/patch.mjs)\n',
   },
@@ -522,7 +523,7 @@ export const PATCHES = [
   },
   {
     file: "stepper-input.tsx",
-    why: "The edit box was filled with String(value), \"8.2\", which Vietnamese reads as 82: opening the number and leaving it saved 10x. It is filled in `locales` (editableNumber, see above).",
+    why: 'The edit box was filled with String(value), "8.2", which Vietnamese reads as 82: opening the number and leaving it saved 10x. It is filled in `locales` (editableNumber, see above).',
     from: "React.useState(String(currentVal))",
     to: "React.useState(editableNumber(currentVal, locales) /* patched (hairline/patch.mjs) */)",
   },
@@ -593,7 +594,11 @@ export const PATCHES = [
     "}: DatePickerProps) {\n",
     "}: DatePickerProps) {\n  const say = useHairlineText(); // patched (hairline/patch.mjs)\n"
   ),
-  text("date-picker.tsx", "placeholder={placeholder}", "placeholder={say(placeholder)}"),
+  text(
+    "date-picker.tsx",
+    "placeholder={placeholder}",
+    "placeholder={say(placeholder)}"
+  ),
   text(
     "date-picker.tsx",
     'badInput ? "Couldn\'t read that date. Try “tomorrow” or “4 Nov”." : undefined',
@@ -614,8 +619,238 @@ export const PATCHES = [
     'aria-label={n < 0 ? "Previous month" : "Next month"}',
     'aria-label={say(n < 0 ? "Previous month" : "Next month")}'
   ),
-  text("date-picker.tsx", "\n                Today\n", '\n                {say("Today")}\n'),
-  text("date-picker.tsx", "\n                  Clear\n", '\n                  {say("Clear")}\n'),
+  text(
+    "date-picker.tsx",
+    "\n                Today\n",
+    '\n                {say("Today")}\n'
+  ),
+  text(
+    "date-picker.tsx",
+    "\n                  Clear\n",
+    '\n                  {say("Clear")}\n'
+  ),
+
+  // `t` is taken there (timers).
+  imports("combobox.tsx"),
+  text(
+    "combobox.tsx",
+    "  } = props;\n  const multiple = props.multiple === true;\n",
+    "  } = props;\n  const say = useHairlineText(); // patched (hairline/patch.mjs)\n  const multiple = props.multiple === true;\n"
+  ),
+  text(
+    "combobox.tsx",
+    'placeholder = "Choose",\n    searchPlaceholder = "Search",',
+    'placeholder = "Choose",\n    searchPlaceholder: ownSearchPlaceholder,'
+  ),
+  text(
+    "combobox.tsx",
+    '(q ? `No matches for “${q}”` : "Nothing to choose yet")',
+    '(q ? say("No matches for “{q}”", { q }) : say("Nothing to choose yet"))'
+  ),
+  text(
+    "combobox.tsx",
+    "placeholder={searchPlaceholder}",
+    'placeholder={ownSearchPlaceholder ?? say("Search")}'
+  ),
+  text("combobox.tsx", ': "none"}`;', ': say("none")}`;'),
+  text(
+    "combobox.tsx",
+    "aria-label={`Search ${label.toLowerCase()}`}",
+    'aria-label={say("Search {label}", { label: label.toLowerCase() })}'
+  ),
+  text(
+    "combobox.tsx",
+    "aria-label={`Clear ${label.toLowerCase()}`}",
+    'aria-label={say("Clear {label}", { label: label.toLowerCase() })}'
+  ),
+  text(
+    "combobox.tsx",
+    "aria-label={`Remove ${o.label}`}",
+    'aria-label={say("Remove {label}", { label: o.label })}'
+  ),
+  text(
+    "combobox.tsx",
+    "\n        Searching\n",
+    '\n        {say("Searching")}\n'
+  ),
+  text(
+    "combobox.tsx",
+    'labels={{ idle: "Retry", pending: "Retrying" }}',
+    'labels={{ idle: say("Retry"), pending: say("Retrying") }}'
+  ),
+  text(
+    "combobox.tsx",
+    '"Couldn’t load results."',
+    'say("Couldn’t load results.")'
+  ),
+  text(
+    "combobox.tsx",
+    '`${pool.length} ${pool.length === 1 ? "result" : "results"}`',
+    'say(pool.length === 1 ? "{n} result" : "{n} results", { n: pool.length })'
+  ),
+  text(
+    "combobox.tsx",
+    "setAnnounce(`${option.label} selected`);",
+    'setAnnounce(say("{label} selected", { label: option.label }));'
+  ),
+  text(
+    "combobox.tsx",
+    "setNotice(`You can pick up to ${max}.`);",
+    'setNotice(say("You can pick up to {max}.", { max: max! }));'
+  ),
+  text(
+    "combobox.tsx",
+    'setAnnounce(`${option.label} ${on ? "removed" : "added"}. ${next.length} selected.`);',
+    'setAnnounce(say(on ? "{label} removed. {n} selected." : "{label} added. {n} selected.", { label: option.label, n: next.length }));'
+  ),
+  text(
+    "combobox.tsx",
+    "setAnnounce(`${option.label} removed. ${next.length} selected.`);",
+    'setAnnounce(say("{label} removed. {n} selected.", { label: option.label, n: next.length }));'
+  ),
+  text(
+    "combobox.tsx",
+    'setAnnounce("Cleared");\n  };',
+    'setAnnounce(say("Cleared"));\n  };'
+  ),
+  text(
+    "combobox.tsx",
+    'setAnnounce("Cleared");\n          ',
+    'setAnnounce(say("Cleared"));\n          '
+  ),
+  text(
+    "combobox.tsx",
+    "\n          Selected\n",
+    '\n          {say("Selected")}\n'
+  ),
+  text(
+    "combobox.tsx",
+    "`Creating “${q}”` : createLabel(q)",
+    'say("Creating “{q}”", { q }) : createLabel(q)'
+  ),
+  text(
+    "combobox.tsx",
+    "(q: string) => `Create “${q}”`",
+    '(q: string) => say("Create “{q}”", { q })'
+  ),
+  text(
+    "combobox.tsx",
+    '{max !== undefined && <span className="ml-1">of {max}</span>}',
+    '{max !== undefined && <span className="ml-1">{say("of")} {max}</span>}'
+  ),
+  text(
+    "combobox.tsx",
+    '<span className="ml-1">selected</span>',
+    '<span className="ml-1">{say("selected")}</span>'
+  ),
+  text(
+    "combobox.tsx",
+    "\n                      Clear\n",
+    '\n                      {say("Clear")}\n'
+  ),
+  text(
+    "combobox.tsx",
+    "\n                  Done\n",
+    '\n                  {say("Done")}\n'
+  ),
+
+  text(
+    "settings-form.tsx",
+    '<TextMorph>{shown === 1 ? "unsaved change" : "unsaved changes"}</TextMorph>',
+    '<TextMorph>{t(shown === 1 ? "unsaved change" : "unsaved changes")}</TextMorph>'
+  ),
+  text(
+    "settings-form.tsx",
+    'aria-label="Unsaved changes"',
+    'aria-label={t("Unsaved changes")}'
+  ),
+  imports("confirm-action.tsx"),
+  text(
+    "confirm-action.tsx",
+    "  const reduced = useReducedMotion();\n  const [asking, setAsking]",
+    "  const reduced = useReducedMotion();\n  const say = useHairlineText(); // patched (hairline/patch.mjs)\n  const [asking, setAsking]"
+  ),
+  text(
+    "confirm-action.tsx",
+    'labels={{ idle: "Confirm", pending: "Working", success: "Done", error: "Try again", ...labels }}',
+    'labels={{ idle: say("Confirm"), pending: say("Working"), success: say("Done"), error: say("Try again"), ...labels }}'
+  ),
+  text(
+    "confirm-action.tsx",
+    'aria-label={asking ? "Cancel" : label}',
+    'aria-label={asking ? say("Cancel") : label}'
+  ),
+  text(
+    "stepper-input.tsx",
+    'from "../../lib/parse-number"; // patched (hairline/patch.mjs)\n',
+    'from "../../lib/parse-number"; // patched (hairline/patch.mjs)\nimport { useHairlineText } from "../hairline-text"; // patched (hairline/patch.mjs)\n'
+  ),
+  text(
+    "stepper-input.tsx",
+    "  const reduced = useReducedMotion();\n",
+    "  const reduced = useReducedMotion();\n  const say = useHairlineText(); // patched (hairline/patch.mjs)\n"
+  ),
+  text(
+    "stepper-input.tsx",
+    "aria-label={`Decrease ${label}`}",
+    'aria-label={say("Decrease {label}", { label })}'
+  ),
+  text(
+    "stepper-input.tsx",
+    "aria-label={`Increase ${label}`}",
+    'aria-label={say("Increase {label}", { label })}'
+  ),
+  imports("progress.tsx"),
+  text("progress.tsx", 'doneLabel = "Done", ', "doneLabel, "),
+  text(
+    "progress.tsx",
+    "  const reduced = useInteractionReducedMotion();\n",
+    "  const reduced = useInteractionReducedMotion();\n  const say = useHairlineText(); // patched (hairline/patch.mjs)\n"
+  ),
+  text(
+    "progress.tsx",
+    "{done ? doneLabel : label}",
+    '{done ? (doneLabel ?? say("Done")) : label}'
+  ),
+  imports("trend-chart.tsx"),
+  text(
+    "trend-chart.tsx",
+    "  const reduced = useReducedMotion();\n",
+    "  const reduced = useReducedMotion();\n  const say = useHairlineText(); // patched (hairline/patch.mjs)\n"
+  ),
+  text(
+    "trend-chart.tsx",
+    'aria-label={`${label}. Arrow keys read each point${onZoom ? "; drag across the chart to zoom in" : ""}.`}',
+    'aria-label={say(onZoom ? "{label}. Arrow keys read each point; drag across the chart to zoom in." : "{label}. Arrow keys read each point.", { label })}'
+  ),
+  text(
+    "trend-chart.tsx",
+    '<th scope="col">Period</th>',
+    '<th scope="col">{say("Period")}</th>'
+  ),
+  text(
+    "trend-chart.tsx",
+    '<th scope="col">{unit ?? "Value"}</th>',
+    '<th scope="col">{unit ?? say("Value")}</th>'
+  ),
+  imports("area-chart.tsx"),
+  text(
+    "area-chart.tsx",
+    "  const reduced = useReducedMotion();\n",
+    "  const reduced = useReducedMotion();\n  const say = useHairlineText(); // patched (hairline/patch.mjs)\n"
+  ),
+  text("area-chart.tsx", 'aria-label="Layout"', 'aria-label={say("Layout")}'),
+  text("area-chart.tsx", "{l.label}\n", "{say(l.label)}\n"),
+  text(
+    "area-chart.tsx",
+    "aria-label={`${title}. Use the arrow keys to read each point.`}",
+    'aria-label={say("{label}. Arrow keys read each point.", { label: title })}'
+  ),
+  text(
+    "area-chart.tsx",
+    '<th scope="col">Point</th>',
+    '<th scope="col">{say("Point")}</th>'
+  ),
 
   imports("sheet.tsx"),
   hook("sheet.tsx", "}: SheetProps) {\n"),
@@ -1091,7 +1326,7 @@ export const PATCHES = [
   },
   {
     file: "spending-ring.tsx",
-    why: "With a category open, the legend starts with the same small \"All\" button as the ring's centre, where the hand already is after picking a row (feature patch).",
+    why: 'With a category open, the legend starts with the same small "All" button as the ring\'s centre, where the hand already is after picking a row (feature patch).',
     from: '      {legend ? (\n        <ul className="w-full max-w-[320px]"',
     to: '      {legend ? (\n        <div className="flex w-full max-w-[320px] flex-col items-start gap-1">\n        {/* patched (hairline/patch.mjs): back to every category, above the list */}\n        {opened ? (\n          <button type="button" onClick={() => setOpen(null)} className={`flex h-7 cursor-pointer items-center gap-0.5 rounded-full border border-border pr-2.5 pl-1.5 text-[12px] font-medium text-foreground transition-colors duration-200 hover:bg-muted ${INTERACTION_FOCUS}`}>\n            <ChevronLeft className="size-3.5" aria-hidden="true" />\n            {t("All")}\n          </button>\n        ) : null}\n        <ul className="w-full"',
   },
@@ -1314,7 +1549,7 @@ export const PATCHES = [
   {
     file: "chat-history.tsx",
     why: 'Groups older than 30 days were named by month in English ("October") whatever the app language.',
-    from: 'function bucket(date: Date, today: number) {',
+    from: "function bucket(date: Date, today: number) {",
     to: 'function bucket(date: Date, today: number, locale = "en-US") { // patched (hairline/patch.mjs)',
   },
   {
@@ -1333,7 +1568,7 @@ export const PATCHES = [
     file: "chat-history.tsx",
     why: "A delete waits out its undo window; the unmount cleanup cleared it, so leaving the page (or closing the history sheet) within it dropped the delete and the chat came back. Leaving now commits it: on unmount and on pagehide (a reload or a closed tab).",
     from: "  React.useEffect(() => {\n    const all = timers.current;\n    return () => all.forEach((t) => window.clearTimeout(t));\n  }, []);\n",
-    to: "  // patched (hairline/patch.mjs): leaving commits the deletes still pending; clearing them brought the chats back.\n  // pagehide also fires into the bfcache: a page restored from it has already sent its pending deletes.\n  const flush = React.useEffectEvent(() => {\n    timers.current.forEach((t, id) => {\n      window.clearTimeout(t);\n      onDelete?.(id);\n    });\n    timers.current.clear();\n  });\n  React.useEffect(() => {\n    const hide = () => flush();\n    window.addEventListener(\"pagehide\", hide);\n    return () => {\n      window.removeEventListener(\"pagehide\", hide);\n      flush();\n    };\n  }, []);\n",
+    to: '  // patched (hairline/patch.mjs): leaving commits the deletes still pending; clearing them brought the chats back.\n  // pagehide also fires into the bfcache: a page restored from it has already sent its pending deletes.\n  const flush = React.useEffectEvent(() => {\n    timers.current.forEach((t, id) => {\n      window.clearTimeout(t);\n      onDelete?.(id);\n    });\n    timers.current.clear();\n  });\n  React.useEffect(() => {\n    const hide = () => flush();\n    window.addEventListener("pagehide", hide);\n    return () => {\n      window.removeEventListener("pagehide", hide);\n      flush();\n    };\n  }, []);\n',
   },
   {
     file: "chat-history.tsx",
@@ -1368,8 +1603,16 @@ export const PATCHES = [
     "aria-label={`Delete ${chat.title}`}",
     'aria-label={t("Delete {title}", { title: chat.title ?? "" })}'
   ),
-  text("chat-history.tsx", 'aria-label="Chat title"', 'aria-label={t("Chat title")}'),
-  text("chat-history.tsx", 'aria-label="Save title"', 'aria-label={t("Save title")}'),
+  text(
+    "chat-history.tsx",
+    'aria-label="Chat title"',
+    'aria-label={t("Chat title")}'
+  ),
+  text(
+    "chat-history.tsx",
+    'aria-label="Save title"',
+    'aria-label={t("Save title")}'
+  ),
   text(
     "chat-history.tsx",
     '{deleted ? "Chat deleted" : ""}',
@@ -1391,8 +1634,16 @@ export const PATCHES = [
     'placeholder="Search chats"\n                aria-label="Search chats"',
     'placeholder={t("Search chats")}\n                aria-label={t("Search chats")}'
   ),
-  text("chat-history.tsx", 'aria-label="Clear search"', 'aria-label={t("Clear search")}'),
-  text("chat-history.tsx", 'aria-label="New chat"', 'aria-label={t("New chat")}'),
+  text(
+    "chat-history.tsx",
+    'aria-label="Clear search"',
+    'aria-label={t("Clear search")}'
+  ),
+  text(
+    "chat-history.tsx",
+    'aria-label="New chat"',
+    'aria-label={t("New chat")}'
+  ),
   text(
     "chat-history.tsx",
     '{q ? `No chats match “${query.trim()}”` : "No chats yet"}',
@@ -1407,7 +1658,11 @@ export const PATCHES = [
 
   imports("chat-scroll.tsx"),
   hook("chat-scroll.tsx", "}: ChatScrollProps) {\n"),
-  text("chat-scroll.tsx", 'aria-label="Conversation"', 'aria-label={t("Conversation")}'),
+  text(
+    "chat-scroll.tsx",
+    'aria-label="Conversation"',
+    'aria-label={t("Conversation")}'
+  ),
   text(
     "chat-scroll.tsx",
     'aria-label={unread ? `${streaming ? "Still writing" : "New reply"} below. Jump to latest` : "Jump to latest"}',
@@ -1445,10 +1700,18 @@ export const PATCHES = [
     '{sources.length === 1 ? "source" : "sources"}',
     '{sources.length === 1 ? t("source") : t("sources")}'
   ),
-  text("streaming-answer.tsx", 'label="Copy answer"', 'label={t("Copy answer")}'),
+  text(
+    "streaming-answer.tsx",
+    'label="Copy answer"',
+    'label={t("Copy answer")}'
+  ),
   text("streaming-answer.tsx", 'label="Regenerate"', 'label={t("Regenerate")}'),
   text("streaming-answer.tsx", 'label="Helpful"', 'label={t("Helpful")}'),
-  text("streaming-answer.tsx", 'label="Not helpful"', 'label={t("Not helpful")}'),
+  text(
+    "streaming-answer.tsx",
+    'label="Not helpful"',
+    'label={t("Not helpful")}'
+  ),
   text(
     "streaming-answer.tsx",
     '{copied ? "Copied" : ""}',
@@ -1476,7 +1739,11 @@ export const PATCHES = [
     "(label ?? RUNNING_LABEL[variant])",
     "(label ?? t(RUNNING_LABEL[variant]))"
   ),
-  text("thinking-trace.tsx", ">+{more} more</li>", '>{t("+{n} more", { n: more })}</li>'),
+  text(
+    "thinking-trace.tsx",
+    ">+{more} more</li>",
+    '>{t("+{n} more", { n: more })}</li>'
+  ),
 
   imports("thinking-indicator.tsx"),
   hook("thinking-indicator.tsx", "}: ThinkingIndicatorProps) {\n"),
@@ -1499,8 +1766,16 @@ export const PATCHES = [
     '<TextMorph>{showTime ? "" : t(LABELS[status])}</TextMorph>'
   ),
   text("tool-call.tsx", "<Label>Input</Label>", '<Label>{t("Input")}</Label>'),
-  text("tool-call.tsx", "<Label>Output</Label>", '<Label>{t("Output")}</Label>'),
-  text("tool-call.tsx", "                    Retry\n", '                    {t("Retry")}\n'),
+  text(
+    "tool-call.tsx",
+    "<Label>Output</Label>",
+    '<Label>{t("Output")}</Label>'
+  ),
+  text(
+    "tool-call.tsx",
+    "                    Retry\n",
+    '                    {t("Retry")}\n'
+  ),
 
   imports("plan.tsx"),
   hook("plan.tsx", "}: PlanProps) {\n"),
@@ -1510,7 +1785,11 @@ export const PATCHES = [
     'text-foreground">{t(title)}</span>'
   ),
   text("plan.tsx", "&nbsp;of&nbsp;", '&nbsp;{t("of")}&nbsp;'),
-  text("plan.tsx", "whitespace-nowrap\">&nbsp;done</span>", 'whitespace-nowrap">&nbsp;{t("done")}</span>'),
+  text(
+    "plan.tsx",
+    'whitespace-nowrap">&nbsp;done</span>',
+    'whitespace-nowrap">&nbsp;{t("done")}</span>'
+  ),
   text(
     "plan.tsx",
     "{settled ? `${done} of ${tasks.length} done` : `${done} of ${tasks.length}`}",
@@ -1540,8 +1819,16 @@ export const PATCHES = [
     '<span className="sr-only">Time left: </span>',
     '<span className="sr-only">{t("Time left: ")}</span>'
   ),
-  text("approval-card.tsx", "                {denyLabel}\n", "                {t(denyLabel)}\n"),
-  text("approval-card.tsx", "                {approveLabel}\n", "                {t(approveLabel)}\n"),
+  text(
+    "approval-card.tsx",
+    "                {denyLabel}\n",
+    "                {t(denyLabel)}\n"
+  ),
+  text(
+    "approval-card.tsx",
+    "                {approveLabel}\n",
+    "                {t(approveLabel)}\n"
+  ),
   text(
     "approval-card.tsx",
     '{decided ? `${LABELS[current]}: ${title}` : ""}',
@@ -1570,9 +1857,21 @@ export const PATCHES = [
     'placeholder="Type your answer"\n                        aria-label={otherLabel}',
     'placeholder={t("Type your answer")}\n                        aria-label={t(otherLabel)}'
   ),
-  text("clarifying-question.tsx", 'aria-label="Send answer"', 'aria-label={t("Send answer")}'),
-  text("clarifying-question.tsx", "                    Skip\n", '                    {t("Skip")}\n'),
-  text("clarifying-question.tsx", "                    Continue\n", '                    {t("Continue")}\n'),
+  text(
+    "clarifying-question.tsx",
+    'aria-label="Send answer"',
+    'aria-label={t("Send answer")}'
+  ),
+  text(
+    "clarifying-question.tsx",
+    "                    Skip\n",
+    '                    {t("Skip")}\n'
+  ),
+  text(
+    "clarifying-question.tsx",
+    "                    Continue\n",
+    '                    {t("Continue")}\n'
+  ),
 
   imports("prompt-composer.tsx"),
   hook("prompt-composer.tsx", "}: PromptComposerProps) {\n"),
@@ -1581,13 +1880,21 @@ export const PATCHES = [
     "placeholder={placeholder}\n          aria-label={placeholder}",
     "placeholder={t(placeholder)}\n          aria-label={t(placeholder)}"
   ),
-  text("prompt-composer.tsx", 'aria-label="Attach files"', 'aria-label={t("Attach files")}'),
+  text(
+    "prompt-composer.tsx",
+    'aria-label="Attach files"',
+    'aria-label={t("Attach files")}'
+  ),
   text(
     "prompt-composer.tsx",
     'aria-label={action === "stop" ? "Stop" : action === "wait" ? "Sending" : "Send"}',
     'aria-label={action === "stop" ? t("Stop") : action === "wait" ? t("Sending") : t("Send")}'
   ),
-  text("prompt-composer.tsx", "        Drop files to attach\n", '        {t("Drop files to attach")}\n'),
+  text(
+    "prompt-composer.tsx",
+    "        Drop files to attach\n",
+    '        {t("Drop files to attach")}\n'
+  ),
 
   imports("voice-input.tsx"),
   hook("voice-input.tsx", "}: VoiceInputProps) {\n"),
@@ -1612,7 +1919,11 @@ export const PATCHES = [
     '{errorText ?? (blocked ? "Allow the microphone in your browser’s site settings, then try again." : "Speak a little closer to the microphone.")}',
     '{errorText ?? (blocked ? t("Allow the microphone in your browser’s site settings, then try again.") : t("Speak a little closer to the microphone."))}'
   ),
-  text("voice-input.tsx", "                Try again\n", '                {t("Try again")}\n'),
+  text(
+    "voice-input.tsx",
+    "                Try again\n",
+    '                {t("Try again")}\n'
+  ),
   text(
     "voice-input.tsx",
     '{listening ? "Listening" : transcribing ? "Transcribing" : ""}',
@@ -1621,7 +1932,7 @@ export const PATCHES = [
 
   {
     file: "voice-input.tsx",
-    why: "While transcribing, the timer and Cancel are invisible but kept their width, so the label (\"Đang chép lời\") was cut off in the composer's toolbar. They leave the layout then.",
+    why: 'While transcribing, the timer and Cancel are invisible but kept their width, so the label ("Đang chép lời") was cut off in the composer\'s toolbar. They leave the layout then.',
     from: "          {startedAt !== undefined && (",
     to: "          {startedAt !== undefined && !transcribing /* patched (hairline/patch.mjs): no hidden width */ && (",
   },
@@ -1643,20 +1954,20 @@ export const PATCHES = [
   {
     file: "voice-talk.tsx",
     why: ORB,
-    from: '  /** The orb\'s diameter in px. */\n  size?: number;',
-    to: '  /** Drawn where the orb was (patched (hairline/patch.mjs)): the app\'s own character. */\n  visual?: React.ReactNode;\n  /** The orb\'s diameter in px. */\n  size?: number;',
+    from: "  /** The orb's diameter in px. */\n  size?: number;",
+    to: "  /** Drawn where the orb was (patched (hairline/patch.mjs)): the app's own character. */\n  visual?: React.ReactNode;\n  /** The orb's diameter in px. */\n  size?: number;",
   },
   {
     file: "voice-talk.tsx",
     why: ORB,
     from: 'import { VoiceOrb } from "./voice-orb";\n',
-    to: '// patched (hairline/patch.mjs): no VoiceOrb, the caller draws `visual`.\n',
+    to: "// patched (hairline/patch.mjs): no VoiceOrb, the caller draws `visual`.\n",
   },
   {
     file: "voice-talk.tsx",
     why: ORB,
-    from: '        <VoiceOrb state={session.state} getLevel={session.getLevel} getSpectrum={session.getSpectrum} size={size} colors={colors} tone={tone} label={label} />',
-    to: '        {visual /* patched (hairline/patch.mjs): in place of the orb */}',
+    from: "        <VoiceOrb state={session.state} getLevel={session.getLevel} getSpectrum={session.getSpectrum} size={size} colors={colors} tone={tone} label={label} />",
+    to: "        {visual /* patched (hairline/patch.mjs): in place of the orb */}",
   },
   text(
     "voice-talk.tsx",
@@ -1676,11 +1987,19 @@ export const PATCHES = [
 
   imports("code-block.tsx"),
   hook("code-block.tsx", "}: CodeBlockProps) {\n"),
-  text("code-block.tsx", '            language ?? "code"\n', '            language ?? t("code")\n'),
-  text("code-block.tsx", 'aria-label="Wrap lines"', 'aria-label={t("Wrap lines")}'),
   text(
     "code-block.tsx",
-    "labels={COPY_LABELS}\n          aria-label=\"Copy code\"",
+    '            language ?? "code"\n',
+    '            language ?? t("code")\n'
+  ),
+  text(
+    "code-block.tsx",
+    'aria-label="Wrap lines"',
+    'aria-label={t("Wrap lines")}'
+  ),
+  text(
+    "code-block.tsx",
+    'labels={COPY_LABELS}\n          aria-label="Copy code"',
     'labels={{ idle: t(COPY_LABELS.idle), success: t(COPY_LABELS.success), error: t(COPY_LABELS.error) }}\n          aria-label={t("Copy code")}'
   ),
   text(
