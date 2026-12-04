@@ -14,7 +14,8 @@ import {
 import { useLocale, useTranslations } from "next-intl"
 
 import { Alert } from "@workspace/ui/components/hairline/alert"
-import { Button } from "@workspace/ui/components/hairline/button"
+import { PendingButton } from "@workspace/ui-patterns/pending-button"
+import { IntentButton } from "@workspace/ui-patterns/intent-button"
 import { PillSelect } from "@workspace/ui/components/hairline/pill-select"
 import { StepperInput } from "@workspace/ui/components/hairline/stepper-input"
 import { Switch } from "@workspace/ui/components/hairline/switch"
@@ -93,7 +94,9 @@ export function AddAlert({
   }
   return (
     <>
-      <Button onClick={() => setOpen(true)}>{t("button")}</Button>
+      <IntentButton intent="add" onClick={() => setOpen(true)}>
+        {t("button")}
+      </IntentButton>
       <Sheet open={open} onOpenChange={onOpenChange}>
         <DetailSheetContent storageKey="add-alert-width">
           <DetailSheetHeader>
@@ -337,12 +340,16 @@ function Sentence({
       )}
       {error ? <Alert tone="danger" title={error} /> : null}
       <div className="flex items-center justify-between gap-3">
-        <Button variant="ghost" onClick={onBack} disabled={pending}>
+        <IntentButton intent="back" onClick={onBack} disabled={pending}>
           {t("back")}
-        </Button>
-        <Button onClick={onSave} disabled={pending || (isDevice && !deviceId)}>
+        </IntentButton>
+        <PendingButton
+          onClick={onSave}
+          loading={pending}
+          disabled={isDevice && !deviceId}
+        >
           {pending ? t("saving") : t("save")}
-        </Button>
+        </PendingButton>
       </div>
     </>
   )

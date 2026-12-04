@@ -1,11 +1,11 @@
 import { useTranslations } from "next-intl"
 
-import { Button } from "@workspace/ui/components/hairline/button"
+import { PendingButton } from "@workspace/ui-patterns/pending-button"
 import { Google } from "@workspace/ui/components/ui/svgs/google"
 
 /**
  * Google, one click: the Server Action starts the Keycloak flow with `kc_idp_hint=google`.
- * Neutral (`secondary`), not brand green: Google's multicolour mark belongs on a plain surface.
+ * Neutral (`outline`), not brand green: Google's multicolour mark belongs on a plain surface.
  */
 export function GoogleSignInButton({
   action,
@@ -15,15 +15,14 @@ export function GoogleSignInButton({
   const t = useTranslations("auth.signIn")
   return (
     <form action={action}>
-      <Button
+      <PendingButton
         type="submit"
-        variant="secondary"
-        size="lg"
+        variant="outline"
         className="w-full"
-        icon={<Google aria-hidden className="size-4 shrink-0" />}
+        icon={<Google aria-hidden className="size-full" />}
       >
         {t("google")}
-      </Button>
+      </PendingButton>
     </form>
   )
 }

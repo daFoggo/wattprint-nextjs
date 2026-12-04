@@ -44,6 +44,8 @@ export function buildAuthorizationUrl(
     provider?: string
     /** Language of Keycloak's pages (`ui_locales`). */
     locale?: string
+    /** An account action Keycloak runs on its own page (`kc_action`), e.g. UPDATE_PASSWORD. */
+    action?: string
   }
 ): string {
   const endpoints = getKeycloakEndpoints(config.issuer)
@@ -59,6 +61,8 @@ export function buildAuthorizationUrl(
 
   if (params.provider) targetUrl.searchParams.set("kc_idp_hint", params.provider)
   if (params.locale) targetUrl.searchParams.set("ui_locales", params.locale)
+
+  if (params.action) targetUrl.searchParams.set("kc_action", params.action)
 
   return targetUrl.toString()
 }

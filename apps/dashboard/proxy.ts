@@ -8,6 +8,7 @@ import { publicEnv } from "@/lib/env.public"
 import {
   DASHBOARD_PATH,
   AUTH_PAGES,
+  DATA_EXPORT_PATH,
   PROTECTED_PREFIXES,
   SIGN_IN_PATH,
 } from "@/config/routes"
@@ -46,7 +47,13 @@ export async function proxy(request: NextRequest) {
   // Route Handlers under /auth (OAuth callback, expiry) and /api are not localized; /api runs through here only so
   // its session is refreshed like a page's (each handler still authorizes with the DAL).
   const handler = request.nextUrl.pathname
-  if (handler.startsWith("/auth/") || handler.startsWith("/api/")) return response
+  // The data export is a file, not a page: its handler stays outside [locale] and authorizes with the DAL.
+  if (
+    handler.startsWith("/auth/") ||
+    handler.startsWith("/api/") ||
+    handler === DATA_EXPORT_PATH
+  )
+    return response
 
   // Decoded as next-intl and the router will see it, so `/%64ashboard` is checked as `/dashboard`.
   let path = request.nextUrl.pathname

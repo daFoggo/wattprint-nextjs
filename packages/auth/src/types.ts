@@ -60,15 +60,18 @@ export interface AuthProvider {
   signInWithTokens(tokens: TokenSet): Promise<void>
   /** True when the failure is the Auth server's answer (safe to show), not an outage (rethrow). */
   isExpectedError(error: unknown): boolean
+  /** Keycloak's own account console: devices and sessions live there. */
+  accountConsoleUrl(): string
   /** Sign-in through Keycloak's login page (PKCE redirect flow): email + password, or an identity provider. */
   oauth: {
     /**
      * Returns the URL to send the browser to. `provider` (e.g. "google") skips the login page for that identity
-     * provider; `locale` sets the login page's language.
+     * provider; `locale` sets the login page's language; `action` is a `kc_action` the signed-in user came to do
+     * (the callback then gets `kc_action_status`).
      */
     start(
       redirectTo: string,
-      options?: { provider?: string; locale?: string }
+      options?: { provider?: string; locale?: string; action?: string }
     ): Promise<string>
     /** Completes the flow on the callback route. Throws on failure. */
     exchangeCode(code: string, state?: string | null): Promise<void>

@@ -1,8 +1,6 @@
 {
   "title": "Privacy",
   "description": "What WattPrint keeps, what it sends outside, and how to delete it.",
-  "link": "Privacy",
-  "entry": "See what is kept, what is sent outside, and delete data.",
   "kept": {
     "title": "What is kept",
     "description": "Your home's electricity figures, from the finest to the coarsest.",
@@ -26,12 +24,6 @@
     },
     "voice": {
       "name": "Voice"
-    },
-    "email": {
-      "name": "Email",
-      "what": "Your email address, alerts and the weekly summary. Alerts also have to be switched on in Alerts (off by default), the weekly summary in Settings.",
-      "to": "The email server.",
-      "where": "A mail server delivers it to your inbox. WattPrint has not confirmed where that server is."
     },
     "level": "Wappi sees figures",
     "hourly": "By hour",
@@ -83,7 +75,6 @@
     "sent": "What was already sent to outside services cannot be recalled. AstralX (voice and Wappi's fallback until 2 December 2026) has not published to us how long it keeps them."
   },
   "account": {
-    "title": "My account",
     "hint": "Delete your account and your data.",
     "open": "Delete account",
     "question": "Delete the account?",
@@ -130,5 +121,38 @@
     "left": "Left",
     "retry": "Try again",
     "visitor": "You are viewing a demo home. With an invite code you can join your family's home."
+  },
+  "emailMoved": "Email is switched on and off in <link>Notifications</link>.",
+  "export": {
+    "failed": "Your data could not be gathered just now. Try again in a few minutes.",
+    "title": "Download my data",
+    "description": "One JSON file with your profile, choices, the outbound log and your home’s details. Electricity readings are not included.",
+    "open": "Download JSON"
+  },
+  "notify": {
+    "permission": {
+      "title": "Email",
+      "description": "Permission for this account. Off means no email at all.",
+      "label": "Let WattPrint email me",
+      "hint": "Your address goes through a mail server; WattPrint has not confirmed where that server is."
+    },
+    "kinds": {
+      "title": "Tell me about",
+      "description": "What is worth an email.",
+      "off": "Email is off, so nothing will be sent.",
+      "notify_anomaly": {
+        "title": "Unusual use",
+        "hint": "When a day runs unusually high for your home."
+      },
+      "notify_tier": {
+        "title": "A higher price tier ahead",
+        "hint": "Before this cycle’s bill moves into a pricier tier."
+      },
+      "weekly_summary": {
+        "title": "Weekly summary",
+        "hint": "The past week’s energy and bill."
+      }
+    },
+    "failed": "Not saved. Try again in a few minutes."
   }
 }

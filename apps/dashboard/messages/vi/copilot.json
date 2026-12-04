@@ -211,7 +211,7 @@
       "where": "OpenRouter ở ngoài Việt Nam.",
       "note": "WattPrint yêu cầu OpenRouter chỉ dùng nơi xử lý không lưu lại gì và không lấy dữ liệu để huấn luyện AI. Trước 02/12/2026, khi OpenRouter lỗi, nhà cung cấp AstralX trả lời thay mà không kèm yêu cầu này; AstralX xử lý ở đâu, có chuyển tiếp cho bên nào khác không thì chưa xác nhận được.",
       "who": "Nhóm WattPrint.",
-      "off": "Trong Cài đặt. Khi tắt, Wappi ngừng trả lời cho tới khi bạn đồng ý lại."
+      "off": "Trong Cài đặt > Quyền riêng tư. Khi tắt, Wappi ngừng trả lời cho tới khi bạn đồng ý lại."
     },
     "voice": {
       "title": "Cho Wappi nghe và đọc thành tiếng?",
@@ -221,7 +221,7 @@
       "where": "Không gửi đi đâu khi giọng nói tạm ngưng.",
       "note": "Bản ghi âm không che được thông tin cá nhân: bạn nói gì, như số điện thoại hay địa chỉ, nó được gửi đi nguyên như vậy. Trước 02/12/2026, giọng nói đi qua nhà cung cấp AstralX; họ xử lý ở đâu, có chuyển tiếp cho bên nào khác không thì chưa xác nhận được.",
       "who": "Nhóm WattPrint.",
-      "off": "Trong Cài đặt. Khi tắt, micro và chế độ nói chuyện ngừng dùng được."
+      "off": "Trong Cài đặt > Quyền riêng tư. Khi tắt, micro và chế độ nói chuyện ngừng dùng được."
     },
     "required": {
       "title": "Wappi cần bạn đồng ý trước",

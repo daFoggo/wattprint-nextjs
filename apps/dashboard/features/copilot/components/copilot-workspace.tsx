@@ -1,10 +1,15 @@
 "use client"
 
 import { startTransition, useEffect, useSyncExternalStore } from "react"
-import { IconArrowsMinimize, IconHistory, IconPlus } from "@tabler/icons-react"
+import {
+  IconArrowsMinimize,
+  IconHistory,
+} from "@tabler/icons-react"
 import { useTranslations } from "next-intl"
 
 import { Button } from "@workspace/ui/components/hairline/button"
+import { actionIcons } from "@workspace/ui-patterns/action-icons"
+import { IntentButton } from "@workspace/ui-patterns/intent-button"
 import { ChatHistory } from "@workspace/ui/components/hairline/chat-history"
 import { Sheet } from "@workspace/ui/components/hairline/sheet"
 
@@ -35,9 +40,14 @@ function History({ onPicked }: { onPicked?: () => void }) {
     return (
       <div className="flex flex-col items-start gap-2 p-3 text-sm text-muted-foreground">
         {t("historyFailed")}
-        <Button variant="outline" size="sm" onClick={loadThreads}>
+        <IntentButton
+          variant="outline"
+          size="sm"
+          intent="retry"
+          onClick={loadThreads}
+        >
           {t("loadFailed.retry")}
-        </Button>
+        </IntentButton>
       </div>
     )
   return (
@@ -109,7 +119,7 @@ export function CopilotWorkspace() {
                 label={t("newChat")}
                 onClick={() => select(undefined)}
               >
-                <IconPlus aria-hidden className="size-4" />
+                <actionIcons.add aria-hidden className="size-4" />
               </IconAction>
             </span>
             {/* Back to the page it came from with the panel open, in one transition: the card morphs into the panel. */}

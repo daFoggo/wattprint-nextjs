@@ -54,6 +54,7 @@ export async function saveHomeSettingsAction(
             : t("invalid"),
     }
   }
+  refresh() // Alerts and Notifications show the same switches
   return { ok: true }
 }
 

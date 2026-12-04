@@ -6,6 +6,7 @@ import { useState, useTransition } from "react"
 import { Alert } from "@workspace/ui/components/hairline/alert"
 import { Badge } from "@workspace/ui/components/hairline/badge"
 import { Button } from "@workspace/ui/components/hairline/button"
+import { PendingButton } from "@workspace/ui-patterns/pending-button"
 import { Checkbox } from "@workspace/ui/components/hairline/checkbox"
 import { DatePicker } from "@workspace/ui/components/hairline/date-picker"
 import { EmptyState } from "@workspace/ui/components/hairline/empty-state"
@@ -355,9 +356,13 @@ export function PlanBuilder({
                 )}
               />
             ) : null}
-            <Button onClick={begin} disabled={pending || delta <= 0}>
+            <PendingButton
+              onClick={begin}
+              loading={pending}
+              disabled={delta <= 0}
+            >
               {t("summary.begin")}
-            </Button>
+            </PendingButton>
           </div>
         </Tile>
       </div>

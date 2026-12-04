@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react"
 import { useTranslations } from "next-intl"
 
-import { Button } from "@workspace/ui/components/hairline/button"
+import { PendingButton } from "@workspace/ui-patterns/pending-button"
 import { Input } from "@workspace/ui/components/hairline/input"
 
 /** An invite code and the button that joins its home. */
@@ -40,9 +40,14 @@ export function JoinHome({
         spellCheck={false}
         className="min-w-0 flex-1"
       />
-      <Button type="submit" disabled={joining || !code.trim()} className="mt-6">
+      <PendingButton
+        type="submit"
+        loading={joining}
+        disabled={!code.trim()}
+        className="mt-6"
+      >
         {t("submit")}
-      </Button>
+      </PendingButton>
     </form>
   )
 }

@@ -1,12 +1,10 @@
-import { IconChevronRight } from "@tabler/icons-react"
 import { useLocale, useTranslations } from "next-intl"
 
 import { Badge } from "@workspace/ui/components/hairline/badge"
-import { Sparkline } from "@workspace/ui/components/hairline/sparkline"
 
+import { CardLink } from "@/components/shared/nav-links"
 import { Tile } from "@/components/shared/tile"
 import { STATISTICS_PATH } from "@/config/routes"
-import { Link } from "@/i18n/navigation"
 
 import { FULL_COVERAGE, type PastBill } from "../schemas"
 
@@ -52,30 +50,7 @@ export function PastBills({
       title={t("title")}
       description={t("description")}
       className={className}
-      action={
-        // A preview of where it goes: the year's line in a chip.
-        <Link
-          href={STATISTICS_PATH}
-          className="group inline-flex h-7 items-center gap-2 rounded-full bg-background pr-1.5 pl-2.5 text-xs font-medium whitespace-nowrap ring-1 ring-border transition-colors duration-200 ring-inset hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
-        >
-          <span aria-hidden>
-            <Sparkline
-              data={bills.slice(-12).map((b) => b.amount)}
-              width={40}
-              height={14}
-              variant="line"
-              color="primary"
-              showScrubber={false}
-              showLastPoint={false}
-            />
-          </span>
-          {t("chart")}
-          <IconChevronRight
-            aria-hidden
-            className="size-3.5 text-muted-foreground motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
-          />
-        </Link>
-      }
+      action={<CardLink href={STATISTICS_PATH}>{t("chart")}</CardLink>}
     >
       <table className="w-full text-sm tabular-nums">
         <thead className="text-xs text-muted-foreground">

@@ -25,4 +25,4 @@ Built on **next-intl 4** and Next.js 16.4 root params, so pages stay statically 
 - Links and navigation: `Link`, `redirect`, `usePathname`, `useRouter`, `getPathname` from `@/i18n/navigation`, not from `next/link` / `next/navigation` (they would drop `/en`). `notFound`/`forbidden` stay from `next/navigation`.
 - Numbers, currency and dates: format with the current locale (`useLocale()` / `getLocale()`), never a hardcoded `"en-US"` or the browser default (hydration mismatch). Vietnamese currency reads `2.380 ₫`.
 - Hairline UI's built-in strings (e.g. ShareBar's "Collapse", aria text) are translated by patches in `packages/ui/hairline/patch.mjs` that wrap them in `useHairlineText()`; the Vietnamese table is `packages/ui/src/lib/hairline-messages.ts`, keyed by the English text. When a Hairline update adds a visible string, add a patch and a table entry.
-- The language switch (`LocaleSwitch`, VI | EN) sits in the dashboard's account menu and the landing header.
+- The language switch (`LocaleSwitch`, VI | EN) sits in the dashboard's account menu and Settings > Account, and in the landing header.

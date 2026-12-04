@@ -57,7 +57,13 @@
   },
   "settings": {
     "title": "Cài đặt",
-    "description": "Nhà, vị trí, hóa đơn và email tóm tắt."
+    "description": "Nhà, tài khoản, thông báo và quyền riêng tư.",
+    "tabs": {
+      "home": "Nhà",
+      "account": "Tài khoản",
+      "notifications": "Thông báo",
+      "privacy": "Quyền riêng tư"
+    }
   },
   "alerts": {
     "title": "Cảnh báo",
@@ -65,5 +71,6 @@
   },
   "byDay": {
     "hidden": "Chủ nhà cho bạn xem theo ngày, nên phần theo giờ không hiện."
-  }
+  },
+  "manageAccount": "Tài khoản và bảo mật"
 }

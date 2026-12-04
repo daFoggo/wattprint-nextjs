@@ -50,14 +50,11 @@ export function WatchList({
   devices,
   price,
   cancel,
-  add,
 }: {
   watches: Watch[]
   devices: { id: string; name: string; type: string }[]
   price: number | null
   cancel: (id: string) => Promise<void>
-  /** The add button, offered when nothing is watched. */
-  add?: React.ReactNode
 }) {
   const t = useTranslations("insight.watches")
   const locale = useLocale()
@@ -76,12 +73,7 @@ export function WatchList({
         scene="inbox"
         title={t("emptyTitle")}
         description={t("emptyDescription")}
-        action={
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {add}
-            <PillLink href={COPILOT_PATH}>{t("emptyAction")}</PillLink>
-          </div>
-        }
+        action={<PillLink href={COPILOT_PATH}>{t("emptyAction")}</PillLink>}
       />
     )
 

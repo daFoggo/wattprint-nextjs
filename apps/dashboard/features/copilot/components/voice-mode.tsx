@@ -1,10 +1,9 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { IconArrowLeft } from "@tabler/icons-react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { Button } from "@workspace/ui/components/hairline/button"
+import { IntentButton } from "@workspace/ui-patterns/intent-button"
 import { DitherHorizon } from "@workspace/ui/components/hairline/dither-horizon"
 import { useInteractionReducedMotion } from "@workspace/ui/components/hairline/motion"
 import {
@@ -155,14 +154,9 @@ export function VoiceMode({
           session={session}
         />
       </div>
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={<IconArrowLeft aria-hidden className="size-4" />}
-        onClick={onBack}
-      >
+      <IntentButton intent="back" onClick={onBack}>
         {t("voice.back")}
-      </Button>
+      </IntentButton>
     </div>
   )
 }

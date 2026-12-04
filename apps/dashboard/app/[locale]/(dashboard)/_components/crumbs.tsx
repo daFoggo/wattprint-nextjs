@@ -11,18 +11,21 @@ import { getLocale, getTranslations } from "next-intl/server"
  */
 export async function DashboardCrumbs() {
   // A failed read costs the crumb its record names, not every page under this layout.
-  const [devices, plans, locale, privacy] = await Promise.all([
+  const [devices, plans, locale, tabs] = await Promise.all([
     getDevices().catch(() => null),
     getPlanHistory().catch(() => null),
     getLocale(),
-    getTranslations("privacy"),
+    getTranslations("layout.settings.tabs"),
   ])
   const f = formats(locale)
   return (
     <DashboardBreadcrumb
       scopes={NAV_SCOPES}
       names={Object.fromEntries([
-        ["privacy", privacy("title")], // a page the nav does not list
+        // Settings tabs: pages the nav does not list.
+        ["account", tabs("account")],
+        ["notifications", tabs("notifications")],
+        ["privacy", tabs("privacy")],
         ...(devices ?? []).map((d) => [d.id, d.name]),
         // A past plan by its dates (`plan / 15/10 – 14/11`), as its page title.
         ...(plans ?? []).map((p) => [

@@ -17,6 +17,7 @@ import { requirePermission, SESSION_TAG } from "@/lib/dal"
 import { ApiError, isExpectedDataError } from "@/lib/errors"
 import { publicEnv } from "@/lib/env.public"
 
+import { ACCOUNT_ACTIONS, isGuest, type AccountAction } from "./account"
 import { DemoKeySchema } from "./schemas"
 import { createDemoGuest, deleteAccount, viewDemoHome } from "./server"
 
@@ -25,7 +26,10 @@ import { createDemoGuest, deleteAccount, viewDemoHome } from "./server"
  * provider; without it, it shows its login page (the WattPrint theme: email + password, Google beside it).
  * An expected provider error lands back on sign-in.
  */
-async function startSignIn(provider?: string): Promise<never> {
+async function startSignIn(options: {
+  provider?: string
+  action?: string
+}): Promise<never> {
   const auth = await getAuthProvider()
   const locale = await getLocale()
   // The OAuth callback has no `[locale]`: it reads this to land back in the same language.
@@ -35,7 +39,7 @@ async function startSignIn(provider?: string): Promise<never> {
   try {
     url = await auth.oauth.start(
       `${publicEnv.NEXT_PUBLIC_APP_URL}${OAUTH_CALLBACK_PATH}`,
-      { provider, locale }
+      { ...options, locale }
     )
   } catch (error) {
     if (!auth.isExpectedError(error)) throw error
@@ -44,11 +48,19 @@ async function startSignIn(provider?: string): Promise<never> {
 }
 
 export async function signInWithGoogleAction(): Promise<void> {
-  await startSignIn("google")
+  await startSignIn({ provider: "google" })
 }
 
 export async function signInWithEmailAction(): Promise<void> {
-  await startSignIn()
+  await startSignIn({})
+}
+
+/** Change name, password or two-factor on Keycloak's page; the callback brings the browser back to Account. */
+export async function accountAction(action: AccountAction): Promise<void> {
+  const { email } = await requirePermission("account:view")
+  if (!Object.hasOwn(ACCOUNT_ACTIONS, action) || isGuest(email ?? undefined))
+    throw new Error("account action refused")
+  await startSignIn({ action: ACCOUNT_ACTIONS[action] })
 }
 
 /**
@@ -107,7 +119,10 @@ export async function viewDemoHomeAction(
  * (`home_has_members`) and when Keycloak could not finish (503): both come back as words to show, and the session
  * stays. A 202 means the backend finishes in the background: a second try meanwhile gets `account_deleting`. On success the local session is cleared and sign-in opens.
  */
-export async function deleteAccountAction(): Promise<{ error: string } | void> {
+export async function deleteAccountAction(): Promise<{
+  error: string
+  household?: true
+} | void> {
   const { accessToken } = await requirePermission("account:view")
   const [locale, t] = await Promise.all([getLocale(), getTranslations("auth")])
   try {
@@ -116,7 +131,7 @@ export async function deleteAccountAction(): Promise<{ error: string } | void> {
     if (!(error instanceof ApiError)) throw error
     const code = (error.body as { code?: string } | undefined)?.code
     if (code === "home_has_members")
-      return { error: t("deleteAccount.homeHasMembers") }
+      return { error: t("deleteAccount.homeHasMembers"), household: true }
     if (code === "account_deleting")
       return { error: t("deleteAccount.alreadyDeleting") }
     if (code === "account_delete_unavailable")

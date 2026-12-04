@@ -6,6 +6,7 @@ import {
 import Image from "next/image"
 import { useTranslations } from "next-intl"
 
+import { actionIcons } from "@workspace/ui-patterns/action-icons"
 import { ThemeToggle } from "@workspace/ui-patterns/theme-toggle"
 import { LocaleSwitch } from "@/components/shared/locale-switch"
 import { Stagger } from "@/components/shared/stagger"
@@ -99,6 +100,7 @@ export function AuthMain({ children }: { children: React.ReactNode }) {
       rel="noreferrer"
     >
       {chunks}
+      <actionIcons.external aria-hidden className="ml-1 inline size-3.5" />
     </a>
   )
   return (
@@ -130,7 +132,7 @@ export function AuthHeader() {
         {t("goHome")}
       </a>
       <div className="flex items-center gap-2">
-        <LocaleSwitch size="md" />
+        <LocaleSwitch />
         <ThemeToggle />
       </div>
     </header>

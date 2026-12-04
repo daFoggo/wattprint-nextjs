@@ -15,6 +15,7 @@ import { useTranslations } from "next-intl"
 
 import { Alert } from "@workspace/ui/components/hairline/alert"
 import { Button } from "@workspace/ui/components/hairline/button"
+import { IntentButton } from "@workspace/ui-patterns/intent-button"
 import { ChatScroll } from "@workspace/ui/components/hairline/chat-scroll"
 import { EmptyState as HairlineEmptyState } from "@workspace/ui/components/hairline/empty-state"
 import { INTERACTION_FOCUS } from "@workspace/ui/components/hairline/motion"
@@ -186,9 +187,14 @@ export function CopilotThread({ variant }: { variant: "panel" | "page" }) {
           tone="warning"
           title={t("consent.unread.title")}
           action={
-            <Button variant="outline" size="sm" onClick={loadConsents}>
+            <IntentButton
+              variant="outline"
+              size="sm"
+              intent="retry"
+              onClick={loadConsents}
+            >
               {t("loadFailed.retry")}
-            </Button>
+            </IntentButton>
           }
         >
           {t("consent.unread.body")}
@@ -223,13 +229,14 @@ export function CopilotThread({ variant }: { variant: "panel" | "page" }) {
             tone="warning"
             title={t("loadFailed.title")}
             action={
-              <Button
+              <IntentButton
                 variant="outline"
                 size="sm"
+                intent="retry"
                 onClick={() => select(active.id)}
               >
                 {t("loadFailed.retry")}
-              </Button>
+              </IntentButton>
             }
           >
             {t("loadFailed.body")}

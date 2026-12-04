@@ -253,7 +253,8 @@
     "notify_tier": {
       "title": "A higher price tier ahead",
       "hint": "Tells you before this cycle's bill moves into a pricier tier."
-    }
+    },
+    "manage": "Choose what gets emailed"
   },
   "page": {
     "fired": "Alerts that happened",

@@ -4,10 +4,13 @@ import { useTranslations } from "next-intl"
 import { getLocale, getTranslations } from "next-intl/server"
 
 import { Skeleton } from "@workspace/ui/components/hairline/skeleton"
+import { actionIcons } from "@workspace/ui-patterns/action-icons"
+import { linkButton } from "@workspace/ui-patterns/link-button"
 
 import { PageHead } from "@/components/layout/page-head"
 import { Tile } from "@/components/shared/tile"
 import { TileSkeleton } from "@/components/shared/tile-skeleton"
+import { NOTIFICATIONS_PATH } from "@/config/routes"
 import { getBillHistory, getCurrentBill } from "@/features/billing/queries"
 import {
   getDashboard,
@@ -31,6 +34,7 @@ import { WatchList } from "@/features/insight/components/watch-list"
 import { getAlerts, getWatches } from "@/features/insight/queries"
 import { isWatched } from "@/features/insight/schemas"
 import { alertSources, avgPrice } from "@/features/insight/sources"
+import { Link } from "@/i18n/navigation"
 
 import { NoHome } from "../../../_components/no-home"
 
@@ -111,12 +115,13 @@ async function Fired({ className }: { className?: string }) {
 
 /** What is watched: the automatic alerts, then the ones set by the user or Wappi. */
 async function Watched({ className }: { className?: string }) {
-  const [watches, devices, bill, settings, t] = await Promise.all([
+  const [watches, devices, bill, settings, t, tAuto] = await Promise.all([
     getWatches(),
     getDevices(),
     getCurrentBill(),
     getHomeSettings(),
     getTranslations("insight.page"),
+    getTranslations("insight.auto"),
   ])
   if (!watches || !devices) return null
   return (
@@ -127,10 +132,24 @@ async function Watched({ className }: { className?: string }) {
     >
       <div className="flex flex-col gap-4">
         {settings ? (
-          <AutoAlerts
-            preferences={settings.preferences}
-            save={saveHomeSettingsAction}
-          />
+          <>
+            <AutoAlerts
+              key={JSON.stringify(settings.preferences)}
+              preferences={settings.preferences}
+              save={saveHomeSettingsAction}
+            />
+            <Link
+              href={NOTIFICATIONS_PATH}
+              className={linkButton({
+                variant: "outline",
+                size: "md",
+                className: "self-start",
+              })}
+            >
+              <actionIcons.settings aria-hidden className="size-3.5" />
+              {tAuto("manage")}
+            </Link>
+          </>
         ) : null}
         <WatchList
           watches={watches}
@@ -141,7 +160,6 @@ async function Watched({ className }: { className?: string }) {
           }))}
           price={avgPrice(bill)}
           cancel={cancelWatchAction}
-          add={<Add />}
         />
       </div>
     </Tile>

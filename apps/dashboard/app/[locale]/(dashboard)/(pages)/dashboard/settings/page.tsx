@@ -1,47 +1,52 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
-import { useTranslations } from "next-intl"
 import { getTranslations } from "next-intl/server"
 
-import { PageHead } from "@/components/layout/page-head"
 import { TileSkeleton } from "@/components/shared/tile-skeleton"
-import { saveHomeSettingsAction } from "@/features/home/actions"
+import {
+  acceptInviteAction,
+  saveHomeSettingsAction,
+} from "@/features/home/actions"
 import { HomeSettingsForm } from "@/features/home/components/home-settings"
-import { getHomeSettings, getProvinces } from "@/features/home/queries"
-import { PrivacyEntry } from "@/features/privacy/components/privacy-entry"
+import { JoinHome } from "@/features/home/components/join-home"
+import { getHome, getProvinces } from "@/features/home/queries"
+import { Members } from "@/features/privacy/components/members"
+import { getHousehold } from "@/features/privacy/queries"
 
 import { NoHome } from "../../../_components/no-home"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("layout.settings")
-  return { title: t("title") }
+  return { title: t("tabs.home") }
 }
 
-/** The home's settings; without a home there is nothing to set. */
-async function Settings() {
+/** The home and the people in it; without a home, the ways into one. */
+async function HomeTab() {
   // The session first: the prerender stops there, so the cached provinces never fetch at build (no backend in CI).
-  const settings = await getHomeSettings()
-  if (!settings) return <NoHome />
-  const provinces = await getProvinces()
+  const home = await getHome()
+  if (!home) return <NoHome />
+  const [provinces, { role, members }] = await Promise.all([
+    getProvinces(),
+    getHousehold(),
+  ])
   return (
-    <HomeSettingsForm
-      {...settings}
-      provinces={provinces}
-      action={saveHomeSettingsAction}
-    />
+    <div className="flex flex-col gap-4">
+      <HomeSettingsForm
+        home={home}
+        provinces={provinces}
+        action={saveHomeSettingsAction}
+      />
+      <Members members={members} role={role}>
+        {role === "viewer" ? <JoinHome action={acceptInviteAction} /> : null}
+      </Members>
+    </div>
   )
 }
 
-// The way to the privacy page, then the form: alerts live on their own page.
 export default function SettingsPage() {
-  const t = useTranslations("layout.settings")
   return (
-    <>
-      <PageHead title={t("title")}>{t("description")}</PageHead>
-      <PrivacyEntry />
-      <Suspense fallback={<TileSkeleton height={600} />}>
-        <Settings />
-      </Suspense>
-    </>
+    <Suspense fallback={<TileSkeleton height={600} />}>
+      <HomeTab />
+    </Suspense>
   )
 }

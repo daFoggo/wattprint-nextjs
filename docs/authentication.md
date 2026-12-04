@@ -35,7 +35,7 @@ Principles:
 In `apps/dashboard/` unless they start with `packages/`:
 - `proxy.ts`: `updateSession(request, AUTH_OPTIONS)` from `@workspace/auth/proxy`; `redirectWithSession` keeps refreshed cookies on redirects.
 - `config/auth.ts`: `AUTH_OPTIONS` (cookie name `nmb-dashboard-auth`); `lib/auth.ts`: `getAuthProvider()` bound to it.
-- `features/auth/actions.ts`: `signInWithGoogleAction` and `signInWithEmailAction` (start the flow), `startDemoAction`, `viewDemoHomeAction`, `deleteAccountAction` and `signOutAction`. `app/auth/callback/route.ts` finishes it; `app/auth/expired/route.ts` clears a rejected session.
+- `features/auth/actions.ts`: `signInWithGoogleAction` and `signInWithEmailAction` (start the flow), `startDemoAction`, `viewDemoHomeAction`, `accountAction` (name, password, two-factor on Keycloak's page via `kc_action`; refused for demo guests; `accountConsoleUrl()` links the account console for sessions), `deleteAccountAction` and `signOutAction`. `app/auth/callback/route.ts` finishes it; `app/auth/expired/route.ts` clears a rejected session.
 - Refresh-token rotation is on in the realm: `refreshKeycloakTokens` is single-flight per refresh token (in-process; several instances need a shared lock or sticky sessions). A failed refresh is not replayed.
 - Sign-out is RP-initiated: `signOutAction` redirects to Keycloak's end-session URL (`id_token_hint`, `post_logout_redirect_uri` = `/sign-in`, registered on the client); cookies are cleared either way. Without an id cookie it falls back to a back-channel logout.
 - `features/auth/components`: `GoogleSignInButton`, `EmailSignInButton`, `SignOutButton`, `FormError` and the demo-home pickers (they hold no logic; the Server Action is a prop).

@@ -1,10 +1,12 @@
 "use client"
 
+import { unstable_rethrow } from "next/navigation"
 import { useState } from "react"
 import { useTranslations } from "next-intl"
 
 import { Alert } from "@workspace/ui/components/hairline/alert"
 import { Button } from "@workspace/ui/components/hairline/button"
+import { IntentButton } from "@workspace/ui-patterns/intent-button"
 
 import {
   DialogActions,
@@ -26,7 +28,8 @@ export function DeleteRow({
   controls,
   children,
 }: {
-  title: string
+  /** Left out when the tile around the row already names it. */
+  title?: string
   hint: string
   /** The row button's words. */
   open: string
@@ -55,6 +58,8 @@ export function DeleteRow({
         setState("done")
       }
     } catch (failure) {
+      // A Server Action that redirects rejects with Next's redirect error: that is success, not "failed".
+      unstable_rethrow(failure)
       console.error(failure)
       setError(t("failed"))
       setState("idle")
@@ -63,14 +68,13 @@ export function DeleteRow({
   return (
     <div className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
       <div className="flex flex-col gap-0.5">
-        <h3 className="text-sm font-medium">{title}</h3>
+        {title ? <h3 className="text-sm font-medium">{title}</h3> : null}
         <p className="text-xs text-muted-foreground">{hint}</p>
       </div>
       <div className="flex flex-wrap items-end gap-3">
         {controls}
-        <Button
-          variant="outline"
-          size="sm"
+        <IntentButton
+          intent="remove"
           disabled={disabled}
           onClick={() => {
             setError(undefined)
@@ -79,7 +83,7 @@ export function DeleteRow({
           }}
         >
           {openLabel}
-        </Button>
+        </IntentButton>
         {state === "done" ? (
           <p role="status" className="text-xs text-muted-foreground">
             {t("done")}
@@ -105,13 +109,13 @@ export function DeleteRow({
               {t("cancel")}
             </Button>
             {onConfirm ? (
-              <Button
-                variant="destructive"
-                disabled={state === "deleting"}
+              <IntentButton
+                intent="remove"
+                loading={state === "deleting"}
                 onClick={confirm}
               >
                 {t("confirm")}
-              </Button>
+              </IntentButton>
             ) : null}
           </DialogActions>
         </div>

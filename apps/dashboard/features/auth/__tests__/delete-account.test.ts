@@ -54,6 +54,7 @@ describe("deleteAccountAction", () => {
     )
     expect(await deleteAccountAction()).toEqual({
       error: "deleteAccount.homeHasMembers",
+      household: true,
     })
     expect(signOut).not.toHaveBeenCalled()
   })

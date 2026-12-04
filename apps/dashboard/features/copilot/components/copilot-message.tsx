@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { IconPlayerStopFilled, IconTool, IconVolume } from "@tabler/icons-react"
+import { actionIcons } from "@workspace/ui-patterns/action-icons"
 import { useLocale, useTranslations } from "next-intl"
 
 import { Link } from "@/i18n/navigation"
@@ -147,12 +148,10 @@ function ShareChoice({
     <div className="flex flex-col gap-3 rounded-xl border p-3">
       <Checkbox checked={share} onCheckedChange={setShare} label={t("share")} />
       <div className="flex justify-end gap-1">
-        <Button variant="ghost" size="sm" onClick={onCancel}>
+        <Button variant="ghost" onClick={onCancel}>
           {t("cancel")}
         </Button>
-        <Button size="sm" onClick={() => onSend(share)}>
-          {t("send")}
-        </Button>
+        <Button onClick={() => onSend(share)}>{t("send")}</Button>
       </div>
     </div>
   )
@@ -265,6 +264,7 @@ export function AssistantMessageView({
                 className={link}
               >
                 {label}
+                <actionIcons.external aria-hidden className="ml-1 inline size-3" />
               </a>
             )
           })}

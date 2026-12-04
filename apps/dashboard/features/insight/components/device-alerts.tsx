@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { Button } from "@workspace/ui/components/hairline/button"
+import { PendingButton } from "@workspace/ui-patterns/pending-button"
 import { SegmentedControl } from "@workspace/ui/components/hairline/segmented-control"
 import { Switch } from "@workspace/ui/components/hairline/switch"
 import { ThresholdLine } from "@workspace/ui/components/hairline/threshold-line"
@@ -162,7 +162,6 @@ export function DeviceAlertTile({
             options={LEVELS.map((l) => ({ value: l, label: t(`${l}.name`) }))}
             value={level}
             onValueChange={(v) => setLevel(v as Level)}
-            size="sm"
           />
         </>
       )}
@@ -199,9 +198,13 @@ export function DeviceAlertTile({
             </span>
           ) : null}
         </p>
-        <Button onClick={onSave} disabled={pending || data.length < 2}>
+        <PendingButton
+          onClick={onSave}
+          loading={pending}
+          disabled={data.length < 2}
+        >
           {pending ? t("saving") : t("save")}
-        </Button>
+        </PendingButton>
       </div>
     </div>
   )

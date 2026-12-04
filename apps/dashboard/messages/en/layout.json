@@ -57,7 +57,13 @@
   },
   "settings": {
     "title": "Settings",
-    "description": "Home, location, bill and the summary email."
+    "description": "Home, account, notifications and privacy.",
+    "tabs": {
+      "home": "Home",
+      "account": "Account",
+      "notifications": "Notifications",
+      "privacy": "Privacy"
+    }
   },
   "alerts": {
     "title": "Alerts",
@@ -65,5 +71,6 @@
   },
   "byDay": {
     "hidden": "The owner lets you see by the day, so the by-the-hour parts are hidden."
-  }
+  },
+  "manageAccount": "Account and security"
 }

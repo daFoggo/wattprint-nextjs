@@ -211,7 +211,7 @@
       "where": "OpenRouter is outside Vietnam.",
       "note": "WattPrint asks OpenRouter to use only processors that keep nothing and do not train on the data. Before 2 December 2026, when OpenRouter was down, the provider AstralX answered instead, without this request; where AstralX processed it, and whether it passed it on to anyone else, is not confirmed.",
       "who": "The WattPrint team.",
-      "off": "In Settings. Once off, Wappi stops answering until you agree again."
+      "off": "In Settings > Privacy. Once off, Wappi stops answering until you agree again."
     },
     "voice": {
       "title": "Let Wappi listen and read aloud?",
@@ -221,7 +221,7 @@
       "where": "Nothing is sent while voice is suspended.",
       "note": "Personal details cannot be hidden in a recording: whatever you say, such as a phone number or address, is sent as it is. Before 2 December 2026, voice went through the provider AstralX; where they processed it, and whether they passed it on to anyone else, is not confirmed.",
       "who": "The WattPrint team.",
-      "off": "In Settings. Once off, the microphone and voice mode stop working."
+      "off": "In Settings > Privacy. Once off, the microphone and voice mode stop working."
     },
     "required": {
       "title": "Wappi needs your agreement first",

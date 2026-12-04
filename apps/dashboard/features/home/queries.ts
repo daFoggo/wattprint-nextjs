@@ -4,14 +4,9 @@ import { cacheLife } from "next/cache"
 import { cache } from "react"
 
 import { requirePermission } from "@/lib/dal"
-import { ApiError } from "@/lib/errors"
+import { isNoHome } from "@/lib/errors"
 
 import { fetchHome, fetchPreferences, fetchProvinces } from "./server"
-
-const isNoHome = (error: unknown) =>
-  error instanceof ApiError &&
-  error.status === 404 &&
-  (error.body as { code?: string } | undefined)?.code === "home_not_found"
 
 /** The account's home and its role in it, fresh per request. Null when the account has no home. */
 export const getHome = cache(async () => {
@@ -34,6 +29,12 @@ export const getHomeSettings = cache(async () => {
   ])
   return home && { home, preferences }
 })
+
+/** What this account is told about; it has these with or without a home. */
+export async function getPreferences() {
+  const { accessToken } = await requirePermission("account:view")
+  return fetchPreferences(accessToken)
+}
 
 /** The 34 province-level units: reference data, the same for everyone. */
 export async function getProvinces() {
