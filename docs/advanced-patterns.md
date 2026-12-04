@@ -1,6 +1,9 @@
 # Advanced Data Fetching, Caching & Production Patterns
 
-Production extensions for `apps/dashboard` running on **Next.js 16.4.2** with `cacheComponents: true` and `partialPrefetching: true`.
+Production extensions for `apps/dashboard` running on **Next.js 16.4.6** with `cacheComponents: true` and `partialPrefetching: true`.
+
+> The spec `apps/dashboard/e2e/instant.spec.ts` described in §1 is not in the repo, so `test:e2e:instant` has nothing to run. §1 records how the gate works when the spec exists.
+
 Complements [data-fetching.md](data-fetching.md) and [authentication.md](authentication.md).
 Sources resolve from `apps/dashboard/node_modules/next/dist/docs/01-app/` (`DOCS/`).
 
@@ -14,7 +17,7 @@ A developer calling `await cookies()`, `await searchParams`, or uncached I/O at 
 
 ### 1.2 Setup
 What exists in the repo:
-- `@next/playwright` is pinned to the exact Next version (`16.4.2`) in the `apps/dashboard` devDependencies (`pnpm --filter=dashboard add -D -E @next/playwright@<next version>`; keep both in step).
+- `@next/playwright` is pinned to the exact Next version (`16.4.6`) in the `apps/dashboard` devDependencies (`pnpm --filter=dashboard add -D -E @next/playwright@<next version>`; keep both in step).
 - `apps/dashboard/next.config.ts` sets `experimental.exposeTestingApiInProductionBuild: process.env.EXPOSE_TESTING_API === "1"`. Without the flag the build has no testing API and `instant()` locks nothing.
 - `EXPOSE_TESTING_API` is declared in `turbo.json` `build.env`, so a flagged build never reuses a cached unflagged one.
 - Scripts in `apps/dashboard/package.json`: `test:e2e` (all specs) and `test:e2e:instant` (`playwright test e2e/instant.spec.ts --workers=1`). The instant file skips itself unless `EXPOSE_TESTING_API=1`, so plain `pnpm test:e2e` never runs it.

@@ -19,4 +19,4 @@ Trong workspace nội bộ, `wattprint-document/AI26C0062/final-review/` giữ b
 4. Chạy `pnpm install` và `pnpm dev` trong repo Next.js. Mở dashboard ở cổng 11092 hoặc trang giới thiệu ở cổng 11091.
 5. Kiểm tra theo `AGENTS.md` và README của repo vừa sửa. Xem [debt.md](debt.md) để biết các việc còn mở.
 
-[Kiến trúc hệ thống](https://github.com/daFoggo/wattprint-backend/blob/main/docs/architecture/README.md) nằm trong repo backend. Các spec và kết quả theo từng thay đổi của web nằm trong [docs/work](work/).
+[Kiến trúc hệ thống](https://github.com/daFoggo/wattprint-backend/blob/main/docs/system/architecture/README.md) nằm trong repo backend. Các spec và kết quả theo từng thay đổi của web nằm trong [docs/work](work/).

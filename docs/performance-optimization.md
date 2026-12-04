@@ -1,6 +1,6 @@
 # Frontend Performance, Bundle Optimization & Hydration UX
 
-Comprehensive performance optimization guide for `apps/dashboard` on **Next.js 16.4.2** with React 19.
+Comprehensive performance optimization guide for `apps/dashboard` on **Next.js 16.4.6** with React 19.
 Covers code splitting, bundle trimming, state preservation (`<Activity>`), hydration flash prevention, View Transitions, and Core Web Vitals.
 Sources are the docs shipped with the package (`apps/dashboard/node_modules/next/dist/docs/01-app/`, written `DOCS/` below) and Vercel Engineering best practices (`vercel-react-best-practices`).
 For server data fetching waterfalls and cache directives, see [data-fetching.md](data-fetching.md).
@@ -272,7 +272,7 @@ Fonts configured via `next/font/google` or `next/font/local` are automatically s
 `unicode-range`. List only the subsets the UI renders on first paint (`latin` here): a preloaded subset the page never
 uses triggers "preloaded but not used" warnings (Vietnamese user content still renders in the right font).
 ```ts
-// apps/dashboard/app/fonts.ts
+// packages/ui/src/lib/fonts.ts
 import { Inter, JetBrains_Mono } from 'next/font/google'
 
 export const fontSans = Inter({
@@ -305,5 +305,5 @@ Control third-party execution via `strategy`:
 - [ ] **Hydration Flash**: Timezones, dates, and client themes use the synchronous inline script pattern with `suppressHydrationWarning`.
 - [ ] **Transient UI**: Popovers, modals, and dropdown menus close upon navigation via `useLayoutEffect` cleanup.
 - [ ] **Images**: Hero images have `priority` and explicit `sizes` definitions; no missing dimensions.
-- [ ] **Sequential Round Trips**: Each page awaits the network as few times in a row as possible; independent reads start before the first `await`, and values needed first come from the session (`getCalendar()`). See [providers.md §5](providers.md#5-latency-what-was-measured-and-what-to-do).
+- [ ] **Sequential Round Trips**: Each page awaits the network as few times in a row as possible; independent reads start before the first `await`, and values needed first come from the session (`getCalendar()`).
 - [ ] **Zero Barrel Files**: Deep imports are used everywhere (`@/features/<name>/components/...`) to protect bundle boundaries.
