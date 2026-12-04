@@ -18,17 +18,18 @@ Chạy và cấu hình môi trường: xem [README gốc](../../README.md#cài-�
 | `/dashboard/plan`, `/dashboard/plan/history`, `/dashboard/plan/[id]` | Kế hoạch tiết kiệm |
 | `/dashboard/bill` | Hóa đơn |
 | `/dashboard/settings` | Cài đặt nhà |
+| `/dashboard/settings/privacy` | Quyền riêng tư |
 | `/dashboard/copilot` | Trò chuyện với Wappi (nhóm route `(chat)`) |
 | `/auth/callback`, `/auth/expired` | Đổi mã OIDC lấy token; xóa phiên khi API trả 401 |
-| `/api/copilot/chat`, `/api/copilot/voice/speech`, `/api/copilot/voice/transcribe` | Cầu nối tới backend cho chat (SSE) và giọng nói; kiểm quyền `account:view`, token không ra trình duyệt |
+| `/api/copilot/chat`, `/api/copilot/conversations/[id]`, `/api/copilot/voice/speech`, `/api/copilot/voice/transcribe` | Cầu nối tới backend cho chat (SSE), lịch sử và giọng nói; kiểm quyền `account:view`, token không ra trình duyệt |
 
 ## Cấu trúc
 
 ```
 app/            route (App Router, [locale])
-features/<tên>/ một thư mục cho mỗi miền: auth, home, energy, billing, insight, plan, weather, copilot
+features/<tên>/ một thư mục cho mỗi miền: auth, home, energy, billing, insight, plan, privacy, weather, copilot
                 (components, server.ts, queries.ts, actions.ts, schemas.ts, __tests__)
-lib/            http.ts (apiFetch), dal.ts (phiên và quyền), env.ts, clock.ts
+lib/            http.ts (apiFetch), dal.ts (phiên và quyền), env.ts
 config/         routes, navigation, auth
 i18n/, messages/{vi,en}/
 proxy.ts        làm mới token, chặn /dashboard khi chưa đăng nhập, next-intl

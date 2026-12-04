@@ -19,12 +19,12 @@ Browser ─cookie─▶ proxy.ts ─▶ updateSession: verify access token (JWKS
                      ▼
    Server Component / Action ─▶ lib/dal.ts (getSession · verifySession · verifySessionFresh · requirePermission)
                      ▼
-         apiFetch ─Bearer access token─▶ FastAPI (/v1/*)
+         apiFetch ─Bearer access token─▶ FastAPI (/api/v1/*)
 ```
 
 Principles:
 
-1. **No network call to learn who the user is**: the access token is verified locally against cached JWKS (`iss`, `exp`, `typ=Bearer`, `azp` = client id). It does not check `aud`; FastAPI does.
+1. **No network call to learn who the user is**: the access token is verified locally against cached JWKS (`iss`, `exp`, `typ=Bearer`, `azp` = client id). It does not check `aud`; the backend gateway does.
 2. **Tokens are refreshed in `proxy.ts` only**: Server Components cannot write cookies.
 3. **Authorize next to the data** (DAL, Server Actions), not in layouts; `proxy.ts` only redirects optimistically.
 4. **Server Actions are public endpoints**: each authenticates and validates its own input.
@@ -56,4 +56,4 @@ In `apps/dashboard/` unless they start with `packages/`:
 
 ## 3. FastAPI side
 
-FastAPI verifies the same Keycloak access token against the realm JWKS (`iss`, `aud`, `exp`, `typ`, `azp`); it issues no token itself. See [keycloak.md](https://github.com/daFoggo/wattprint-backend/blob/main/docs/system/auth/keycloak.md).
+Behind Envoy, `jwt_authn` verifies the same Keycloak access token against the realm JWKS (RS256, `iss`, `aud`, `exp`). The account service (`ext_authz`) then checks `typ=Bearer` and `azp`, creates the profile and returns identity headers the other services trust. No service issues tokens. See [keycloak.md](https://github.com/daFoggo/wattprint-backend/blob/main/docs/system/auth/keycloak.md).

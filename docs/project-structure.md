@@ -21,38 +21,30 @@ This document defines how code is organized across the monorepo, the feature-bas
 next-mono-base/
 ├── apps/
 │   ├── web/                                # Public landing page (no auth, links to dashboard)
-│   └── dashboard/                             # The dashboard: auth, the app shell, everything signed-in
-│       ├── app/                            # Routing & composition only (page.tsx, layout.tsx)
-│       │   ├── [locale]/(auth)/            # Route group: sign-in
-│       │   ├── [locale]/(dashboard)/       # Route group: authenticated application shell (sidebar, Wappi panel)
-│       │   │   ├── (pages)/                # Main column with the breadcrumb (layout.tsx)
-│       │   │   │   └── dashboard/
-│       │   │   │       └── page.tsx        # Protected dashboard home
-│       │   │   └── (chat)/dashboard/copilot/  # Wappi's full-height page, its own main column
-│       │   ├── api/                        # Route Handlers (webhooks, external integrations)
-│       │   ├── error.tsx                   # Route error boundary
-│       │   ├── global-error.tsx            # Root layout fatal error boundary
-│       │   ├── not-found.tsx               # 404 handler
-│       │   ├── robots.ts                   # Programmatic SEO robots.txt
-│       │   └── layout.tsx                  # Root HTML shell
-│       ├── features/                       # Vertical business domain slices
-│       │   ├── auth/                       # Authentication reference feature (forms, actions, schemas)
-│       │   └── <domain>/                   # Custom business domains (e.g. billing, workspace, etc.)
-│       ├── components/                     # App-wide UI (shell, navigation, providers)
-│       │   ├── layout/                     # App sidebar, header, global nav
-│       │   └── providers/                  # ThemeProvider, Toaster, etc.
-│       ├── lib/                            # Application-level infrastructure (Server-only / DAL)
-│       │   ├── auth.ts                     # getAuthProvider() bound to this app's cookie (@workspace/auth)
-│       │   ├── dal.ts                      # Data Access Layer (verifySession, getSession)
-│       │   ├── env.ts                      # Validated environment variables (Zod)
-│       │   ├── http.ts                     # Backend HTTP client (apiFetch)
-│       │   ├── errors.ts                   # Domain & API error classes
-│       │   └── url.ts                      # URL helpers
-│       ├── config/                         # Static site metadata, navigation items, constants
-│       ├── hooks/                          # App-wide reusable React hooks (client-only)
-│       ├── proxy.ts                        # Optimistic session check & token refresh (runs in middleware)
-│       ├── next.config.ts                  # Cache Components & Partial Prefetching flags
-│       └── eslint.config.js                # Boundary enforcement rules
+│   ├── dashboard/                          # The dashboard: auth, the app shell, everything signed-in
+│   │   ├── app/                            # Routing & composition only
+│   │   │   ├── [locale]/                   # layout.tsx (root HTML), error, forbidden, not-found, [...rest]
+│   │   │   │   ├── (auth)/sign-in/         # Route group: sign-in
+│   │   │   │   └── (dashboard)/            # Authenticated shell (sidebar, Wappi panel)
+│   │   │   │       ├── (pages)/dashboard/  # Main column with the breadcrumb
+│   │   │   │       └── (chat)/dashboard/copilot/  # Wappi's full-height page
+│   │   │   ├── api/copilot/                # Route Handlers: chat, conversations, voice
+│   │   │   ├── auth/                       # callback, expired
+│   │   │   ├── global-error.tsx            # Root layout fatal error boundary
+│   │   │   └── robots.ts
+│   │   ├── features/                       # auth, billing, copilot, energy, home, insight, plan, privacy, weather
+│   │   ├── components/
+│   │   │   ├── layout/                     # sidebar/, header/, column-header, page-head
+│   │   │   └── shared/                     # Presentational pieces used by several features
+│   │   ├── lib/                            # auth, dal, env, env.public, errors, http, url, use-landing-href, zod-config
+│   │   ├── config/                         # Navigation, routes, auth
+│   │   ├── hooks/                          # Client-only hooks
+│   │   ├── i18n/, messages/                # next-intl
+│   │   ├── e2e/                            # Playwright specs
+│   │   ├── proxy.ts                        # Optimistic session check & token refresh
+│   │   ├── next.config.ts
+│   │   └── eslint.config.js                # Boundary enforcement rules
+│   └── keycloak-theme/                     # Keycloak login theme
 ├── packages/
 │   ├── ui/                                 # Primitive shadcn/ui components (@workspace/ui)
 │   ├── auth/                               # Keycloak provider, roles, proxy refresh (@workspace/auth)
@@ -109,10 +101,10 @@ When creating a new component, choose its location based on **reusability scope*
 
 | Scope | Location | When to Use | Example |
 | :--- | :--- | :--- | :--- |
-| **Page-Local** | `app/**/_components/` | Used on **only one page** or route. Next.js ignores `_` folders from routing. | `app/(dashboard)/<name>/_components/<name>-hero.tsx` |
+| **Page-Local** | `app/**/_components/` | Used on **only one page** or route. Next.js ignores `_` folders from routing. | `app/[locale]/(dashboard)/(pages)/dashboard/<name>/_components/<name>-hero.tsx` |
 | **Feature-Domain** | `features/<name>/components/` | Used across **multiple pages within the same feature/domain**. | `features/invoices/components/invoice-table.tsx` |
 | **App-Wide Shell** | `components/layout/` | App shell, navigation, global header, sidebar. | `components/layout/sidebar/nav-tree.tsx` |
-| **App-Wide Shared** | `components/shared/` | Reusable across **multiple features**, but specific to `apps/dashboard` (pure presentational UI). | `components/shared/copy-button.tsx`, `components/shared/detail-sheet.tsx` |
+| **App-Wide Shared** | `components/shared/` | Reusable across **multiple features**, but specific to `apps/dashboard` (pure presentational UI). | `components/shared/tile.tsx`, `components/shared/detail-sheet.tsx` |
 | **Primitive UI** | `packages/ui/src/components/{hairline,ui}/` | Generic, **zero-business-logic** components from Hairline UI (first choice) and shadcn/ui, vendored unedited. | `@workspace/ui/components/hairline/button` |
 
 #### How to Share UI Across Features Without Violating ESLint (`features/A` cannot import `features/B`)
@@ -122,7 +114,7 @@ When Feature A needs to render a component owned by Feature B (for example, a `D
 1. **Composition via Slots / Children in `app/**/page.tsx` (Recommended)**:
    Keep features completely decoupled. Let the page compose them together:
    ```tsx
-   // apps/dashboard/app/(dashboard)/invoices/page.tsx
+   // apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/invoices/page.tsx
    import { InvoiceTable } from "@/features/invoices/components/invoice-table"
    import { UserAvatar } from "@/features/users/components/user-avatar"
 
@@ -193,7 +185,7 @@ UI components consume this interface via `use(Context)`. This allows swapping th
    - *Reason*: Protects client component bundles from leaking server secrets or failing compilation.
 4. **Shared Components Never Import Server-Only Modules**:
    - `components/**` cannot import `@/lib/dal`, `@/lib/http`, or `@/lib/auth`.
-   - *Reason*: Shell components (`layout/`, `providers/`) are frequently Client Components or render across auth boundaries.
+   - *Reason*: Shell components (`layout/`, `shared/`) are frequently Client Components or render across auth boundaries.
 5. **No Barrel Files (`index.ts`)**:
    - Always deep-import the exact file needed:
      ```ts
@@ -271,11 +263,11 @@ Extract code into `packages/<name>` **ONLY** when at least one of these 4 condit
 
 | Question | Correct Location |
 | :--- | :--- |
-| Where do I put a new page or route? | `apps/dashboard/app/(group)/<route>/page.tsx` |
-| Where do I put page-specific UI only used on that one page? | `apps/dashboard/app/(group)/<route>/_components/` |
+| Where do I put a new page or route? | `apps/dashboard/app/[locale]/(group)/<route>/page.tsx` |
+| Where do I put page-specific UI only used on that one page? | `apps/dashboard/app/[locale]/(group)/<route>/_components/` |
 | Where do I put domain-specific UI, queries, or actions? | `apps/dashboard/features/<name>/` |
 | Where do I put the App Header, Sidebar, or Global Nav? | `apps/dashboard/components/layout/` |
-| Where do I put app-wide providers (Theme, Toaster)? | `apps/dashboard/components/providers/` |
+| Where do I put app-wide providers (Theme, Toaster)? | `apps/dashboard/app/[locale]/layout.tsx`, from `packages/ui-patterns` |
 | Where do I put backend HTTP clients, auth providers, or DAL? | `apps/dashboard/lib/` |
 | Where do I put primitive UI components (Button, Dialog, Input)? | `packages/ui/src/components/` |
 | Where do I put shared Zod schemas if needed by 2+ apps? | `packages/<name>/src/schemas.ts` (Only when 2nd app exists) |

@@ -29,7 +29,7 @@ fix cards (`DOCS/02-guides/instant-navigation.md`). `<Suspense>` alone does not 
 Prefer `io()` over `connection()`: `connection()` waits for a real request and also blocks prefetches; `io()` resolves
 immediately inside cache scopes and at request time, and only suspends while prerendering.
 `io()` outside a cache scope still keeps everything after it out of the App Shell (prefetch), so call it late and behind `<Suspense>`.
-The repo reads the clock in one place, `getOverview` (`apps/dashboard/features/energy/queries.ts`): `await io()` after the session read, then `Date.now()`, deduped by `React.cache`. It is not `"use cache: private"`, because its session check joined the page's own session read from inside the cache scope and hung until the use-cache timeout.
+`getOverview` (`apps/dashboard/features/energy/queries.ts`) is the pattern: `await io()` after the session read, then `Date.now()`, deduped by `React.cache` (`lib/http.ts` and `features/auth/queries.ts` call `io()` too). It is not `"use cache: private"`, because its session check joined the page's own session read from inside the cache scope and hung until the use-cache timeout.
 
 ## 2. Where code lives
 
@@ -45,7 +45,7 @@ lib/dal.ts                       getSession / verifySession / verifySessionFresh
 
 This is the **Data Access Layer** approach Next recommends for new projects: server-only, authorizes, returns minimal
 DTOs; only the DAL and `lib/env.ts` read secrets (`DOCS/02-guides/data-security.md`). ESLint enforces the boundaries
-(`features/` never import `app/` or each other; `components/` never import `server.ts`, `queries.ts`, `lib/dal`, `lib/http`).
+(`features/` never import `app/` or each other; feature components and `components/**` never import `lib/dal` or `lib/http`, and feature components also not `server.ts` or `queries.ts`).
 For complete project structure conventions, feature anatomy, and package extraction rules, see [project-structure.md](project-structure.md).
 
 ## 3. Choosing how to read data
@@ -237,8 +237,7 @@ Two options (`DOCS/02-guides/authentication-with-cache-components.md`):
    Rules: `connection()` is not allowed inside (`io()` is, and resolves immediately there); keep `stale` ≥ 30 s for per-link
    prefetch and ≥ 5 min to be in the App Shell; it runs at request time, so its caller still needs `<Suspense>`.
    A page that also reads `searchParams` (or `params`) is not in the shared App Shell: give the links to it
-   `prefetch` (per-link prefetching; sidebar: `prefetch: true` on the entry in `config/navigation.ts`; list → detail links
-   such as `/dashboard/goals/[goalId]` set `<Link prefetch>` because a user's lists are short).
+   `prefetch` (per-link prefetching; sidebar: `prefetch: true` on the entry in `config/navigation.ts`).
    `cacheLife({ stale: Infinity })` gives request-scoped dedupe without lowering the route's stale time.
 
 ### 5.3 `"use cache: remote"`
@@ -306,7 +305,7 @@ the equivalent of a client library's "keep previous data". Add a pending hint wi
 attribute (`DOCS/02-guides/interactive-apps.md` → Step 3).
 
 Measured against a standard REST backend: the same list, filter, pagination, detail and mutate feature written with Server Components and Server Functions vs TanStack Query took fewer lines of code, showed initial data faster (streaming rows on the first response without waiting for client-side watermarked fetch after hydration), shipped significantly less client bundle JavaScript, and maintained instant soft navigations.
-already visited was ~6–12 ms either way). The one thing it did better, an instant status change after saving, is what
+The one thing it did better, an instant status change after saving, is what
 `useOptimistic` provides here.
 
 ### 7.3 When a client data library would be justified
@@ -334,10 +333,8 @@ response. Use them for webhooks (`revalidateTag(tag, "max")` or `{ expire: 0 }`)
 for this app's own UI reads (Server Components call `queries.ts` directly). With Cache Components a `GET` handler prerenders
 like a page unless it reads the request, uncached data or `Math.random()`; `"use cache"` must go on a helper.
 
-`proxy.ts` excludes `/api` from its matcher, so a handler that reads the session does not get the token refresh that page
-requests get: an expiring access token would be rejected although the refresh token is valid. A handler that serves the UI
-must be added to the matcher (found while porting a client-fetching feature; verified by a plain `fetch` to such a handler
-triggering `auth/refresh`).
+`proxy.ts` also runs on `/api/` so that a handler reading the session gets the same token refresh as page requests (it skips
+locale routing there); each handler still authorizes with the DAL.
 
 ## 8. Mutations
 
@@ -416,9 +413,9 @@ Summary only; tuning is a separate task.
 - Dev validates every page load and client navigation for instant UI; `export const instant = false` opts a segment out.
   Inspect with the Navigation Inspector; lock behavior with `@next/playwright` `instant()` tests.
 - Prefetches run layouts and pages: keep render pure (no analytics or writes during render).
-- Default `<Link>` vs `prefetch`: the default is shell-only, and under `instant()` it ignores the per-URL page prefetch. Add `prefetch={true}` to a single link only when a failing instant test or a measured cost shows the destination needs URL data (e.g. the menu link to the `searchParams`-driven listing). Do not set it on grids of links to listings (one runtime render per link). A deliberate exception is the search suggestion list: at most 6 product links that appear only on typing and point at static, cacheable pages (about two prefetch requests per suggestion: 8/10/6 for "sofa"/"ban"/"ke" against 5/5/4 without; see advanced-patterns.md 1.6).
+- Default `<Link>` vs `prefetch`: the default is shell-only, and under `instant()` it ignores the per-URL page prefetch. Add `prefetch={true}` to a single link only when a failing instant test or a measured cost shows the destination needs URL data. Do not set it on grids of links to listings (one runtime render per link).
 - Pages in dynamic segments (`[slug]`) read `params` inside `<Suspense>` with a sized fallback; awaited at the top of the page the shell is empty and a locked navigation never commits.
-- The gate spec `apps/dashboard/e2e/instant.spec.ts` is not in the repo at the moment; it runs as `pnpm --filter dashboard test:e2e:instant` (the script pins one worker) against a build with `EXPOSE_TESTING_API=1`). It is a local gate, not a CI job. Runbook, baseline numbers and what was deliberately not adopted: [advanced-patterns.md §1](advanced-patterns.md#1-instant-navigation--regression-testing-nextplaywright).
+- The gate spec `apps/dashboard/e2e/instant.spec.ts` is not in the repo at the moment; it runs as `pnpm --filter dashboard test:e2e:instant` (the script pins one worker) against a build with `EXPOSE_TESTING_API=1`. It is a local gate, not a CI job. Runbook and rules: [advanced-patterns.md §1](advanced-patterns.md#1-instant-navigation--regression-testing-nextplaywright).
 
 ## 10. Checklist
 

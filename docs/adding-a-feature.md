@@ -56,9 +56,7 @@ export async function fetchInvoices(token: string) {
 }
 ```
 
-The data path follows `AUTH_PROVIDER` ([providers.md](providers.md) §0). When more than one stack must work, split
-`server.ts` into `server.<stack>.ts` files with identical signatures and select in `server.ts`; type the secondary files
-as `typeof primary` so a missing or different function fails `tsc`. The backend contract comes from its OpenAPI
+The backend contract comes from its OpenAPI
 (`/openapi.json`), never from guessing endpoints.
 
 ## 3. Queries: cache, authorize, tag
@@ -133,7 +131,7 @@ The form component uses `useActionState(action, {})` and receives `action` as a 
 ## 7. The page: compose and stream
 
 ```tsx
-// app/(dashboard)/dashboard/invoices/page.tsx
+// app/[locale]/(dashboard)/(pages)/dashboard/invoices/page.tsx
 import type { Metadata } from "next"
 import { Suspense } from "react"
 

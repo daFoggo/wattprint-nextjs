@@ -93,11 +93,11 @@ outer border:
 | Geist Pixel (square, grid) | `font-pixel-square`, `font-pixel-grid` | A pixel accent: Wappi's name (`font-pixel-square`), nothing else yet |
 
 The whole Geist family is loaded once in `@workspace/ui/lib/fonts` (`fontClassName` on `<html>`, `fontStyle` as its `style`);
-both apps use it, so type never drifts between them. Do not load fonts per app.
+both apps load it from there (the landing takes `landingFontClassName`, sans and mono only), so type never drifts. Do not load fonts per app.
 
 | Role | Classes |
 | :--- | :--- |
-| Article / featured title | `text-3xl md:text-4xl font-medium leading-tight` |
+| Featured title | `text-3xl md:text-4xl font-medium leading-tight` |
 | Page title (dashboard `PageHead`) | `text-2xl md:text-3xl font-medium tracking-tight`, description `text-base` |
 | Hero display (landing) | `text-5xl sm:text-6xl font-medium tracking-tight`, two lines at most |
 | Standfirst, prose | `text-lg leading-relaxed text-muted-foreground` (`max-sm:text-base`) |
@@ -149,19 +149,14 @@ Pages use Tailwind's four default breakpoints and are written mobile-first; only
 
 | Breakpoint | Kind | What changes |
 | :--- | :--- | :--- |
-| `xl` 1280 | Tuning | Widest: rail at full 4 columns, rows on one line (date, title, duration) |
-| `lg` 1024 | **Layout** | Below lg: nav becomes a burger, rail stacks above content and stops being sticky, TOC hides, rows split into two lines, featured post stacks, media items put media on top |
-| `md` 768 | Hide extras | Below md: keyboard hint and category column hide, tabs wrap, newsletter goes one column |
-| `sm` 640 | Margins and rhythm | Below sm: gutter `px-6`, nav `h-18`, prose `text-base`, footer two columns, outer spacing tiers shrink |
+| `xl` 1280 | Tuning | Widest layout |
+| `lg` 1024 | **Layout** | Below lg: rail stacks above content and stops being sticky |
+| `md` 768 | Hide extras | Below md: secondary columns hide, tabs wrap |
+| `sm` 640 | Margins and rhythm | Below sm: gutter `px-6`, prose `text-base`, outer spacing tiers shrink |
 
 | Component | < sm | sm to lg | >= lg |
 | :--- | :--- | :--- | :--- |
-| Nav | `h-18`, burger | `h-24`, burger | `h-24`, full links with `[X]` keys |
 | Rail / content | Stacked: rail becomes a static header block | Stacked | 4 / 8 columns, rail sticky |
-| Article TOC | Hidden (share links only) | Hidden | Sticky in the rail |
-| Post row | Two lines, date hidden | Two lines: title / date + duration | One line |
-| Article meta | `grid-cols-2` | `grid-cols-3` | `grid-cols-3`, aligned to grid columns |
-| Footer | `grid-cols-2`, brand and newsletter full width | `grid-cols-3` | Brand, two link columns, newsletter |
 | Spacing T5 / T6 / T7 | `gap-10` / `pt-12` / `mt-16` | `gap-14` / `pt-20` / `mt-28` | same |
 
 Principles:
@@ -170,8 +165,7 @@ Principles:
   column ratios.
 - **Reflow, don't shrink.** Type sizes barely change; rows split into two lines instead of truncating. The title always
   gets the first line.
-- **Hide from least to most important:** keyboard hint, category, tile and TOC, then date. Titles, durations and CTAs
-  never hide.
+- **Hide from least to most important:** keyboard hint and secondary columns first. Titles and CTAs never hide.
 - **Hover effects need a mouse.** Tailwind v4's `hover:` already applies only under `(hover: hover)`; on touch, the
   tapped row takes the hover's role.
 - **Shrink the outer tiers, keep the inner ones.** Only the gutter and T5-T7 change below `sm`.
@@ -182,18 +176,6 @@ Principles:
   <aside className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start lg:pr-10" />
   <main className="min-w-0 lg:col-span-8" />
 </div>
-
-{/* Post row: title on line 1, date + duration on line 2; one line from lg */}
-<a className="flex items-start gap-4 py-4 lg:items-center">
-  <PixelIcon className="size-8 shrink-0" />
-  <div className="flex min-w-0 flex-1 flex-col gap-2 lg:grid lg:grid-cols-8 lg:items-center lg:gap-0">
-    <span className="text-base lg:order-2 lg:col-span-5">{title}</span>
-    <span className="flex gap-4 font-mono text-sm text-muted-foreground lg:contents">
-      <time className="max-sm:hidden lg:order-1 lg:col-span-2" />
-      <span className="lg:order-3 lg:col-span-1 lg:text-right">{minutes}</span>
-    </span>
-  </div>
-</a>
 ```
 
 ---
@@ -271,7 +253,7 @@ The look lives in the tokens in `globals.css`, so components read the theme with
 
 - Do not restyle a component by editing its file. Change a token, or choose a `variant` / `size` / prop.
 - shadcn lives in `packages/ui/src/components/ui/` (`aliases.ui` in `packages/ui/components.json`). Preview an update:
-  `pnpm --filter @workspace/ui exec shadcn add <name> --diff`. `add --all --dry-run` lists every file; all 66 report
+  `pnpm --filter @workspace/ui exec shadcn add <name> --diff`. `add --all --dry-run` lists every file; every file reports
   `skip (identical)` (checked when Animate UI was removed), so any update applies with no conflict.
 - Hairline lives in `packages/ui/src/components/hairline/`, installed by its own config in `packages/ui/hairline/`
   (`components.json` aliases into that folder, `items.json` is the installed set). `pnpm --filter @workspace/ui hairline`
@@ -310,6 +292,8 @@ vendored file is committed without its patch (for example after a bare `shadcn a
 | `log-stream.tsx` | A `header` node above the toolbar (feature patch) | The title only named the log for screen readers: the Overview's device log was the one card without a heading |
 | `log-stream.tsx` | A `timeZone` prop: every row's time in that IANA zone, on the server and in the browser (feature patch) | The device log showed the browser's timezone while the rest of the app shows the home's |
 | `token-bucket.tsx` | A `header` node that replaces the title row; `title` still names the meter (feature patch) | The Overview's tier card: the price now and the next one, large, with an arrow between |
+| `password-input.tsx`, `prompt-composer.tsx`, `text-morph.tsx` | Strength word wraps; Stop no longer also submits; no duplicate keys under Strict Mode | See the notes in `patch.mjs` |
+| `voice-talk.tsx`, `voice-input.tsx`, `usage-meter.tsx` | A `visual` orb prop; translation hooks (feature patches) | See the notes in `patch.mjs` |
 | `empty-state-scenes.ts`, `empty-state.tsx` | `box` and `Shapes` exported (feature patch) | The demo-home cards on sign-in (`features/auth/components/demo-house-scene.tsx`) draw an isometric house in the EmptyState style without copying its geometry or theme tokens |
 
 Patches fix bugs first. A **feature patch** (marked above) is allowed only when the product needs a capability that no prop
@@ -342,21 +326,15 @@ handled in app code instead of patches. Keep them in mind when adopting more com
 
 ## 7. Navigation
 
-- Site nav: sticky, `h-24` (`max-sm:h-18`), brand left, links with `[X]` keys in the middle, commands and CTA right.
-- Below `xl` (or whenever the links stop fitting) the links move into a **burger panel**: a `size-9` button with three
-  2px bars that turn into an X (`aria-expanded`, `aria-controls`). The panel drops under the nav, full width, `bg-background
-  border-b`, groups labelled with mono `text-xs` headings, links `font-mono text-sm py-2.5`. It closes on link click, Esc,
-  outside click, and when the viewport grows past the breakpoint.
-- Between `xl` and `2xl` hide the `[X]` brackets first (keys still work), then fall back to the burger.
-- In-page links scroll with an offset equal to the nav height (`scroll-mt-24`); the logo always scrolls to `0` and clears
-  the hash, so clicking it twice still works.
+- The landing header is CardNav (above); the dashboard navigates through the sidebar (section 8).
+- In-page links scroll with an offset equal to the header height (`scroll-mt-*`).
 
 ---
 
 ## 8. Dashboard shell
 
 The app layout extends the same language: the article TOC "tree" becomes the sidebar, the Mods spec list becomes a
-detail sheet. Reference demo: the "Next Mono Base Design System" artifact, section 06.
+detail sheet.
 
 ### Anatomy
 
@@ -408,7 +386,7 @@ Top row below `md`: sidebar trigger, wordmark, chevron, current page in ink, tru
 
 ### Icon rail
 
-The sidebar uses `collapsible="icon"`: the trigger (or a click on the rail edge) shrinks it from `w-64` to a 48px rail instead of
+The sidebar uses `collapsible="icon"`: the trigger (or a click on the rail edge) shrinks it from `w-64` to a `w-16` rail instead of
 hiding it, so every page stays one click away.
 
 - Every nav link carries its icon and its label. In the rail only the icon shows (the label hides; the
@@ -454,15 +432,11 @@ collapse and expand groups, Enter opens.
 
 | Region | < lg | lg to xl | >= xl |
 | :--- | :--- | :--- | :--- |
-| Sidebar | Hidden below `md` (shadcn's `useIsMobile`, 768px); the trigger opens it as a left Sheet | `w-64` from `md`; the trigger collapses it to a 48px icon rail | same |
+| Sidebar | Hidden below `md` (shadcn's `useIsMobile`, 768px); the trigger opens it as a left Sheet | `w-64` from `md`; the trigger collapses it to a `w-16` icon rail | same |
 | Detail sheet | Full width, panes stacked | `42rem`, draggable wider or narrower, panes side by side from `@xl` | same |
 | Logo | Main header, next to the trigger | Sidebar header | Sidebar header |
 | List row | Two lines: title / id, status, time | One line | One line |
 | Metrics | `grid-cols-2` | `grid-cols-4` | `grid-cols-4` |
-| Header buttons | Trigger and theme toggle | same | same |
-
-Needed components: `pnpm dlx shadcn@latest add sidebar sheet badge tabs` (from `packages/ui`). shadcn's sidebar width
-comes from the `--sidebar-width` variable; change it in the theme rather than with a class.
 
 ### Implementation (apps/dashboard)
 
@@ -472,7 +446,7 @@ Next Mono Base look is composed on top in `apps/dashboard/components/layout/`, g
 | Part | File | Built from |
 | :--- | :--- | :--- |
 | `ColumnHeader` | `column-header.tsx` | Plain `div` (`h-14 px-4`, no border) |
-| `SidebarProvider`, `Sidebar`, `SidebarTrigger`, `useSidebar` | `sidebar/sidebar.tsx` | Our own (Hairline ships no sidebar): a column easing between `w-64` and the 48px rail on Hairline's `EASE_OUT`, Cmd/Ctrl+B; below `md` a Hairline `Sheet` from the left. Keeps shadcn's `group` + `data-collapsible="icon"` contract |
+| `SidebarProvider`, `Sidebar`, `SidebarTrigger`, `useSidebar` | `sidebar/sidebar.tsx` | Our own (Hairline ships no sidebar): a column easing between `w-64` and the `w-16` rail on Hairline's `EASE_OUT`, Cmd/Ctrl+B; below `md` a Hairline `Sheet` from the left. Keeps shadcn's `group` + `data-collapsible="icon"` contract |
 | `AppSidebarBody`, `AppSidebarSection` | `sidebar/app-sidebar.tsx` | Plain markup; `data-sidebar="group"` / `"group-label"` |
 | `NavTree` | `sidebar/nav-tree.tsx`, `sidebar/nav-icons.tsx` | `ul`/`li`; one hover surface glides between `[data-sidebar=menu-button]` rows (as in Hairline menus); groups open with a `grid-template-rows` ease and are `inert` when closed; Hairline `Tooltip` names the icon, only in the rail |
 | `ThemeToggle` | `packages/ui-patterns/src/theme-toggle.tsx` | Hairline `ThemeToggle` controlled by `next-themes` (a placeholder until mounted). `variant="segmented"` in the account panel; the icon button only where no account exists (landing header, auth rail footer) |
@@ -488,7 +462,7 @@ is not part of the shell: use a detail sheet (Wappi's panel is the only exceptio
 
 ### Wappi, the assistant
 
-Wappi is the Energy Copilot (`features/copilot`; mock answers until the LLM + Text2SQL + RAG backend streams them).
+Wappi is the Energy Copilot (`features/copilot`; answers stream from the backend through `/api/copilot/chat` (SSE)).
 It has two views over one conversation, both from `CopilotProvider`, which wraps the shell in the dashboard layout:
 
 | View | Where | Look |
@@ -518,11 +492,11 @@ It has two views over one conversation, both from `CopilotProvider`, which wraps
   `(chat)` does: rendered on the server, so nothing changes after hydration.
 - An answer follows the agent's work, all Hairline: `ThinkingIndicator` → `ThinkingTrace` (one step per tool call) →
   `StreamingText` with inline citations → `ToolCall` with the read-only SQL (`CodeBlock`) → data drawn with the
-  dashboard's own charts (`DonutChart`, `CompareBars`, `BalanceMeter`, `UsageMeter`, `Sparkline`, `Plan` + `ApprovalCard`)
+  dashboard's own charts (`DonutChart`, `CompareBars`, `BalanceMeter`, `UsageMeter`, `Sparkline`, `Plan`, `AreaChart`, `ComboChart`, `DataTable`)
   → `AnswerActions` (+ read aloud) → `FollowUps`. A tier `Badge` says how the figures were obtained: measured, from a stored
-  document (laws, tariff decisions: quoted, not measured), NILM estimate or inferred (hồ sơ §4.2, data tiering). Unclear questions get a `ClarifyingQuestion`.
-- Input: `PromptComposer` with `VoiceInput` dictation (browser speech recognition) and a voice mode on `VoiceTalk`
-  (the fluid voice orb). Answers can be read aloud with the browser's speech synthesis.
+  document (laws, tariff decisions: quoted, not measured), NILM estimate or inferred (hồ sơ §4.2, data tiering).
+- Input: `PromptComposer` with `VoiceInput` dictation (recorded with `MediaRecorder`, transcribed by the backend) and a voice mode on `VoiceTalk`
+  (the fluid voice orb). Answers can be read aloud with the backend's MP3 stream (`/api/copilot/voice/speech`).
 
 ### Detail sheets
 
@@ -607,7 +581,7 @@ animation library and no provider. Hand-written motion uses those tokens; plain 
 | Interaction | Implementation / Classes |
 | :--- | :--- |
 | Interactive parts (menus, dialogs, sheets, tooltips, toasts, buttons) | Hairline (`@workspace/ui/components/hairline/*`) |
-| Sidebar hover & collapse | `NavTree` gliding hover surface (220ms `EASE_OUT`), width `w-64` ↔ `w-12` (300ms `EASE_OUT`) |
+| Sidebar hover & collapse | `NavTree` gliding hover surface (220ms `EASE_OUT`), width `w-64` ↔ `w-16` (300ms `EASE_OUT`) |
 | Theme switch | Hairline `ThemeToggle` (sun/moon morph, circular reveal through View Transitions) |
 | Copy feedback | Hairline `CopyButton` (icon blurs into a self-drawing check, label morphs) |
 | Changing numbers / labels | Hairline `NumberRoll`, `TextMorph` |

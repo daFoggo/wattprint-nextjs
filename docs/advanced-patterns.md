@@ -12,7 +12,7 @@ Sources resolve from `apps/dashboard/node_modules/next/dist/docs/01-app/` (`DOCS
 ## 1. Instant Navigation & Regression Testing (`@next/playwright`)
 
 ### 1.1 Mental Model
-With Cache Components and Partial Prefetching a client navigation should show the **App Shell + Fallback UI immediately**, while dynamic segments stream in. A default `<Link>` (`prefetch="auto"`) prefetches only the route's App Shell. Under `instant()` a default link is restricted to that shell: it ignores the per-URL page prefetch (`__PAGE__` segments), even when the browser already holds one. Content that depends on `params`/`searchParams` therefore reaches the screen only if the link sets `prefetch={true}` (for a listing that reads `searchParams` that is one uncacheable runtime render per link; for a statically prerendered page such as a known product slug it is a cacheable static response). A `[slug]` page that awaits `params` outside `<Suspense>` has an empty shell, so under the lock the navigation does not even commit: every dynamic-segment page must read `params` inside a `<Suspense>` with a sized fallback.
+With Cache Components and Partial Prefetching a client navigation should show the **App Shell + Fallback UI immediately**, while dynamic segments stream in. A default `<Link>` (`prefetch="auto"`) prefetches only the route's App Shell. Under `instant()` a default link is restricted to that shell: it ignores the per-URL page prefetch (`__PAGE__` segments), even when the browser already holds one. Content that depends on `params`/`searchParams` therefore reaches the screen only if the link sets `prefetch={true}` (for a listing that reads `searchParams` that is one uncacheable runtime render per link; for a statically prerendered page it is a cacheable static response). A `[slug]` page that awaits `params` outside `<Suspense>` has an empty shell, so under the lock the navigation does not even commit: every dynamic-segment page must read `params` inside a `<Suspense>` with a sized fallback.
 A developer calling `await cookies()`, `await searchParams`, or uncached I/O at the top level of a shared layout or page causes the same "blocking route" regression. `@next/playwright` provides `instant()` to lock this behavior in E2E tests (`DOCS/02-guides/instant-navigation.md`); the gate is `apps/dashboard/e2e/instant.spec.ts`.
 
 ### 1.2 Setup
@@ -23,43 +23,11 @@ What exists in the repo:
 - Scripts in `apps/dashboard/package.json`: `test:e2e` (all specs) and `test:e2e:instant` (`playwright test e2e/instant.spec.ts --workers=1`). The instant file skips itself unless `EXPOSE_TESTING_API=1`, so plain `pnpm test:e2e` never runs it.
 - `next dev` does not prefetch, so only a production build can prove instant navigation.
 
-### 1.3 Test Implementation Pattern
-Each test starts from a full page load of the source page (visited routes stay mounted in `<Activity>` and would be trivially instant), scrolls the link into view so its viewport prefetch can finish, then clicks inside `instant()`:
-
-```ts
-// apps/dashboard/e2e/instant.spec.ts (simplified)
-import { instant } from "@next/playwright"
-import { expect, test } from "@playwright/test"
-
-test("Category listing -> product", async ({ page }) => {
-  await page.goto("/danh-muc/sofa")
-  const card = page.locator('main:visible a[href^="/san-pham/"]').first()
-  await card.scrollIntoViewIfNeeded()
-  await page.waitForLoadState("networkidle") // let the viewport prefetch finish
-
-  // `page` first, then the scope. `{ baseURL }` is only needed when `page.goto` is the first
-  // navigation inside the scope (the canary): the instant cookie then needs an origin. Here the
-  // page is already loaded, so the option is omitted.
-  await instant(
-    page,
-    async () => {
-      await card.click()
-      // a navigation that cannot commit from its prefetch hangs here: fail fast, not at 30 s
-      await page.waitForURL((url) => url.pathname.startsWith("/san-pham/"), {
-        timeout: 5_000,
-      })
-      await expect(
-        page.locator("main:visible").getByRole("heading", { level: 1 })
-      ).toBeVisible()
-    }
-  )
-})
-```
-
-Rules the spec follows: assert only after `waitForURL`; scope every locator to `main:visible` (hidden routes stay mounted); use roles (the `h1`) instead of test ids; assert the destination content, not just that a skeleton appeared. A test that starts showing a skeleton means a navigation became blocking: fix the app, do not relax the test.
+### 1.3 Test Rules
+Start each test from a full page load of the source page (visited routes stay mounted in `<Activity>`), scroll the link into view, then click inside `instant()`. Assert only after `waitForURL`; scope locators to `main:visible`; use roles; assert the destination content, not just a skeleton. A test that starts showing a skeleton means a navigation became blocking: fix the app, do not relax the test.
 
 ### 1.4 Gate Runbook
-The gate is a **local** gate (see 1.8). It needs a production build with the flag, and `next start` must get the flag too (it re-reads `next.config.ts`; without it the server ignores the instant cookie and the canary fails).
+The gate is a **local** gate (see 1.6). It needs a production build with the flag, and `next start` must get the flag too (it re-reads `next.config.ts`; without it the server ignores the instant cookie and the canary fails).
 
 Git Bash:
 ```bash
@@ -78,54 +46,17 @@ $env:EXPOSE_TESTING_API="1"; $env:BASE_URL="http://localhost:3100"; pnpm --filte
 - The script pins `--workers=1` itself. The lock is per browser context, and with 7 workers it timed out (observed, not explained); do not override it.
 - Afterwards rebuild WITHOUT the flag (`pnpm --filter dashboard build`), so `apps/dashboard/.next` is not left with the testing API.
 - **Never set `EXPOSE_TESTING_API` on Vercel or any deploy/CI build.** The flag ships the testing API in the production bundle.
-- **Canary**: the first test locks a document load of `/danh-muc/sofa` and asserts the header (shell) is visible while the listing cards are absent. It fails on a build or server without the flag, which is the only thing that stops the other six tests from passing vacuously (without the flag they all pass). If the cards do not appear within 5 s of releasing the lock, the test records a `reload-after-release` annotation and reloads; this is a suspected Next / `@next/playwright` quirk that never occurred in the recorded runs, and the reload proves only that the page recovers, not streaming after release.
-- **Home tiles**: `Home -> category shows the listing fallback` asserts what the locked navigation shows today: the URL commits and the sized listing fallback (`.animate-pulse` block) is visible, with no heading and no cards. It guards the `<Suspense>` around `params` in `danh-muc/[slug]` (without it the navigation never commits). The full-content variant (heading + cards, like the other listing flows) is deliberately not asserted: the category page reads `searchParams`, so a tile would need `prefetch={true}`, one uncacheable runtime render per tile (12 on the home page); tiles stay on the default prefetch (see 1.7). Separately, unlocked clicks on this navigation show a bimodal ~340 ms slow mode (see 1.5) whose cause is unexplained.
-- **Search cold start**: the first spec run right after a rebuild failed `Search -> product` in 4 of 4 cases (panel stuck on "Đang tìm…", the browser's suggestion RPC had not returned); a second run, or restarting the server on the same build, passed. Cause not found. The spec waits 15 s for the suggestion; if it still flakes, re-run before suspecting the app.
+- Keep a canary test (a locked document load shows the shell but not the content): without the flag every other test passes vacuously.
 
-**Sensitivity checks.** Temporary mutations on the final tree (flagged build, 7-test spec, edits reverted with `git checkout`, never committed). Base: all 7 pass.
-
-| Mutation | Tests that fail |
-| :--- | :--- |
-| base (no mutation) | none (7 pass) |
-| (a) plain build and plain server, no flag (Task 2, not re-run) | canary (4 cards visible in a locked load); the others pass vacuously |
-| (b) remove `"use cache"` from `getProduct` (awaited outside Suspense; Task 2, not re-run) | `next build` fails (`encountered uncached or runtime data during prerendering`); no runtime test |
-| (b') remove `"use cache"`, `cacheLife`, `cacheTag` from `fetchListPage` (inside Suspense) | Header menu -> Sản phẩm (its `prefetch={true}` listing no longer has the content in the prefetch) |
-| (c) `await connection()` at the top of `ProductPage` | `next build` fails with the same prerender error (Task 2, not re-run) |
-| (c') `await connection()` in `ListingBody` (inside Suspense) | Header menu -> Sản phẩm |
-| (e) remove the `<Suspense>` around `params` in `danh-muc/[slug]` | Home -> category shows the listing fallback (`waitForURL` timeout: the navigation never commits) |
-
-Mutations (b) and (c) break `next build` rather than a test: Cache Components rejects blocking data awaited outside Suspense at build time, so the build is the guard for that class. Home -> category no longer catches (b') and (c'): with default-link tiles it only sees the shell, so the Header menu test is what guards the cached listing.
-
-### 1.5 Baseline Numbers
-Chromium against a local production build (unflagged); the report that held the method and caveats is no longer in the repo.
-
-| Metric | Baseline (`64c515b`) | After (`85cb580` and later) |
-| :--- | :--- | :--- |
-| Idle prefetch requests per page | 8-13 (about three quarters `/_tree`) | 8-13 (same band; product cards 3-5) |
-| Product prefetches from scrolling | 0 | 0 |
-| Product prefetches from hovering 15 cards | 0 | 11 (intended: intent) |
-| Click to destination h1 (card, search, menu, related) | 30-57 ms; Header menu had two 335-351 ms outliers | 29-44 ms; no menu outlier in the sample |
-| Click to destination h1, Home -> category | ~44 ms at `64c515b` (10/10); a later re-measurement is bimodal | bimodal on both trees: ~30-65 ms or ~330-350 ms |
-| `instant.spec.ts` | 1 pass, 6 fail | 7 pass |
-
-### 1.6 Rules
+### 1.5 Rules
 Add things only when data asks for them: a failing instant test or a measured cost.
 - **Default `<Link>`** first. It is enough when the destination shell is useful (static header, fallback).
 - Listings that read `searchParams` are not eagerly prefetched: each prefetch is an uncacheable runtime render (`Next-Router-Prefetch: 2`, `private, no-store`).
 - **`navigation()`** and **`"use cache: remote"`** only after a failing instant test or a measured server cost shows the need.
-- Before and after any prefetch change, count prefetch requests at idle, after scrolling and after hovering (the report describes the method) and keep them within the baseline band.
+- Before and after any prefetch change, count prefetch requests at idle, after scrolling and after hovering.
 
-### 1.7 Deliberately Not Adopted
-- **Eager `prefetch` on the home tiles**: measured on a full home scroll, total prefetches rose from 22-23 to 35 on desktop (1.56x) and from 17 to 29 on mobile (1.7x), including 12 uncacheable `Next-Router-Prefetch: 2` renders (the comparison is the same page with default-link tiles, not the Task 3 baseline). Tiles stay on the default link; their locked navigation shows the fallback (see the Home tiles bullet in 1.4).
-- **Pending feedback on the search sheet**: the sheet stays open until the navigation commits (it closes on the pathname change, so the suggestion link is not unmounted mid-navigation); there is no pending indicator. A follow-up if it feels slow.
-- **The `next-partial-prefetching-optimizer` skill**: it edits code autonomously; changes here come from a measured diagnosis instead.
-- **`"use cache: remote"`**: no test or measurement needs it, and it adds a cache handler dependency.
-- **`navigation()`**: no navigation-only content is needed to pass the gate.
-- **`loading.tsx`**: the `<Suspense>` fallbacks sit beside the data and are sized; a route-level `loading.tsx` would hide whole pages behind one skeleton.
-
-### 1.8 CI Decision
-Ruling: the gate stays a documented local gate. CI (`.github/workflows/ci.yml`) runs `lint typecheck test build --affected` and has no e2e job. Reasons: CI has only a placeholder Keycloak secret and no backend, while the spec needs seeded data; it needs a flagged build, kept out of the normal `build` step; and the first run after a build was not shown stable over five consecutive runs (Search cold start).
-To add it, all of these must hold: a seeded backend reachable from CI without unsafe secrets (FastAPI and Keycloak started in the job); a separate job that builds with the flag and never deploys or uploads that build; the Search cold start understood or removed; five consecutive green runs.
+### 1.6 CI Decision
+The gate stays a local gate. CI (`.github/workflows/ci.yml`) runs `pnpm turbo run lint typecheck test --affected`, then `pnpm turbo run build --affected`, and has no e2e job: it has no backend, while the spec needs seeded data and a flagged build that must never be deployed.
 
 ---
 
@@ -246,10 +177,10 @@ Next.js 16 provides the `onRequestError` export in `instrumentation.ts` to captu
 
 ```ts
 // apps/dashboard/instrumentation.ts
-import type { Instrumentation } from 'next'
+import type { Instrumentation } from "next"
 
 export function register() {
-  // Initialize OpenTelemetry SDK if configured
+  // Can initialize APM or OpenTelemetry tracer here if needed.
 }
 
 export const onRequestError: Instrumentation.onRequestError = async (
@@ -259,12 +190,17 @@ export const onRequestError: Instrumentation.onRequestError = async (
 ) => {
   const errorMessage = err instanceof Error ? err.message : String(err)
   const digest =
-    typeof err === 'object' && err !== null && 'digest' in err
+    typeof err === "object" && err !== null && "digest" in err
       ? String((err as { digest?: unknown }).digest)
       : undefined
 
-  // Filter out normal control-flow throws (redirect() and notFound() throw internal symbols)
-  if (errorMessage.includes('NEXT_REDIRECT') || errorMessage.includes('NEXT_NOT_FOUND')) {
+  // Filter out normal Next.js control-flow and prerender bail-out throws
+  if (
+    errorMessage.includes("NEXT_REDIRECT") ||
+    errorMessage.includes("NEXT_NOT_FOUND") ||
+    digest === "DYNAMIC_SERVER_USAGE" ||
+    digest === "HANGING_PROMISE_REJECTION"
+  ) {
     return
   }
 
@@ -273,13 +209,12 @@ export const onRequestError: Instrumentation.onRequestError = async (
     digest,
     path: request.path,
     method: request.method,
-    routeType: context.routeType,     // 'render' | 'route' | 'action' | 'proxy'
-    routerKind: context.routerKind,   // 'App Router' | 'Pages Router'
-    timestamp: new Date().toISOString(),
+    routeType: context.routeType, // 'render' | 'route' | 'action' | 'proxy'
+    routerKind: context.routerKind, // 'App Router' | 'Pages Router'
+    timestamp: performance.now(),
   }
 
-  // Forward to centralized monitoring (e.g. Sentry, Datadog, or external log collector)
-  console.error('[SERVER_ERROR]', JSON.stringify(payload))
+  console.error("[SERVER_ERROR]", JSON.stringify(payload))
 }
 ```
 
