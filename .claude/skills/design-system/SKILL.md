@@ -66,8 +66,9 @@ children. Separate with space first, a plate (`bg-card`) second; borders only on
 
 | Need | Use |
 | :--- | :--- |
-| Primary CTA | Hairline `<Button size="lg">` |
-| Form / toolbar button | Hairline `<Button>` or `size="sm"` |
+| Primary action on a page | Hairline `<Button>` (md, h-9), one per page; `linkButton({ size: "md" })` |
+| Full-page CTA (sign-in, error, landing hero) | Hairline `<Button size="lg">` |
+| Form / toolbar button | Hairline `<Button>`; `size="sm"` only inside dense rows |
 | Secondary | `variant="outline"` |
 | Link styled as a button | `linkButton()` from `@workspace/ui-patterns/link-button` |
 | Copy / theme switch | Hairline `copy-button`; `ThemeToggle` from `@workspace/ui-patterns/theme-toggle` |
@@ -79,6 +80,10 @@ children. Separate with space first, a plate (`bg-card`) second; borders only on
 | Breadcrumb | shadcn `Breadcrumb` (Hairline's uses a plain `<a>`) |
 
 Install nothing with a bare `shadcn add https://hairlineui.com/...` (it overwrites shadcn files): use `pnpm --filter @workspace/ui hairline`. shadcn components: `pnpm dlx shadcn@latest add <name>` from `packages/ui` (they land in `components/ui/`). Keep `@tabler/icons-react` as the icon library in app code.
+
+**Any button, link-as-button or control:** read the doc's "Actions: size, hierarchy, icons" section first. In short:
+`md` by default, one primary per area, familiar actions through `IntentButton` / `actionIcons`, async
+work through `PendingButton`. Writing a shared component: the doc's "Component rules".
 
 ## Navigation
 
