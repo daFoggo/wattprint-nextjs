@@ -20,11 +20,7 @@ export function isExpectedDataError(error: unknown): error is ApiError {
 
 /** The spec rule that refused a write (e.g. `TM-2`), from the problem details or the message prefix. */
 export function ruleOf(error: ApiError): string | undefined {
-  if (
-    error.body &&
-    typeof error.body === "object" &&
-    "rule" in error.body
-  ) {
+  if (error.body && typeof error.body === "object" && "rule" in error.body) {
     return String(error.body.rule)
   }
   return /^([A-Z]{2}-\d+):/.exec(error.message)?.[1]
@@ -34,3 +30,9 @@ export function getErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof Error && error.message) return error.message
   return fallback
 }
+
+/** The backend's "this account has no home", as opposed to any other 404. */
+export const isNoHome = (error: unknown) =>
+  error instanceof ApiError &&
+  error.status === 404 &&
+  (error.body as { code?: string } | undefined)?.code === "home_not_found"

@@ -2,8 +2,10 @@
 
 import { IconEye } from "@tabler/icons-react"
 import { useTranslations } from "next-intl"
+import { useState } from "react"
 
 import { Popover } from "@workspace/ui/components/hairline/popover"
+import { Tooltip } from "@workspace/ui/components/hairline/tooltip"
 
 import { useSidebar } from "@/components/layout/sidebar/sidebar"
 
@@ -25,9 +27,12 @@ export function DemoHomeMenu({
 }) {
   const { iconRail } = useSidebar()
   const t = useTranslations("auth.demo")
+  const [open, setOpen] = useState(false)
   const others = homes.filter((home) => home.name !== name)
-  return (
+  const menu = (
     <Popover
+      open={open}
+      onOpenChange={setOpen}
       label={t("menuLabel", { name })}
       width={320}
       side={iconRail ? "right" : "top"}
@@ -72,5 +77,13 @@ export function DemoHomeMenu({
         ) : null}
       </div>
     </Popover>
+  )
+  // Only the eye shows in the icon rail, so it needs its name on hover and focus.
+  return iconRail ? (
+    <Tooltip content={t("menuLabel", { name })} side="right" disabled={open}>
+      <span className="inline-flex w-full">{menu}</span>
+    </Tooltip>
+  ) : (
+    menu
   )
 }

@@ -56,7 +56,7 @@ Cả hai app bật `cacheComponents`, nên trang tĩnh phần vỏ và phần th
 |---|---|---|---|
 | Landing `/`, `/privacy`, `/terms` (web) | tĩnh theo ngôn ngữ (`generateStaticParams`) | nội dung không đổi theo người dùng, cần SEO | `web:apps/web/app/[locale]/layout.tsx:16` |
 | `/sign-in` | động nhẹ, có metadata | chuyển hướng nếu đã đăng nhập | `web:apps/dashboard/proxy.ts` |
-| `/dashboard/*` (12 trang: tổng quan, thiết bị, hóa đơn, thống kê, cảnh báo, kế hoạch, cài đặt, riêng tư, Wappi) | động theo người dùng | dữ liệu riêng, không cần SEO | `web:apps/dashboard/app/[locale]/(dashboard)` |
+| `/dashboard/*` (14 trang: tổng quan, thiết bị, hóa đơn, thống kê, cảnh báo, kế hoạch, cài đặt, tài khoản, thông báo, riêng tư, Wappi) | động theo người dùng | dữ liệu riêng, không cần SEO | `web:apps/dashboard/app/[locale]/(dashboard)` |
 | `/api/copilot/chat` | route handler, luồng SSE | chuyển tiếp chat tới backend | `web:apps/dashboard/app/api/copilot/chat/route.ts` |
 
 ## Đề tự chọn và nộp bài

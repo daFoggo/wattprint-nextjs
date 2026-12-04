@@ -1,15 +1,16 @@
 "use client"
 
 import { useState } from "react"
-import { IconDoorExit, IconTrash } from "@tabler/icons-react"
+import { IconDoorExit } from "@tabler/icons-react"
 import { useTranslations } from "next-intl"
 
 import { Alert } from "@workspace/ui/components/hairline/alert"
 import { Avatar } from "@workspace/ui/components/hairline/avatar"
-import { Button } from "@workspace/ui/components/hairline/button"
 import { ConfirmAction } from "@workspace/ui/components/hairline/confirm-action"
 import { CopyButton } from "@workspace/ui/components/hairline/copy-button"
 import { SegmentedControl } from "@workspace/ui/components/hairline/segmented-control"
+import { actionIcons } from "@workspace/ui-patterns/action-icons"
+import { IntentButton } from "@workspace/ui-patterns/intent-button"
 
 import { Tile } from "@/components/shared/tile"
 
@@ -38,7 +39,6 @@ export function Members({
   const failed = useTranslations("privacy.refused")
   const [code, setCode] = useState<string>()
   const [error, setError] = useState<string>()
-  const [inviting, setInviting] = useState(false)
   const owner = role === "owner"
 
   /** Shows a refusal's words; true when it went through. */
@@ -60,26 +60,23 @@ export function Members({
   }
 
   const invite = async () => {
-    setInviting(true)
     const result = await run(inviteAction)
     if (result.ok && "code" in result) setCode(result.code)
-    setInviting(false)
   }
 
   return (
     <Tile
+      side
       title={t("title")}
       description={t("description")}
       action={
         owner ? (
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={inviting}
+          <IntentButton
+            intent="invite"
             onClick={invite}
           >
             {t("invite")}
-          </Button>
+          </IntentButton>
         ) : null
       }
     >
@@ -141,7 +138,7 @@ export function Members({
                       ]}
                     />
                     <ConfirmAction
-                      icon={<IconTrash aria-hidden className="size-4" />}
+                      icon={<actionIcons.remove aria-hidden className="size-4" />}
                       label={t("remove", { name })}
                       labels={{
                         idle: t("removeConfirm"),

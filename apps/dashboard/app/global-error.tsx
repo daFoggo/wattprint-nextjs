@@ -53,8 +53,10 @@ export default function GlobalError({
           onClick={() => retry()}
           style={{
             cursor: "pointer",
-            borderRadius: "0.375rem",
-            padding: "0.5rem 1rem",
+            // The error-page button size (lg), without the stylesheet.
+            height: "2.5rem",
+            borderRadius: "9999px",
+            padding: "0 1.25rem",
             fontSize: "0.875rem",
             fontWeight: 500,
             background: "CanvasText",

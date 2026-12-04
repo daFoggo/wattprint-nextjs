@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 
 import { Alert } from "@workspace/ui/components/hairline/alert"
 import { Button } from "@workspace/ui/components/hairline/button"
+import { PendingButton } from "@workspace/ui-patterns/pending-button"
 
 import {
   DialogActions,
@@ -74,9 +75,9 @@ export function ConsentDialog({
           <Button variant="ghost" onClick={close}>
             {t("later")}
           </Button>
-          <Button disabled={state === "saving"} onClick={agree}>
+          <PendingButton loading={state === "saving"} onClick={agree}>
             {t("agree")}
-          </Button>
+          </PendingButton>
         </DialogActions>
       </div>
     </ResponsiveDialog>

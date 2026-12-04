@@ -6,7 +6,7 @@ import { cache } from "react"
 import { z } from "zod"
 
 import { requirePermission } from "@/lib/dal"
-import { ApiError } from "@/lib/errors"
+import { ApiError, isNoHome } from "@/lib/errors"
 
 import type messages from "@/messages/vi/energy.json"
 
@@ -21,11 +21,6 @@ import {
   fetchOverview,
   fetchSeries,
 } from "./server"
-
-const isNoHome = (error: unknown) =>
-  error instanceof ApiError &&
-  error.status === 404 &&
-  (error.body as { code?: string } | undefined)?.code === "home_not_found"
 
 /** What a finer route answers an account that sees days only (R4.3). */
 const isByDay = (error: unknown) =>

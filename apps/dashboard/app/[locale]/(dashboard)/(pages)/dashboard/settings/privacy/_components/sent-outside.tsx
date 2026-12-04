@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { Fragment, useState } from "react"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
 
 import { Alert } from "@workspace/ui/components/hairline/alert"
@@ -20,7 +20,7 @@ import {
   type Outbound,
 } from "@/features/privacy/schemas"
 
-const PURPOSES = ["wappi", "voice", "email"] as const
+const PURPOSES = ["wappi", "voice"] as const
 type Purpose = (typeof PURPOSES)[number]
 
 /**
@@ -33,11 +33,15 @@ export function SentOutside({
   detail,
   owner,
   outbound,
+  footer,
 }: {
-  consents: { purpose: Purpose; granted: boolean }[]
-  detail: AiDetail
+  consents: { purpose: Purpose | "email"; granted: boolean }[]
+  /** Null: no home, so no level to set. */
+  detail: AiDetail | null
   owner: boolean
   outbound: Outbound
+  /** What is switched elsewhere, said inside the tile. */
+  footer: React.ReactNode
 }) {
   const t = useTranslations("privacy.outside")
   const tConsent = useTranslations("copilot.consent")
@@ -55,7 +59,7 @@ export function SentOutside({
     setError(undefined)
     // Turning an AI service on goes through the same invite as in the chat: it saves on "agree".
     const keep = () => setSaved((all) => ({ ...all, [p]: next }))
-    if (next && p !== "email") return chat.askConsent(p, keep)
+    if (next) return chat.askConsent(p, keep)
     return chat.saveConsent(p, next).then(keep, (failure: unknown) => {
       console.error(failure)
       setError(tConsent("failed"))
@@ -79,21 +83,15 @@ export function SentOutside({
     }
   }
 
-  const words = (p: Purpose) =>
-    p === "email"
-      ? {
-          what: t("email.what"),
-          to: t("email.to"),
-          where: t("email.where"),
-        }
-      : {
-          what: tConsent(`${p}.what`),
-          to: tConsent(`${p}.to`),
-          where: tConsent(`${p}.where`),
-        }
+  const words = (p: Purpose) => ({
+    what: tConsent(`${p}.what`),
+    to: tConsent(`${p}.to`),
+    where: tConsent(`${p}.where`),
+  })
 
   return (
     <Tile
+      side
       title={t("title")}
       description={t("description")}
       action={<OutboundLog rows={outbound} />}
@@ -112,19 +110,19 @@ export function SentOutside({
                 onCheckedChange={(next) => toggle(p, next)}
               />
             </div>
-            <dl className="grid max-w-2xl gap-1 text-xs">
-              <dt className="text-muted-foreground">
-                {tConsent("labels.what")}
-              </dt>
-              <dd>{words(p).what}</dd>
-              <dt className="text-muted-foreground">{tConsent("labels.to")}</dt>
-              <dd>{words(p).to}</dd>
-              <dt className="text-muted-foreground">
-                {tConsent("labels.where")}
-              </dt>
-              <dd>{words(p).where}</dd>
+            <dl className="grid max-w-2xl gap-x-3 gap-y-1.5 text-xs sm:grid-cols-4">
+              {(["what", "to", "where"] as const).map((part) => (
+                <Fragment key={part}>
+                  <dt className="text-muted-foreground">
+                    {tConsent(`labels.${part}`)}
+                  </dt>
+                  <dd className="max-sm:mb-1.5 sm:col-span-3">
+                    {words(p)[part]}
+                  </dd>
+                </Fragment>
+              ))}
             </dl>
-            {p === "wappi" ? (
+            {p === "wappi" && level ? (
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-xs text-muted-foreground">
                   {t("level")}
@@ -132,7 +130,6 @@ export function SentOutside({
                 {owner ? (
                   <SegmentedControl
                     label={t("level")}
-                    size="sm"
                     value={level}
                     onValueChange={choose}
                     options={[
@@ -150,6 +147,7 @@ export function SentOutside({
           </li>
         ))}
       </ul>
+      {footer}
     </Tile>
   )
 }
@@ -170,7 +168,7 @@ function OutboundLog({ rows }: { rows: Outbound }) {
   const groups = groupOutbound(rows)
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+      <Button variant="outline" onClick={() => setOpen(true)}>
         {t("open")}
       </Button>
       <ResponsiveDialog

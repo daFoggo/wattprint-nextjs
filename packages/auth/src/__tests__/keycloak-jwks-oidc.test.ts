@@ -218,6 +218,13 @@ describe("OIDC URL builder", () => {
     expect(google.searchParams.get("kc_idp_hint")).toBe("google")
     expect(google.searchParams.get("ui_locales")).toBe("vi")
 
+    // An account action (change password, set up 2FA) runs on Keycloak's own page, then comes back.
+    expect(google.searchParams.has("kc_action")).toBe(false)
+    const action = new URL(
+      buildAuthorizationUrl(cfg, { ...base, action: "UPDATE_PASSWORD" })
+    )
+    expect(action.searchParams.get("kc_action")).toBe("UPDATE_PASSWORD")
+
     expect(getKeycloakEndpoints(cfg.issuer).certs).toBe(
       "http://localhost:8080/realms/dashboard/protocol/openid-connect/certs"
     )

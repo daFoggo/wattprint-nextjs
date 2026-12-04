@@ -28,10 +28,9 @@ export function DemoHomesDialog({
     <>
       <Button
         type="button"
-        variant="secondary"
-        size="lg"
+        variant="ghost"
         className="w-full"
-        icon={<IconHome aria-hidden className="size-4 shrink-0" />}
+        icon={<IconHome aria-hidden className="size-3.5 shrink-0" />}
         onClick={() => setOpen(true)}
       >
         {t("open")}

@@ -3,8 +3,6 @@ import { Suspense } from "react"
 import { useTranslations } from "next-intl"
 import { getTranslations } from "next-intl/server"
 
-import { Skeleton } from "@workspace/ui/components/hairline/skeleton"
-
 import { FormError } from "@/features/auth/components/form-error"
 import { EmailSignInButton } from "@/features/auth/components/email-sign-in-button"
 import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button"
@@ -68,7 +66,7 @@ export default function SignInPage({
             </Suspense>
             <GoogleSignInButton action={signInWithGoogleAction} />
             <EmailSignInButton action={signInWithEmailAction} />
-            <Suspense fallback={<Skeleton height={40} />}>
+            <Suspense fallback={null}>
               <DemoHomes />
             </Suspense>
           </div>

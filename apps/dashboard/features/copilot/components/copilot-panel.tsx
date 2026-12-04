@@ -1,6 +1,6 @@
 "use client"
 
-import { IconArrowsMaximize, IconPlus, IconX } from "@tabler/icons-react"
+import { IconArrowsMaximize, IconX } from "@tabler/icons-react"
 import {
   startTransition,
   useEffect,
@@ -16,7 +16,10 @@ import { EASE_OUT } from "@workspace/ui/components/hairline/motion"
 import { Tooltip } from "@workspace/ui/components/hairline/tooltip"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { actionIcons } from "@workspace/ui-patterns/action-icons"
+
 import { COPILOT_PATH, onCopilotPage } from "@/config/routes"
+
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { usePathname, useRouter } from "@/i18n/navigation"
 
@@ -56,7 +59,7 @@ function Actions() {
   return (
     <>
       <IconAction label={t("newChat")} onClick={() => select(undefined)}>
-        <IconPlus aria-hidden className="size-4" />
+        <actionIcons.add aria-hidden className="size-4" />
       </IconAction>
       <IconAction
         label={t("expand")}

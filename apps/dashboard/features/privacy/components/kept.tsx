@@ -11,8 +11,8 @@ export function Kept({ privacy }: { privacy: Privacy }) {
   const date = (day: string) =>
     format.dateTime(new Date(day), { dateStyle: "medium" })
   return (
-    <Tile title={t("title")} description={t("description")}>
-      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+    <Tile side title={t("title")} description={t("description")}>
+      <ul className="grid gap-2 sm:grid-cols-2">
         {privacy.levels.map((l) => (
           <li
             key={l.level}

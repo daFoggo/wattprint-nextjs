@@ -253,7 +253,8 @@
     "notify_tier": {
       "title": "Sắp sang bậc giá mới",
       "hint": "Báo trước khi tiền điện kỳ này bước sang bậc đắt hơn."
-    }
+    },
+    "manage": "Chọn email nhận thông báo"
   },
   "page": {
     "fired": "Cảnh báo đã xảy ra",

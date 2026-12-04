@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { IconBulb } from "@tabler/icons-react"
 
 import { Badge, type BadgeTone } from "@workspace/ui/components/hairline/badge"
+import { actionIcons } from "@workspace/ui-patterns/action-icons"
 import { linkButton } from "@workspace/ui-patterns/link-button"
 
 import { Tile } from "@/components/shared/tile"
@@ -294,10 +295,12 @@ export function DeviceForecastTile({
                 <Link
                   href={planHref(d.device_id, a.key)}
                   className={linkButton({
+                    variant: "outline",
                     size: "md",
                     className: "self-start",
                   })}
                 >
+                  <actionIcons.add aria-hidden className="size-3.5" />
                   {t("addToPlan")}
                 </Link>
               </li>
@@ -365,6 +368,7 @@ export function DeviceForecastCard({
             href={planHref(d.device_id, top.key)}
             className={linkButton({ size: "md", className: "self-start" })}
           >
+            <actionIcons.add aria-hidden className="size-3.5" />
             {t("addToPlan")}
           </Link>
         </div>

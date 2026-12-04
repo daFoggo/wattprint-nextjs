@@ -6,7 +6,7 @@ import { useTransition } from "react"
 
 import { Badge, type BadgeTone } from "@workspace/ui/components/hairline/badge"
 import { BalanceMeter } from "@workspace/ui/components/hairline/balance-meter"
-import { Button } from "@workspace/ui/components/hairline/button"
+import { IntentButton } from "@workspace/ui-patterns/intent-button"
 import { ComboChart } from "@workspace/ui/components/hairline/combo-chart"
 import { HoldToConfirm } from "@workspace/ui/components/hairline/hold-to-confirm"
 import { EmptyState } from "@workspace/ui/components/hairline/empty-state"
@@ -18,13 +18,7 @@ import { DeviceIcon } from "@/components/shared/device-icon"
 import { Tile } from "@/components/shared/tile"
 
 import { stopPlanAction } from "../actions"
-import {
-  billFor,
-  deviceVs,
-  plannedDevices,
-  verdict,
-  weekOf,
-} from "../math"
+import { billFor, deviceVs, plannedDevices, verdict, weekOf } from "../math"
 import type { Plan, PlanAction } from "../schemas"
 import { at, formats, type CommitKey, type PlanData } from "./plan-data"
 
@@ -124,12 +118,13 @@ export function PlanProgress({
           </Badge>
         </span>
         {ended ? (
-          <Button
+          <IntentButton
+            intent="add"
             onClick={() => startStop(() => stopPlanAction())}
-            disabled={stopping}
+            loading={stopping}
           >
             {t("progress.again")}
-          </Button>
+          </IntentButton>
         ) : (
           <HoldToConfirm
             onConfirm={() => stopPlanAction()}

@@ -8,6 +8,7 @@ import {
   parseDate,
 } from "@workspace/ui/components/hairline/date-picker"
 import { SegmentedControl } from "@workspace/ui/components/hairline/segmented-control"
+import { actionIcons } from "@workspace/ui-patterns/action-icons"
 
 import { eraseHistoryAction } from "../actions"
 import { DeleteRow } from "./delete-row"
@@ -55,16 +56,18 @@ export function EraseHistory() {
       }}
       controls={
         <>
-          <SegmentedControl
-            label={t("scope")}
-            size="sm"
-            value={scope}
-            onValueChange={setScope}
-            options={[
-              { value: "before", label: t("before") },
-              { value: "all", label: t("all") },
-            ]}
-          />
+          {/* Its own line: the date and the button below are one height (h-9), this is not. */}
+          <div className="w-full">
+            <SegmentedControl
+              label={t("scope")}
+              value={scope}
+              onValueChange={setScope}
+              options={[
+                { value: "before", label: t("before") },
+                { value: "all", label: t("all") },
+              ]}
+            />
+          </div>
           {all ? null : (
             <div
               onChange={() => {
@@ -100,9 +103,10 @@ export function EraseHistory() {
         href="https://openrouter.ai/privacy"
         target="_blank"
         rel="noreferrer"
-        className="self-start text-xs underline underline-offset-4 hover:text-muted-foreground"
+        className="inline-flex items-center gap-1.5 self-start text-xs underline underline-offset-4 hover:text-muted-foreground"
       >
         {t("openrouter")}
+        <actionIcons.external aria-hidden className="size-3.5" />
       </a>
     </DeleteRow>
   )

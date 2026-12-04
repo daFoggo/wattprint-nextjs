@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
-import { DASHBOARD_PATH, SIGN_IN_PATH } from "@/config/routes"
+import { SIGN_IN_PATH } from "@/config/routes"
+import { afterSignInHref } from "@/features/auth/account"
 import { handlerLocale } from "@/i18n/cookie-locale"
 import { getPathname } from "@/i18n/navigation"
 import { getAuthProvider } from "@/lib/auth"
@@ -20,7 +21,13 @@ export async function GET(request: NextRequest) {
       const provider = await getAuthProvider()
       await provider.oauth.exchangeCode(code, searchParams.get("state"))
       return NextResponse.redirect(
-        new URL(getPathname({ href: DASHBOARD_PATH, locale }), origin)
+        new URL(
+          getPathname({
+            href: afterSignInHref(searchParams.get("kc_action_status")),
+            locale,
+          }),
+          origin
+        )
       )
     } catch {
       // fall through to the error redirect

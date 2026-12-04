@@ -7,7 +7,12 @@ export const AUTH_PAGES = [SIGN_IN_PATH] as const
 export const DASHBOARD_PATH = "/dashboard"
 export const BILL_PATH = "/dashboard/bill"
 export const SETTINGS_PATH = "/dashboard/settings"
+export const ACCOUNT_SETTINGS_PATH = "/dashboard/settings/account"
+export const NOTIFICATIONS_PATH = "/dashboard/settings/notifications"
 export const PRIVACY_PATH = "/dashboard/settings/privacy"
+export const DATA_EXPORT_PATH = "/dashboard/settings/privacy/export"
+/** Demo guest accounts' addresses (backend `wattprint_common.demo.GUEST_DOMAIN`). */
+export const GUEST_EMAIL_DOMAIN = "guest.wattprint.local"
 export const STATISTICS_PATH = "/dashboard/statistics"
 export const DEVICES_PATH = "/dashboard/devices"
 export const ALERTS_PATH = "/dashboard/alerts"

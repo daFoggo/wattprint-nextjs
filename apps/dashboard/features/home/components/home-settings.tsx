@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react"
 import { useTranslations } from "next-intl"
 
+import { Tile } from "@/components/shared/tile"
+
 import { Combobox } from "@workspace/ui/components/hairline/combobox"
 import {
   SettingsForm,
@@ -11,7 +13,7 @@ import {
   type SettingsValues,
 } from "@workspace/ui/components/hairline/settings-form"
 
-import type { Home, Preferences, Province, SaveResult } from "../schemas"
+import type { Home, Province, SaveResult } from "../schemas"
 
 type Patch = Record<string, string | boolean | null>
 type Save = (patch: Patch) => Promise<SaveResult>
@@ -31,19 +33,14 @@ const saving = (action: Save) => async (patch: SettingsValues) => {
   if (!result.ok) throw new SettingsFormError(result.error)
 }
 
-/**
- * The home's settings (Sense's Settings): the home, where it is, its bill (owner only) and what this account is
- * told about. Switches save as they change; text edits gather into one bar. Takes the Server Action as `action`.
- */
+/** The home's settings: the home, where it is and its bill; only the owner edits them. Takes the Server Action as `action`. */
 export function HomeSettingsForm({
   home,
-  preferences,
   provinces,
   action,
   className,
 }: {
   home: Home
-  preferences: Preferences
   provinces: Province[]
   action: Save
   className?: string
@@ -51,16 +48,11 @@ export function HomeSettingsForm({
   const t = useTranslations("home.settings")
   const owner = home.role === "owner"
   const values: SettingsValues = Object.fromEntries(
-    Object.entries({ ...home, ...preferences }).map(([k, v]) => [
+    Object.entries(home).map(([k, v]) => [
       k,
       typeof v === "boolean" ? v : v === null ? "" : String(v),
     ])
   )
-  const notify: SettingsSection = {
-    title: t("summary"),
-    description: t("summaryHint"),
-    fields: [{ type: "toggle", name: "weekly_summary", label: t("weekly") }],
-  }
   const homeSections: SettingsSection[] = [
     {
       title: t("home"),
@@ -112,41 +104,32 @@ export function HomeSettingsForm({
       ],
     },
   ]
+  if (!owner)
+    return (
+      <Tile side title={t("home")} className={className}>
+        <p className="text-sm text-muted-foreground">
+          {t("memberNote", { name: home.name })}
+        </p>
+      </Tile>
+    )
   return (
-    // The home, then where it is, then its bill and the email: location sits with the home it describes.
+    // The home, then where it is, then its bill: location sits with the home it describes.
     <div className={`flex flex-col gap-4 ${className ?? ""}`}>
-      {owner ? (
-        <>
-          <SettingsForm
-            defaultValue={values}
-            onSave={saving(action)}
-            autosave
-            warnOnLeave
-            sections={homeSections.slice(0, 1)}
-          />
-          <HomeLocation home={home} provinces={provinces} action={action} />
-          <SettingsForm
-            defaultValue={values}
-            onSave={saving(action)}
-            autosave
-            warnOnLeave
-            sections={[...homeSections.slice(1), notify]}
-          />
-        </>
-      ) : (
-        <>
-          <p className="rounded-3xl border border-border px-4 py-3 text-sm text-muted-foreground md:px-5">
-            {t("memberNote", { name: home.name })}
-          </p>
-          <SettingsForm
-            defaultValue={values}
-            onSave={saving(action)}
-            autosave
-            warnOnLeave
-            sections={[notify]}
-          />
-        </>
-      )}
+      <SettingsForm
+        defaultValue={values}
+        onSave={saving(action)}
+        autosave
+        warnOnLeave
+        sections={homeSections.slice(0, 1)}
+      />
+      <HomeLocation home={home} provinces={provinces} action={action} />
+      <SettingsForm
+        defaultValue={values}
+        onSave={saving(action)}
+        autosave
+        warnOnLeave
+        sections={homeSections.slice(1)}
+      />
     </div>
   )
 }
@@ -170,15 +153,8 @@ function HomeLocation({
   const [saved, setSaved] = useState(false)
   const [pending, start] = useTransition()
   return (
-    // Title left, field right from md, like the SettingsForm sections below it.
-    <section className="grid gap-3 rounded-3xl border border-border px-4 py-4 md:grid-cols-3 md:gap-6 md:px-5 md:py-5">
+    <Tile side title={t("location")} description={t("locationHint")}>
       <div className="min-w-0">
-        <h3 className="text-sm font-medium">{t("location")}</h3>
-        <p className="mt-0.5 text-xs leading-normal text-muted-foreground">
-          {t("locationHint")}
-        </p>
-      </div>
-      <div className="min-w-0 md:col-span-2">
         <Combobox
           label={t("location")}
           options={options}
@@ -215,6 +191,6 @@ function HomeLocation({
           </p>
         ) : null}
       </div>
-    </section>
+    </Tile>
   )
 }

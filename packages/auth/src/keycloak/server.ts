@@ -146,6 +146,10 @@ export function createKeycloakProvider(options: AuthOptions): AuthProvider {
       }
     },
 
+    accountConsoleUrl(): string {
+      return `${oidcConfig.issuer.replace(/\/$/, "")}/account/`
+    },
+
     isExpectedError(error: unknown): boolean {
       return error instanceof Error && error.message.includes("Keycloak")
     },

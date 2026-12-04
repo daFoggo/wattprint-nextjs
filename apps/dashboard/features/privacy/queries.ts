@@ -10,17 +10,30 @@ import {
   fetchPrivacy,
 } from "./server"
 
-/** Everything the page shows, fresh per request. Only for an account with a home. */
-export async function getPrivacyPage() {
+/** The account's own choices on what leaves WattPrint. */
+export async function getConsents() {
+  const { accessToken } = await requirePermission("account:view")
+  return fetchConsents(accessToken)
+}
+
+/** Who sees the home. A demo visitor is not part of the household: the backend gives them no list. */
+export async function getHousehold() {
+  const { accessToken } = await requirePermission("account:view")
+  const { role } = await fetchAiHome(accessToken)
+  return {
+    role,
+    members: role === "viewer" ? null : await fetchMembers(accessToken),
+  }
+}
+
+/** The privacy tab, fresh per request. `home` and `privacy` are null for an account without a home. */
+export async function getPrivacyPage(hasHome: boolean) {
   const { accessToken } = await requirePermission("account:view")
   const [privacy, home, consents, outbound] = await Promise.all([
-    fetchPrivacy(accessToken),
-    fetchAiHome(accessToken),
+    hasHome ? fetchPrivacy(accessToken) : null,
+    hasHome ? fetchAiHome(accessToken) : null,
     fetchConsents(accessToken),
     fetchOutbound(accessToken),
   ])
-  // A demo visitor is not part of the household: the backend gives them no list.
-  const members =
-    home.role === "viewer" ? null : await fetchMembers(accessToken)
-  return { privacy, home, consents, outbound, members }
+  return { privacy, home, consents, outbound }
 }

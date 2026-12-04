@@ -55,6 +55,47 @@ export const OutboundSchema = z.array(
 )
 export type Outbound = z.infer<typeof OutboundSchema>
 
+/*
+ * "Download my data": every field the backend's answer has today, nothing it may add without us deciding.
+ * GET /users/me, /users/me/preferences, /users/me/consents and /homes/current.
+ */
+const Detail = z.enum(["full", "daily"])
+const aiDetail = {
+  detail: Detail,
+  ai_detail: z.enum(["daily", "hourly"]).nullable(),
+  ai_detail_effective: z.enum(["daily", "hourly"]),
+}
+export const ExportProfileSchema = z.object({
+  id: z.uuid(),
+  email: z.string(),
+  full_name: z.string().nullable(),
+  is_active: z.boolean(),
+  roles: z.array(z.string()),
+})
+export const ExportPreferencesSchema = z.object({
+  notify_anomaly: z.boolean(),
+  notify_tier: z.boolean(),
+  weekly_summary: z.boolean(),
+})
+export const ExportConsentsSchema = z.array(
+  ConsentsSchema.element.extend({
+    version: z.string().nullable(),
+    at: z.iso.datetime({ offset: true, local: true }).nullable(),
+    current_version: z.string(),
+  })
+)
+export const ExportHomeSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  home_type: z.string().nullable(),
+  floor_area_m2: z.union([z.string(), z.number()]).nullable(),
+  occupants: z.number().int().nullable(),
+  billing_cycle_day: z.number().int(),
+  province_code: z.string().nullable(),
+  role: AiHomeSchema.shape.role,
+  ...aiDetail,
+})
+
 // Asia/Ho_Chi_Minh has no DST.
 const ICT = 7 * 3_600_000
 

@@ -1,10 +1,15 @@
 import "server-only"
 
-import { apiFetch } from "@/lib/http"
+import { ApiError, isNoHome } from "@/lib/errors"
+import { apiFetch, apiResponse } from "@/lib/http"
 
 import {
   AiHomeSchema,
   ConsentsSchema,
+  ExportConsentsSchema,
+  ExportHomeSchema,
+  ExportPreferencesSchema,
+  ExportProfileSchema,
   InviteSchema,
   MembersSchema,
   OutboundSchema,
@@ -80,4 +85,45 @@ export async function deleteMember(token: string, userId: string) {
 
 export async function deleteMembership(token: string) {
   await apiFetch("/homes/current/membership", { token, method: "DELETE" })
+}
+
+/** The log as far as every service could tell: a file to keep must not be missing a part without saying so. */
+async function fetchWholeOutbound(token: string) {
+  const res = await apiResponse("/users/me/outbound", { token })
+  const missing = res.headers.get("X-Missing-Services")
+  if (missing) throw new ApiError(503, `Outbound log lacks ${missing}`)
+  return OutboundSchema.parse(await res.json())
+}
+
+/** Everything the account may take with it. Any failure fails the whole export. */
+export async function fetchMyData(token: string) {
+  const get = (path: string) => apiFetch<unknown>(path, { token })
+  const home = await get("/homes/current").then(
+    (body) => ExportHomeSchema.parse(body),
+    (error: unknown) => {
+      if (isNoHome(error)) return null
+      throw error
+    }
+  )
+  const [profile, preferences, consents, sent_outside, kept, household] =
+    await Promise.all([
+      get("/users/me").then((b) => ExportProfileSchema.parse(b)),
+      get("/users/me/preferences").then((b) =>
+        ExportPreferencesSchema.parse(b)
+      ),
+      get("/users/me/consents").then((b) => ExportConsentsSchema.parse(b)),
+      fetchWholeOutbound(token),
+      home ? fetchPrivacy(token) : null,
+      // A demo visitor is not part of the household.
+      home && home.role !== "viewer" ? fetchMembers(token) : null,
+    ])
+  return {
+    profile,
+    preferences,
+    consents,
+    sent_outside,
+    home,
+    kept,
+    household,
+  }
 }

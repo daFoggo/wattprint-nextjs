@@ -13,6 +13,7 @@ import { DonutChart } from "@workspace/ui/components/hairline/donut-chart"
 import { Plan } from "@workspace/ui/components/hairline/plan"
 import { Sparkline } from "@workspace/ui/components/hairline/sparkline"
 import { UsageMeter } from "@workspace/ui/components/hairline/usage-meter"
+import { actionIcons } from "@workspace/ui-patterns/action-icons"
 import { linkButton } from "@workspace/ui-patterns/link-button"
 
 import { CardLink } from "@/components/shared/nav-links"
@@ -76,13 +77,10 @@ function PlanWidget({ widget }: { widget: Extract<Widget, { kind: "plan" }> }) {
           pathname: PLAN_PATH,
           query: { add: widget.actions.map((a) => a.id) },
         }}
-        className={linkButton({ size: "md", className: "group self-start" })}
+        className={linkButton({ size: "md", className: "self-start" })}
       >
+        <actionIcons.add aria-hidden className="size-3.5" />
         {t("plan.open")}
-        <IconArrowRight
-          aria-hidden
-          className="size-4 group-hover:translate-x-1 motion-safe:transition-transform motion-safe:duration-200"
-        />
       </Link>
     </div>
   )
@@ -346,7 +344,7 @@ const WIDGETS: WidgetComponents = {
             {t(`links.${l.key}`)}
             <IconArrowRight
               aria-hidden
-              className="size-4 group-hover:translate-x-1 motion-safe:transition-transform motion-safe:duration-200"
+              className="size-3.5 group-hover:translate-x-1 motion-safe:transition-transform motion-safe:duration-200"
             />
           </Link>
         ))}

@@ -1,8 +1,6 @@
 {
   "title": "Quyền riêng tư",
   "description": "WattPrint đang giữ gì, gửi gì ra ngoài, và cách xóa.",
-  "link": "Quyền riêng tư",
-  "entry": "Xem đang giữ gì, gửi gì ra ngoài, và xóa dữ liệu.",
   "kept": {
     "title": "Đang giữ gì",
     "description": "Số liệu điện của nhà, từ chi tiết nhất đến gọn nhất.",
@@ -26,12 +24,6 @@
     },
     "voice": {
       "name": "Giọng nói"
-    },
-    "email": {
-      "name": "Email",
-      "what": "Địa chỉ email của bạn, cảnh báo và tóm tắt tuần. Cảnh báo còn phải bật trong trang Cảnh báo (mặc định tắt), tóm tắt tuần bật trong Cài đặt.",
-      "to": "Máy chủ gửi email.",
-      "where": "Máy chủ gửi thư chuyển thư tới hộp thư của bạn. WattPrint chưa xác nhận máy chủ đó đặt ở đâu."
     },
     "level": "Wappi xem tới mức",
     "hourly": "Theo giờ",
@@ -83,7 +75,6 @@
     "sent": "Những gì đã gửi cho dịch vụ bên ngoài không thu lại được. AstralX (giọng nói và dự phòng cho Wappi tới 02/12/2026) chưa công bố cho chúng tôi họ giữ bao lâu."
   },
   "account": {
-    "title": "Tài khoản của tôi",
     "hint": "Xóa tài khoản và dữ liệu của bạn.",
     "open": "Xóa tài khoản",
     "question": "Xóa tài khoản?",
@@ -130,5 +121,38 @@
     "left": "Đã rời",
     "retry": "Thử lại",
     "visitor": "Bạn đang xem nhà demo. Có mã mời thì nhập để vào nhà của người thân."
+  },
+  "emailMoved": "Bật hoặc tắt email thông báo ở <link>Thông báo</link>.",
+  "export": {
+    "failed": "Chưa gom được dữ liệu của bạn. Thử lại sau ít phút.",
+    "title": "Tải dữ liệu của tôi",
+    "description": "Một tệp JSON gồm hồ sơ, lựa chọn, nhật ký gửi ra ngoài và thông tin nhà. Không gồm số đo điện.",
+    "open": "Tải tệp JSON"
+  },
+  "notify": {
+    "permission": {
+      "title": "Email",
+      "description": "Quyền gửi cho tài khoản này. Tắt thì không có email nào.",
+      "label": "Cho phép WattPrint gửi email",
+      "hint": "Địa chỉ của bạn đi qua máy chủ gửi thư; WattPrint chưa xác nhận máy chủ đó đặt ở đâu."
+    },
+    "kinds": {
+      "title": "Báo cho tôi về",
+      "description": "Việc nào đáng một email.",
+      "off": "Email đang tắt nên sẽ không có gì được gửi.",
+      "notify_anomaly": {
+        "title": "Dùng điện khác thường",
+        "hint": "Khi một ngày cao bất thường so với thói quen của nhà."
+      },
+      "notify_tier": {
+        "title": "Sắp sang bậc giá mới",
+        "hint": "Trước khi tiền điện kỳ này bước sang bậc đắt hơn."
+      },
+      "weekly_summary": {
+        "title": "Tóm tắt mỗi tuần",
+        "hint": "Điện năng và tiền điện của tuần vừa qua."
+      }
+    },
+    "failed": "Chưa lưu được. Thử lại sau ít phút."
   }
 }
