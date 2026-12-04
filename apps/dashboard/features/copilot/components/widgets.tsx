@@ -13,7 +13,7 @@ import { DonutChart } from "@workspace/ui/components/hairline/donut-chart"
 import { Plan } from "@workspace/ui/components/hairline/plan"
 import { Sparkline } from "@workspace/ui/components/hairline/sparkline"
 import { UsageMeter } from "@workspace/ui/components/hairline/usage-meter"
-import { actionIcons } from "@workspace/ui-patterns/action-icons"
+import { actionIcons } from "@/components/shared/action-icons"
 import { linkButton } from "@workspace/ui-patterns/link-button"
 
 import { CardLink } from "@/components/shared/nav-links"

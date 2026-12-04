@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl"
 
-import { PendingButton } from "@workspace/ui-patterns/pending-button"
+import { PendingButton } from "@/components/shared/pending-button"
 import { Google } from "@workspace/ui/components/ui/svgs/google"
 
 /**

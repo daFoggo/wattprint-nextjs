@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react"
 import { useTranslations } from "next-intl"
 
-import { PendingButton } from "@workspace/ui-patterns/pending-button"
+import { PendingButton } from "@/components/shared/pending-button"
 import { Input } from "@workspace/ui/components/hairline/input"
 
 /** An invite code and the button that joins its home. */

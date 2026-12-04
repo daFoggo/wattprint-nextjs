@@ -16,7 +16,7 @@ import { EASE_OUT } from "@workspace/ui/components/hairline/motion"
 import { Tooltip } from "@workspace/ui/components/hairline/tooltip"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { actionIcons } from "@workspace/ui-patterns/action-icons"
+import { actionIcons } from "@/components/shared/action-icons"
 
 import { COPILOT_PATH, onCopilotPage } from "@/config/routes"
 

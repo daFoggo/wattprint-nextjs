@@ -8,8 +8,8 @@ import {
 import { useTranslations } from "next-intl"
 
 import { Button } from "@workspace/ui/components/hairline/button"
-import { actionIcons } from "@workspace/ui-patterns/action-icons"
-import { IntentButton } from "@workspace/ui-patterns/intent-button"
+import { actionIcons } from "@/components/shared/action-icons"
+import { IntentButton } from "@/components/shared/intent-button"
 import { ChatHistory } from "@workspace/ui/components/hairline/chat-history"
 import { Sheet } from "@workspace/ui/components/hairline/sheet"
 

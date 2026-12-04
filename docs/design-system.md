@@ -225,21 +225,21 @@ alone (landing hero, error and 404/403 pages). Never `xs`. Controls in one row o
 back are `ghost`; delete is `destructive`, says what is lost and asks to confirm. One action never appears twice on a
 screen, and looks the same on every page.
 
-**Icons.** Use `IntentButton` (`@workspace/ui-patterns/intent-button`) or, for links, `actionIcons`
-(`@workspace/ui-patterns/action-icons`) for these actions, so the icon and
+**Icons.** Use `IntentButton` (`@/components/shared/intent-button`) or, for links, `actionIcons`
+(`@/components/shared/action-icons`) for these actions, so the icon and
 variant are not chosen per call site: add, remove, download, external, signOut, settings, invite, back, retry. A link
 that opens a new tab or leaves the app always shows `external`. Cancel, Save and actions with no familiar icon are text
 only. Peer buttons in a group have icons all or none (cancel exempt). Icon before the label; only a "continue" arrow
 trails. Icon-only (close, search, dense toolbars) needs an accessible name and a tooltip.
 
 **Pending.** A button that starts asynchronous work shows it: use `PendingButton`
-(`@workspace/ui-patterns/pending-button`, or `IntentButton`). Return the promise from `onClick`, or use `type="submit"`
+(`@/components/shared/pending-button`, or `IntentButton`). Return the promise from `onClick`, or use `type="submit"`
 inside the form; pass `loading` when the state lives in `useTransition`. Hairline's own `ActionButton` is not used
 with Server Actions: it catches every rejection, so a redirect would read as a failure.
 
 ### Component rules
 
-For anything in `packages/*` and `components/shared/`:
+For anything in `packages/*` and `components/shared/` (a component moves to `packages/` only when a second app uses it):
 
 1. Read what exists first (Hairline, then shadcn) and wrap only what is missing. Never reuse a vendored name.
 2. Composition, not boolean flags: a variant is its own component or `children`, not `isX` / `showY`.

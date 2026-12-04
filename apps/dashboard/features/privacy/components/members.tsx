@@ -9,8 +9,8 @@ import { Avatar } from "@workspace/ui/components/hairline/avatar"
 import { ConfirmAction } from "@workspace/ui/components/hairline/confirm-action"
 import { CopyButton } from "@workspace/ui/components/hairline/copy-button"
 import { SegmentedControl } from "@workspace/ui/components/hairline/segmented-control"
-import { actionIcons } from "@workspace/ui-patterns/action-icons"
-import { IntentButton } from "@workspace/ui-patterns/intent-button"
+import { actionIcons } from "@/components/shared/action-icons"
+import { IntentButton } from "@/components/shared/intent-button"
 
 import { Tile } from "@/components/shared/tile"
 

@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl"
 import { Link } from "@/i18n/navigation"
 
-import { actionIcons } from "@workspace/ui-patterns/action-icons"
+import { actionIcons } from "@/components/shared/action-icons"
 import { linkButton } from "@workspace/ui-patterns/link-button"
 
 import { StatusPage } from "@/components/shared/status-page"

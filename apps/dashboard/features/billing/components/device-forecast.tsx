@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { IconBulb } from "@tabler/icons-react"
 
 import { Badge, type BadgeTone } from "@workspace/ui/components/hairline/badge"
-import { actionIcons } from "@workspace/ui-patterns/action-icons"
+import { actionIcons } from "@/components/shared/action-icons"
 import { linkButton } from "@workspace/ui-patterns/link-button"
 
 import { Tile } from "@/components/shared/tile"

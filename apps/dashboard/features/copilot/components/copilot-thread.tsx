@@ -15,7 +15,7 @@ import { useTranslations } from "next-intl"
 
 import { Alert } from "@workspace/ui/components/hairline/alert"
 import { Button } from "@workspace/ui/components/hairline/button"
-import { IntentButton } from "@workspace/ui-patterns/intent-button"
+import { IntentButton } from "@/components/shared/intent-button"
 import { ChatScroll } from "@workspace/ui/components/hairline/chat-scroll"
 import { EmptyState as HairlineEmptyState } from "@workspace/ui/components/hairline/empty-state"
 import { INTERACTION_FOCUS } from "@workspace/ui/components/hairline/motion"

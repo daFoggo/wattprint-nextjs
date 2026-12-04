@@ -2,8 +2,8 @@
 
 import { useEffect } from "react"
 import { useTranslations } from "next-intl"
-import { actionIcons } from "@workspace/ui-patterns/action-icons"
-import { IntentButton } from "@workspace/ui-patterns/intent-button"
+import { actionIcons } from "@/components/shared/action-icons"
+import { IntentButton } from "@/components/shared/intent-button"
 import { linkButton } from "@workspace/ui-patterns/link-button"
 
 import { StatusPage } from "@/components/shared/status-page"

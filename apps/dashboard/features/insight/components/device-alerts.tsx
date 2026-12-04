@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { PendingButton } from "@workspace/ui-patterns/pending-button"
+import { PendingButton } from "@/components/shared/pending-button"
 import { SegmentedControl } from "@workspace/ui/components/hairline/segmented-control"
 import { Switch } from "@workspace/ui/components/hairline/switch"
 import { ThresholdLine } from "@workspace/ui/components/hairline/threshold-line"
