@@ -42,15 +42,11 @@ export default function DashboardTemplate({ children }: { children: React.ReactN
 
 Route groups organize routes without affecting the URL pathname (`DOCS/03-api-reference/03-file-conventions/route-groups.md`):
 
-1. **Multiple Root Layouts**:
-   - `app/(auth)/layout.tsx`: Centered card, minimal shell, no sidebar.
-   - `app/(dashboard)/layout.tsx`: Sidebar, top navigation, search command menu.
-   - `app/(marketing)/layout.tsx`: Public header, footer, pricing layout.
-2. **Co-location without URL Pollution**:
-   - Grouping related domains: `app/(dashboard)/cases/` maps to URL `/cases`.
+- This app has two: `app/[locale]/(auth)` (sign-in, no sidebar) and `app/[locale]/(dashboard)` (the shell), with `(pages)` and `(chat)` inside the latter. Both sit under the one root layout, `app/[locale]/layout.tsx`.
+- Grouping related domains: `app/(dashboard)/cases/` maps to URL `/cases`.
 
 > [!WARNING]
-> If you create multiple root layouts (e.g. `app/(auth)/layout.tsx` and `app/(marketing)/layout.tsx` without an outer `app/layout.tsx`), navigating between them forces a **full page reload (hard navigation)** rather than a client-side soft navigation.
+> With multiple root layouts (no shared outer layout), navigating between them forces a **full page reload**.
 
 ---
 
@@ -213,7 +209,7 @@ export async function generateStaticParams() {
 ## 6. Error Boundaries & Not-Found Conventions
 
 ### 6.1 Granular `error.tsx`
-`error.tsx` must always be a **Client Component** (`'use client'`). It receives the error object and a `reset()` function:
+`error.tsx` must always be a **Client Component** (`'use client'`). It receives the error object and a `retry()` function:
 
 ```tsx
 // app/(dashboard)/cases/error.tsx
@@ -222,16 +218,16 @@ import { Button } from '@workspace/ui/components/hairline/button'
 
 export default function CasesError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string }
-  reset: () => void
+  retry: () => void
 }) {
   return (
     <div className="p-6 text-center space-y-4">
       <h2 className="text-destructive font-semibold">Failed to load cases</h2>
       <p className="text-muted-foreground text-sm">{error.message}</p>
-      <Button variant="outline" onClick={() => reset()}>
+      <Button variant="outline" onClick={() => retry()}>
         Try again
       </Button>
     </div>
@@ -248,16 +244,16 @@ Root layout crashes require `app/global-error.tsx`, which must define its own `<
 'use client'
 export default function GlobalError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string }
-  reset: () => void
+  retry: () => void
 }) {
   return (
     <html>
       <body>
         <h2>Application Error</h2>
-        <button onClick={() => reset()}>Restart</button>
+        <button onClick={() => retry()}>Restart</button>
       </body>
     </html>
   )
@@ -289,14 +285,14 @@ Adding a scope is four steps:
 1. Add its prefix to `PROTECTED_PREFIXES` in `config/routes.ts`.
 2. Add one `NavScope` to `NAV_SCOPES`: `{ id: "customer", prefix: "/customer", param: "customerId", sections: [...] }`.
 3. Create the routes and a gate layout (below) under `app/(dashboard)/customer/[customerId]/`.
-4. If the breadcrumb should show a name instead of the raw id, extend `breadcrumbTrail` (below).
+4. If the breadcrumb should show a name instead of the raw id, pass it in `names` (below).
 
 **Sidebar.** `SessionNav` (server) filters every scope with `filterNav(scopes, can)`; the client `ScopedNav` picks the scope with
 `resolveScope(scopes, usePathname())` and renders `NavTree`, which knows nothing about scopes. `fillHref` replaces `:param`.
 
-**Breadcrumb.** `breadcrumbTrail(pathname, scopes)` returns `Crumb[]` (`label`, optional `icon`, `href`, `options`). Pages read
+**Breadcrumb.** `breadcrumbTrail(pathname, scopes, names = {})` returns `Crumb[]` (`label`, optional `icon`, `href`, `options`). Pages read
 like the path (`dashboard / invoices`); the last crumb is the page, named by the matching nav link. To show a name instead of an
-id (`Acme` instead of `42`), add an argument that carries the names and build that scope's crumbs from it; a crumb with `options`
+id (`Acme` instead of `42`), pass it in `names` and build that scope's crumbs from it; a crumb with `options`
 renders as a `DropdownMenu` (`CrumbMenu`) that jumps to a sibling (another customer). The server loads only the names for the
 ids in the URL and passes them down, so the client never receives the full dataset:
 
@@ -407,35 +403,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 ### 7.3 Programmatic `robots.ts` (`/robots.txt`)
 Control search crawler indexing (`DOCS/03-api-reference/03-file-conventions/04-metadata-file-conventions/robots.md`):
 
-```ts
-// apps/dashboard/app/robots.ts
-import type { MetadataRoute } from 'next'
-
-export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://example.com'
-
-  return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: ['/dashboard/', '/api/', '/auth/'],
-      },
-    ],
-    sitemap: `${baseUrl}/sitemap.xml`,
-  }
-}
-```
+The dashboard is behind sign-in, so `apps/dashboard/app/robots.ts` disallows everything (`{ rules: [{ userAgent: "*", disallow: "/" }] }`). The public pages' `robots.ts` and `sitemap.ts` are in `apps/web/app/`.
 
 ### 7.4 Dynamic Social Share Images (`next/og`)
-Generate dynamic Open Graph cards on the edge using JSX and `@vercel/og` (`DOCS/03-api-reference/03-file-conventions/04-metadata-file-conventions/opengraph-image.md`):
+Generate dynamic Open Graph cards using JSX and `@vercel/og` (`DOCS/03-api-reference/03-file-conventions/04-metadata-file-conventions/opengraph-image.md`):
 
 ```tsx
 // apps/dashboard/app/cases/[id]/opengraph-image.tsx
 import { ImageResponse } from 'next/og'
 import { getCaseDetail } from '@/features/cases/queries'
 
-export const runtime = 'edge'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 

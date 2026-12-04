@@ -8,7 +8,7 @@
 | `wattprint-nextjs` | [wattprint-nextjs](https://github.com/daFoggo/wattprint-nextjs) | [Web, dashboard và Keycloak theme](../README.md) |
 | `wattprint-expo` | [wattprint-expo](https://github.com/daFoggo/wattprint-expo) | [Ứng dụng mobile và cách chạy trên thiết bị](https://github.com/daFoggo/wattprint-expo#readme) |
 
-Trong workspace nội bộ, `wattprint-document/AI26C0062/final-review/` giữ bản slide bàn giao. Repo video local nằm ở `wattprint-video/`.
+Repo video local nằm ở `wattprint-video/`.
 
 ## Chạy trên máy mới
 

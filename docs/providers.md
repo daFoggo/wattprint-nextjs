@@ -7,7 +7,7 @@ The dashboard supports one stack: `AUTH_PROVIDER=keycloak`. Any other value fail
 | Identity | Keycloak realm `wattprint` of the sibling `wattprint-fastapi` project (`docker compose up -d keycloak` there) |
 | Client | `wattprint-web` (confidential; secret = `WATTPRINT_WEB_CLIENT_SECRET` of `wattprint-fastapi/.env`) |
 | Sign-in | Email + password on Keycloak's login page, or Google (`kc_idp_hint=google` skips the page). The page is the WattPrint theme from `apps/keycloak-theme`. `ui_locales` carries the dashboard's language. Sign-up (email as username), email verification and password reset are Keycloak's own flows, also themed; their mail goes through the realm's SMTP (dev: Mailpit in wattprint-backend, inbox http://localhost:11099). New users get the realm role `user` (realm default roles), like Google users. The dashboard has no `user` role and treats it as `customer` |
-| Data | FastAPI (`API_BASE_URL`). The Keycloak access token goes to it as `Authorization: Bearer`; FastAPI verifies it against the realm JWKS. FastAPI issues no JWT of its own |
+| Data | FastAPI (`API_BASE_URL`). The Keycloak access token goes to it as `Authorization: Bearer`; the Envoy gateway verifies it against the realm JWKS and the account service checks `typ` and `azp`. FastAPI issues no JWT of its own |
 
 ## Environment (`apps/dashboard/.env.example`)
 

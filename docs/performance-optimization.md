@@ -98,7 +98,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   experimental: {
     // Only needed for packages NOT already on Next.js default optimization list
-    optimizePackageImports: ['@radix-ui/react-icons', 'my-custom-icon-library'],
+    optimizePackageImports: ['@tabler/icons-react'], // what apps/dashboard sets
   },
 }
 
@@ -267,26 +267,7 @@ The browser smoothly morphs the card's thumbnail into the hero banner during nav
 - **Placeholders**: Use `placeholder="blur"` with local images or generate lightweight `blurDataURL` to eliminate Cumulative Layout Shift (CLS).
 
 ### 6.2 `next/font` Zero-CLS Typography
-Fonts configured via `next/font/google` or `next/font/local` are automatically self-hosted at build time.
-`subsets` only picks which files are **preloaded**; every subset still gets its `@font-face` and loads on demand by
-`unicode-range`. List only the subsets the UI renders on first paint (`latin` here): a preloaded subset the page never
-uses triggers "preloaded but not used" warnings (Vietnamese user content still renders in the right font).
-```ts
-// packages/ui/src/lib/fonts.ts
-import { Inter, JetBrains_Mono } from 'next/font/google'
-
-export const fontSans = Inter({
-  subsets: ['latin'],
-  variable: '--font-sans',
-  display: 'swap',
-})
-
-export const fontMono = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-mono',
-  display: 'swap',
-})
-```
+Fonts are self-hosted through `next/font`. `packages/ui/src/lib/fonts.ts` loads the Geist family from `geist/font/*` and exports `fontClassName`, `landingFontClassName` (sans and mono only, since Next preloads every file of every loaded font) and `fontStyle`.
 
 ### 6.3 Script Loading Strategies (`next/script`)
 Control third-party execution via `strategy`:
