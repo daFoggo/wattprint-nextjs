@@ -244,21 +244,23 @@ export function CardNav({
                   {item.links.map((link) => {
                     const body = (
                       <>
-                        <IconArrowUpRight
-                          aria-hidden="true"
-                          size={14}
-                          stroke={2}
-                        />
+                        {link.external ? (
+                          <IconArrowUpRight
+                            aria-hidden="true"
+                            className="size-4 shrink-0"
+                          />
+                        ) : null}
                         {link.label}
                       </>
                     )
                     return (
                       <li key={link.label}>
-                        {link.external ? (
+                        {link.external || link.href.includes("#") ? (
                           <a
                             href={link.href}
                             className="cn-link"
                             tabIndex={tab}
+                            onClick={() => setOpen(false)}
                           >
                             {body}
                           </a>

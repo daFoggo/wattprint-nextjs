@@ -31,9 +31,9 @@ export function SiteHeader() {
             label: t("nav.product"),
             description: t("nav.productText"),
             links: [
-              { label: t("nav.how"), href: section("how"), external: true },
-              { label: t("nav.wappi"), href: section("wappi"), external: true },
-              { label: t("nav.faq"), href: section("faq"), external: true },
+              { label: t("nav.how"), href: section("how") },
+              { label: t("nav.wappi"), href: section("wappi") },
+              { label: t("nav.faq"), href: section("faq") },
             ],
           },
           {

@@ -26,7 +26,7 @@
   "wappi": {
     "examplesLabel": "Thử hỏi Wappi",
     "note": "Câu trả lời lấy từ dữ liệu đo thực tế của một hộ gia đình trong bộ dữ liệu công khai Plegma (Hy Lạp).",
-    "fallbackAction": "Trò chuyện với Wappi",
+    "fallbackAction": "Đăng nhập để hỏi Wappi",
     "examples": {
       "costliest": {
         "question": "Tháng này thiết bị nào tốn tiền nhất?",
@@ -151,6 +151,12 @@
   "notFound": {
     "title": "Không tìm thấy trang",
     "description": "Trang bạn đang tìm không tồn tại hoặc đã được chuyển đi.",
+    "backHome": "Về trang chủ"
+  },
+  "error": {
+    "title": "Đã xảy ra lỗi",
+    "description": "Đã có lỗi ngoài ý muốn. Hãy thử lại hoặc quay về trang chủ.",
+    "tryAgain": "Thử lại",
     "backHome": "Về trang chủ"
   },
   "split": {

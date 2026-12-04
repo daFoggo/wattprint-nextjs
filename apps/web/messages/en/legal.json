@@ -45,7 +45,7 @@
     },
     "termination": {
       "title": "7. Ending and deleting your account",
-      "body": "You can end these Terms at any time by deleting your account from the account menu in the dashboard (see the Privacy Policy for what is erased). We may suspend or end accounts that break these Terms."
+      "body": "You can end these Terms at any time by deleting your account in Settings > Account in the dashboard (see the Privacy Policy for what is erased). We may suspend or end accounts that break these Terms."
     },
     "law": {
       "title": "8. Governing law and contact",
@@ -100,7 +100,7 @@
       },
       "consent": {
         "title": "You agree",
-        "body": "You sign up yourself, turn email notifications on yourself and choose to talk to Wappi. Settings > Privacy has consent switches for Wappi, voice and email, and each change is recorded. Until you consent, or after you withdraw, the server refuses: Wappi and voice send nothing out, and alert and weekly summary emails are not sent."
+        "body": "You sign up yourself, turn email notifications on yourself and choose to talk to Wappi. Settings > Privacy has consent switches for Wappi and voice, Settings > Notifications the one for email, and each change is recorded. Until you consent, or after you withdraw, the server refuses: Wappi and voice send nothing out, and alert and weekly summary emails are not sent."
       },
       "interests": {
         "title": "Protecting the service",
@@ -135,15 +135,15 @@
       "body": "Under Law No. 91/2025/QH15 and Decree No. 356/2025/ND-CP you have these rights over your data. Send a request to the email in section 1; we answer within the time the law sets.",
       "items": {
         "access": "To know and see your data. Settings > Privacy shows what is kept, since when, and what was sent outside.",
-        "correct": "To correct wrong data. You can edit your home and notification choices in settings; for your name or email, write to the email in section 1.",
-        "withdraw": "To withdraw consent with the switches in Settings > Privacy, or by turning email notifications off in Settings.",
+        "correct": "To correct wrong data. You can edit your home and notification choices in settings; your name in Settings > Account; for your email, write to the email in section 1.",
+        "withdraw": "To withdraw consent with the switches in Settings > Privacy, or by turning email off in Settings > Notifications.",
         "erase": "To delete your data: do it yourself in the app, see section 8.",
         "complain": "To complain, report or sue if you think your data was handled unlawfully."
       }
     },
     "deletion": {
       "title": "8. Deleting data and your account",
-      "body": "In Settings > Privacy: the owner can erase the electricity history before a day or all of it (not for sample homes; chats are not erased with it and may still hold old figures); each person can delete all their own chats in the home, with the audio. To delete your account, choose <strong>Delete account</strong> on that page or in the account menu. Your profile, chats, savings plans, the watches you set, your choices and your sign-in account are deleted (if deleting the sign-in account fails, you are asked to try again). If you are the only person in your home, the home goes too, with its readings, totals and alerts; the meter is unlinked from it, not deleted. Deletion covers the running system, not what was already sent to others.",
+      "body": "In Settings > Privacy: the owner can erase the electricity history before a day or all of it (not for sample homes; chats are not erased with it and may still hold old figures); each person can delete all their own chats in the home, with the audio. To delete your account, choose <strong>Delete account</strong> in Settings > Account. Your profile, chats, savings plans, the watches you set, your choices and your sign-in account are deleted (if deleting the sign-in account fails, you are asked to try again). If you are the only person in your home, the home goes too, with its readings, totals and alerts; the meter is unlinked from it, not deleted. Deletion covers the running system, not what was already sent to others.",
       "limit": "An owner with other members cannot delete the account yet: the members must first leave or be removed by the owner. The server supports inviting, changing what a member sees, removing and leaving, but the app has no screens for these yet; send the request to the email in section 1."
     },
     "ai": {

@@ -1,3 +1,4 @@
+import { IconArrowLeft } from "@tabler/icons-react"
 import { useTranslations } from "next-intl"
 
 import { Link } from "@/i18n/navigation"
@@ -13,6 +14,7 @@ export default function NotFound() {
       </h1>
       <p className="text-muted-foreground">{t("description")}</p>
       <Link href="/" className={linkButton()}>
+        <IconArrowLeft aria-hidden className="size-4 shrink-0" />
         {t("backHome")}
       </Link>
     </main>

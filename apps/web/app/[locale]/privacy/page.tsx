@@ -1,15 +1,18 @@
 import type { Metadata } from "next"
 import { useTranslations } from "next-intl"
 import { getLocale, getTranslations } from "next-intl/server"
-import { IconShieldCheck, IconClock, IconFileCheck } from "@tabler/icons-react"
+import { IconShieldCheck } from "@tabler/icons-react"
+
+import { Badge } from "@workspace/ui/components/hairline/badge"
 
 import { CONTAINER } from "@/config/layout"
+import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import type { Locale } from "@/i18n/routing"
 import { alternatesFor } from "@/lib/seo"
 
 // Noon UTC keeps the same calendar day whatever the server's time zone.
-const EFFECTIVE = new Date("2026-12-02T12:00:00Z")
+const EFFECTIVE = new Date("2026-12-04T12:00:00Z")
 const COLLECTED = [
   "account",
   "session",
@@ -55,10 +58,7 @@ export default function PrivacyPolicyPage() {
           {/* Header */}
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-card px-2.5 py-0.5 font-mono text-xs text-foreground">
-                <IconShieldCheck className="size-3.5 text-foreground" />
-                {t("badge")}
-              </span>
+              <Badge icon={<IconShieldCheck aria-hidden />}>{t("badge")}</Badge>
               <span className="font-mono text-xs text-muted-foreground">
                 {t("effective", { date: EFFECTIVE })}
               </span>
@@ -157,12 +157,9 @@ export default function PrivacyPolicyPage() {
 
           {/* Section 6: Retention */}
           <section className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <IconClock className="size-4 text-primary" />
-              <h2 className="text-xl font-medium text-foreground">
-                {t("retention.title")}
-              </h2>
-            </div>
+            <h2 className="text-xl font-medium text-foreground">
+              {t("retention.title")}
+            </h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
               {t("retention.body")}
             </p>
@@ -190,12 +187,9 @@ export default function PrivacyPolicyPage() {
 
           {/* Section 8: Account Deletion */}
           <section className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <IconFileCheck className="size-4 text-primary" />
-              <h2 className="text-xl font-medium text-foreground">
-                {t("deletion.title")}
-              </h2>
-            </div>
+            <h2 className="text-xl font-medium text-foreground">
+              {t("deletion.title")}
+            </h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
               {t.rich("deletion.body", rich)}
             </p>
@@ -220,6 +214,7 @@ export default function PrivacyPolicyPage() {
           </section>
         </article>
       </main>
+      <SiteFooter />
     </>
   )
 }

@@ -3,13 +3,16 @@ import { useTranslations } from "next-intl"
 import { getLocale, getTranslations } from "next-intl/server"
 import { IconScale, IconAlertTriangle } from "@tabler/icons-react"
 
+import { Badge } from "@workspace/ui/components/hairline/badge"
+
 import { CONTAINER } from "@/config/layout"
+import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import type { Locale } from "@/i18n/routing"
 import { alternatesFor } from "@/lib/seo"
 
 // Noon UTC keeps the same calendar day whatever the server's time zone.
-const LAST_UPDATED = new Date("2026-11-28T12:00:00Z")
+const LAST_UPDATED = new Date("2026-12-04T12:00:00Z")
 const ACCOUNT_RULES = [
   "accurate",
   "confidential",
@@ -38,10 +41,7 @@ export default function TermsOfServicePage() {
           {/* Header */}
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-card px-2.5 py-0.5 font-mono text-xs text-foreground">
-                <IconScale className="size-3.5 text-primary" />
-                {t("badge")}
-              </span>
+              <Badge icon={<IconScale aria-hidden />}>{t("badge")}</Badge>
               <span className="font-mono text-xs text-muted-foreground">
                 {t("lastUpdated", { date: LAST_UPDATED })}
               </span>
@@ -148,6 +148,7 @@ export default function TermsOfServicePage() {
           </section>
         </article>
       </main>
+      <SiteFooter />
     </>
   )
 }
