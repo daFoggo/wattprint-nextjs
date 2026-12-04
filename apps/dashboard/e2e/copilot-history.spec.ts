@@ -7,7 +7,15 @@ async function chatAsGuest(page: Page, question: string) {
   await page.getByText("REFIT House 2").first().click()
   await page.waitForURL("**/dashboard")
   await page.goto("/dashboard/copilot")
-  await page.getByRole("textbox", { name: "Hỏi về điện nhà bạn…" }).fill(question)
+  // A new guest has not agreed to the external AI yet: the invite opens by itself and blocks the composer.
+  const invite = page.getByRole("dialog", {
+    name: "Cho Wappi dùng AI bên ngoài?",
+  })
+  await invite.getByRole("button", { name: "Đồng ý" }).click()
+  await expect(invite).toBeHidden()
+  await page
+    .getByRole("textbox", { name: "Hỏi về điện nhà bạn…" })
+    .fill(question)
   // The backend stores the question before it answers: from then on the history lists it.
   const asked = page.waitForResponse("**/api/copilot/chat")
   await page.keyboard.press("Enter")
@@ -16,10 +24,14 @@ async function chatAsGuest(page: Page, question: string) {
   return history(page).getByRole("listitem").filter({ hasText: question })
 }
 
-const history = (page: Page) => page.getByRole("complementary", { name: "Lịch sử trò chuyện" })
+const history = (page: Page) =>
+  page.getByRole("complementary", { name: "Lịch sử trò chuyện" })
 
 async function remove(page: Page, question: string) {
-  await history(page).getByRole("listitem").filter({ hasText: question }).hover()
+  await history(page)
+    .getByRole("listitem")
+    .filter({ hasText: question })
+    .hover()
   await page.getByRole("button", { name: `Xóa ${question}` }).click()
 }
 
