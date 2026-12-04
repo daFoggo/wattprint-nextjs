@@ -695,11 +695,11 @@ export function SettingsForm({
               type="button"
               onClick={reset}
               disabled={bar === "pending" || !count}
-              className={`h-7 cursor-pointer rounded-full px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent ${FOCUS}`}
+              className={/* patched (hairline/patch.mjs) */ `h-9 cursor-pointer rounded-full px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent ${FOCUS}`}
             >
               {t("Reset")}
             </button>
-            <StatusButton size="sm" status={bar} labels={{ idle: t("Save"), pending: t("Saving"), success: t("Saved"), error: t("Try again") }} onClick={save} />
+            <StatusButton /* patched (hairline/patch.mjs) */ size="default" status={bar} labels={{ idle: t("Save"), pending: t("Saving"), success: t("Saved"), error: t("Try again") }} onClick={save} />
           </div>
         </Fold>
       </div>

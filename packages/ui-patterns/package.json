@@ -12,12 +12,15 @@
   "dependencies": {
     "@bible-strong/avatar-core": "1.2.1",
     "@bible-strong/avatar-react": "1.2.1",
+    "@tabler/icons-react": "^3.49.0",
     "@workspace/ui": "workspace:*",
     "next-themes": "^0.4.6",
-    "react": "19.3.0"
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@types/react": "^19",
+    "@types/react-dom": "^19.3.0",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "eslint": "^10",

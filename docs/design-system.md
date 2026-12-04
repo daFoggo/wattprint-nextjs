@@ -191,8 +191,9 @@ How to find, add, update and patch them: `.agents/skills/hairline-ui/SKILL.md`. 
 
 | Need | Use |
 | :--- | :--- |
-| Primary CTA | Hairline `<Button size="lg">` (h-10, pill) |
-| Button in a form or toolbar | Hairline `<Button>` (h-9) or `size="sm"` (h-7) |
+| Primary action on a page | Hairline `<Button>` (md, h-9), one per page; `linkButton({ size: "md" })` |
+| Full-page CTA (sign-in, error, landing hero) | Hairline `<Button size="lg">` |
+| Button in a form or toolbar | Hairline `<Button>` (h-9); `size="sm"` (h-7) only inside dense rows |
 | A link that looks like a button | `linkButton()` / `linkButton({ variant: "outline" })` from `@workspace/ui-patterns/link-button` (Hairline's `Button` is only a `<button>`) |
 | Secondary action | `variant="outline"` |
 | Form error / success notice | Hairline `<Alert tone="danger" title>` / `tone="success"` |
@@ -201,6 +202,58 @@ How to find, add, update and patch them: `.agents/skills/hairline-ui/SKILL.md`. 
 | Changing numbers / labels | Hairline `number-roll`, `text-morph` |
 | Charts | Hairline `charts` group (`area-chart`, `trend-chart`, `sparkline`, …); shadcn `chart` (recharts) only for what they cannot draw |
 | Breadcrumb | shadcn `Breadcrumb` (Hairline's is a plain `<a>`, a full reload in Next) |
+
+### Which Hairline controls take a size
+
+Hairline has no shared size scale: each file sets its own.
+
+| Component | `size` |
+| :--- | :--- |
+| `Button` | `xs` `sm` `md` `lg` `icon` |
+| `Input`, `Select`, `PasswordInput`, `CurrencyInput` | `sm` `md` (no `lg`) |
+| `SegmentedControl`, `SplitButton` | `sm` `md` `lg` |
+| `StatusButton`, `StepperInput` | `sm` `default` (36px) |
+| `Combobox`, `DatePicker`, `SettingsForm` | none: fixed at 36px (the first and last by patch) |
+
+### Actions: size, hierarchy, icons
+
+**Size.** Controls are `md` (h-9): buttons, links styled as buttons, inputs, selects, segmented controls, form submit on
+sign-in. `sm` only inside dense rows (list or table rows, card headers). `lg` only for a call to action that stands
+alone (landing hero, error and 404/403 pages). Never `xs`. Controls in one row or one stack share a height.
+
+**Hierarchy.** At most one primary per page or area, never repeated per list row. Secondary is `outline`; cancel and
+back are `ghost`; delete is `destructive`, says what is lost and asks to confirm. One action never appears twice on a
+screen, and looks the same on every page.
+
+**Icons.** Use `IntentButton` (`@workspace/ui-patterns/intent-button`) or, for links, `actionIcons`
+(`@workspace/ui-patterns/action-icons`) for these actions, so the icon and
+variant are not chosen per call site: add, remove, download, external, signOut, settings, invite, back, retry. A link
+that opens a new tab or leaves the app always shows `external`. Cancel, Save and actions with no familiar icon are text
+only. Peer buttons in a group have icons all or none (cancel exempt). Icon before the label; only a "continue" arrow
+trails. Icon-only (close, search, dense toolbars) needs an accessible name and a tooltip.
+
+**Pending.** A button that starts asynchronous work shows it: use `PendingButton`
+(`@workspace/ui-patterns/pending-button`, or `IntentButton`). Return the promise from `onClick`, or use `type="submit"`
+inside the form; pass `loading` when the state lives in `useTransition`. Hairline's own `ActionButton` is not used
+with Server Actions: it catches every rejection, so a redirect would read as a failure.
+
+### Component rules
+
+For anything in `packages/*` and `components/shared/`:
+
+1. Read what exists first (Hairline, then shadcn) and wrap only what is missing. Never reuse a vendored name.
+2. Composition, not boolean flags: a variant is its own component or `children`, not `isX` / `showY`.
+3. Extend, do not close: take all props of the part underneath, `ref` and `className` included; defaults are overridable.
+4. One responsibility each. The component owns its behaviour (pending), so call sites cannot forget it.
+5. Dependencies run `ui` -> `ui-patterns` -> app. A package knows no route, message or data.
+6. Server/client boundary is explicit: data and icons stay in files without `"use client"`.
+7. Make misuse fail to type-check (an icon-only button requires `aria-label`).
+8. Code enters `packages/` when a second consumer exists (`CONTRIBUTING.md`). The button files are the exception this
+   document names; only the dashboard uses them today.
+9. Logic gets a test; the package README lists the entry.
+
+**Layout.** Stacked sections share column lines, surface and padding. One heading per content: no title repeated by the
+field or row below it. Rare and destructive things come last; the account menu holds no destructive action.
 
 Rules:
 - Never edit a file in `components/hairline/` or `components/ui/`: change a token, pick a prop, or wrap it in the app.
@@ -282,7 +335,10 @@ vendored file is committed without its patch (for example after a bare `shadcn a
 | `chat-history.tsx` | Leaving (unmount, `pagehide`) commits the deletes still in their undo window or fold; Undo ends once a row folds | The unmount cleanup cleared the pending timers: a chat deleted just before leaving the Wappi page, closing the history sheet or reloading came back |
 | `log-stream.tsx` | The clock shows UTC until hydrated, then local time; narrow rows show the time without the milliseconds | The server renders in UTC, so the local clock mismatched on hydration (Activity tile); narrow rows hid the time |
 | `compare-bars.tsx`, `combo-chart.tsx`, `donut-chart.tsx`, `area-chart.tsx` | A `unit` prop written after every figure (feature patch) | Intl has no kWh or W unit, and the Overview puts units after numbers, not in titles |
+| `combobox.tsx` | The field is 36px (`h-9`), not 38px | It sits in rows with `md` inputs and buttons |
+| `settings-form.tsx` | The save bar's Reset and Save are `md` (36px), not 28px | The page's form controls are `md` |
 | `compare-bars.tsx` | An `action` slot beside the title; the header wraps when narrow (feature patch) | The Overview's Week/Month switch, as `DonutChart`'s `action` |
+| `segmented-control.tsx` | `md` is 36px (`h-9`), not 34px | It sits in rows with `md` buttons, inputs and the ThemeToggle |
 | `compare-bars.tsx` | Bar slots and fills ease `left`, `width` and `height` (feature patch) | Switching Week/Month jumped every bar; with positional keys the bars now glide |
 | `token-bucket.tsx` | A `fillUsed` prop: the tokens are what is used, packed from the left (first token in the leftmost slot, so they slide in left to right), and the figure, meter text and amber state count what is left (feature patch) | The Overview's tier card: a tariff tier reads as used kWh filling up, the empty end is what is left |
 | `data-table.tsx` | An `onRowClick` prop: the whole row is clickable with an `accent` hover fill, Enter on a row and the narrow card open it too (feature patch) | The Devices list opens a device from anywhere on its row; a link in the name cell was a small target and `renderDetail` only opens a panel |

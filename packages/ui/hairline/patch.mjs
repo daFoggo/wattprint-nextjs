@@ -34,6 +34,36 @@ const SCENE = "Exported for the demo-home illustrations, drawn in the EmptyState
 
 export const PATCHES = [
   {
+    file: "combobox.tsx",
+    why: "The field was 38px beside 36px (`md`) inputs and buttons.",
+    from: ': "h-[38px] rounded-[19px] border bg-background pl-3 pr-2.5 text-[14px] outline-none"',
+    to: ': "h-9 rounded-[18px] border bg-background pl-3 pr-2.5 text-[14px] outline-none" /* patched (hairline/patch.mjs) */',
+  },
+  {
+    file: "settings-form.tsx",
+    why: "Reset and Save were 28px (`sm`) on a page whose form controls are 36px (`md`).",
+    from: "className={`h-7 cursor-pointer rounded-full px-2.5 text-[12px] font-medium text-muted-foreground",
+    to: "className={/* patched (hairline/patch.mjs) */ `h-9 cursor-pointer rounded-full px-3 text-[13px] font-medium text-muted-foreground",
+  },
+  {
+    file: "settings-form.tsx",
+    why: "Save matches Reset at `md`.",
+    from: '<StatusButton size="sm" status={bar}',
+    to: '<StatusButton /* patched (hairline/patch.mjs) */ size="default" status={bar}',
+  },
+  {
+    file: "segmented-control.tsx",
+    why: "`md` was 34px beside 36px buttons, inputs and the ThemeToggle: the controls in one row did not line up.",
+    from: 'const rootHeight = isLg ? "h-10" : isSm ? "h-7" : "h-8.5";',
+    to: 'const rootHeight = isLg ? "h-10" : isSm ? "h-7" : "h-9"; /* patched (hairline/patch.mjs) */',
+  },
+  {
+    file: "segmented-control.tsx",
+    why: "The segments of the 36px `md` control.",
+    from: ': "h-[30px] px-2.5 text-[12px]";',
+    to: ': "h-8 px-2.5 text-[12px]"; /* patched (hairline/patch.mjs) */',
+  },
+  {
     file: "empty-state-scenes.ts",
     why: SCENE,
     from: "\nfunction box(",

@@ -924,7 +924,7 @@ export function Combobox(props: ComboboxProps) {
         className={`relative flex w-full min-w-0 cursor-pointer items-center whitespace-nowrap text-left transition-[background-color,border-color] duration-200 disabled:cursor-default disabled:opacity-60 ${
           pill
             ? `h-7 rounded-full px-2.5 text-[12px] font-medium shadow-[inset_0_0_0_1px_var(--border)] hover:bg-accent ${FOCUS} ${expanded ? "bg-accent" : ""}`
-            : "h-[38px] rounded-[19px] border bg-background pl-3 pr-2.5 text-[14px] outline-none"
+            : "h-9 rounded-[18px] border bg-background pl-3 pr-2.5 text-[14px] outline-none" /* patched (hairline/patch.mjs) */
         }`}
         style={pill ? undefined : { borderColor: ringStyle }}
       >

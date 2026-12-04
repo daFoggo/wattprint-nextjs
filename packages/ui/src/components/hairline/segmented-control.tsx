@@ -111,13 +111,13 @@ export function SegmentedControl({
 
   // Proportional sizing: "md" is compact 34px, "lg" is 40px, "sm" is 28px
   const rootPadding = isLg ? "p-1" : "p-0.5";
-  const rootHeight = isLg ? "h-10" : isSm ? "h-7" : "h-8.5";
+  const rootHeight = isLg ? "h-10" : isSm ? "h-7" : "h-9"; /* patched (hairline/patch.mjs) */
   const indicatorInset = isLg ? "top-1 bottom-1" : "top-0.5 bottom-0.5";
   const itemHeightClass = isLg
     ? "h-8 px-3 text-[13px]"
     : isSm
     ? "h-6 px-2 text-[11.5px]"
-    : "h-[30px] px-2.5 text-[12px]";
+    : "h-8 px-2.5 text-[12px]"; /* patched (hairline/patch.mjs) */
 
   return (
     <div
