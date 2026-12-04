@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useHairlineText } from "../hairline-text"; // patched (hairline/patch.mjs)
 import { NumberRoll } from "./number-roll";
 import { TextMorph } from "./text-morph";
 import { TimeBrush } from "./time-brush";
@@ -260,6 +261,7 @@ export function TrendChart({
   className = "",
 }: TrendChartProps) {
   const reduced = useReducedMotion();
+  const say = useHairlineText(); // patched (hairline/patch.mjs)
   const gradientId = `trend-wash-${React.useId().replace(/:/g, "")}`;
   // Without a `now`, the clock at mount (null on the server, so the first paint matches).
   const [mountedAt, setMountedAt] = React.useState<number | null>(null);
@@ -492,7 +494,7 @@ export function TrendChart({
               ref={plotRef}
               role="group"
               tabIndex={0}
-              aria-label={`${label}. Arrow keys read each point${onZoom ? "; drag across the chart to zoom in" : ""}.`}
+              aria-label={say(onZoom ? "{label}. Arrow keys read each point; drag across the chart to zoom in." : "{label}. Arrow keys read each point.", { label })}
               onKeyDown={onKeyDown}
               onBlur={() => keyboard && (setActiveIndex(null), setKeyboard(false))}
               onPointerMove={(ev) => {
@@ -646,8 +648,8 @@ export function TrendChart({
           <caption>{label}</caption>
           <thead>
             <tr>
-              <th scope="col">Period</th>
-              <th scope="col">{unit ?? "Value"}</th>
+              <th scope="col">{say("Period")}</th>
+              <th scope="col">{unit ?? say("Value")}</th>
               {to.previous && <th scope="col">{previousLabel.replace(/^\w/, (c) => c.toUpperCase())}</th>}
             </tr>
           </thead>

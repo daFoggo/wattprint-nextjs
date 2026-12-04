@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useHairlineText } from "../hairline-text"; // patched (hairline/patch.mjs)
 import { NumberRoll } from "./number-roll";
 import { TextMorph } from "./text-morph";
 import { EASE_OUT, useInteractionReducedMotion } from "./ui-interaction-motion";
@@ -48,8 +49,9 @@ function Check({ on, reduced }: { on: boolean; reduced: boolean }) {
   );
 }
 
-export function Progress({ value, label, doneLabel = "Done", error, showValue = true, variant = "bar", size = 44, className = "" }: ProgressProps) {
+export function Progress({ value, label, doneLabel, error, showValue = true, variant = "bar", size = 44, className = "" }: ProgressProps) {
   const reduced = useInteractionReducedMotion();
+  const say = useHairlineText(); // patched (hairline/patch.mjs)
   const known = value !== undefined && value !== null;
   const v = known ? Math.max(0, Math.min(100, value)) : 0;
   const done = known && v >= 100 && !error;
@@ -100,7 +102,7 @@ export function Progress({ value, label, doneLabel = "Done", error, showValue = 
                 <Check on={done} reduced={reduced} />
               </span>
             </span>
-            {label && <TextMorph>{done ? doneLabel : label}</TextMorph>}
+            {label && <TextMorph>{done ? (doneLabel ?? say("Done")) : label}</TextMorph>}
           </span>
           {showValue && known && (
             <span className="tabular-nums text-muted-foreground">

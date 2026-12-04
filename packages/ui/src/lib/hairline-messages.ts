@@ -25,6 +25,46 @@ export const hairlineMessages: Record<string, Record<string, string>> = {
     "Previous month": "Tháng trước",
     "Next month": "Tháng sau",
 
+    // Combobox
+    "No matches for “{q}”": "Không có kết quả cho “{q}”",
+    "Nothing to choose yet": "Chưa có gì để chọn",
+    none: "chưa chọn",
+    "Search {label}": "Tìm {label}",
+    "Clear {label}": "Bỏ chọn {label}",
+    "Remove {label}": "Bỏ {label}",
+    Searching: "Đang tìm",
+    Retrying: "Đang thử lại",
+    "Couldn’t load results.": "Không tải được kết quả.",
+    "{n} result": "{n} kết quả",
+    "{n} results": "{n} kết quả",
+    "{label} selected": "Đã chọn {label}",
+    "You can pick up to {max}.": "Chọn tối đa {max} mục.",
+    "{label} removed. {n} selected.": "Đã bỏ {label}. Đang chọn {n}.",
+    "{label} added. {n} selected.": "Đã thêm {label}. Đang chọn {n}.",
+    Cleared: "Đã bỏ chọn",
+    Selected: "Đã chọn",
+    "Creating “{q}”": "Đang tạo “{q}”",
+    "Create “{q}”": "Tạo “{q}”",
+
+    // Settings form, confirm, stepper, charts
+    "unsaved change": "thay đổi chưa lưu",
+    "unsaved changes": "thay đổi chưa lưu",
+    "Unsaved changes": "Thay đổi chưa lưu",
+    Confirm: "Xác nhận",
+    Working: "Đang xử lý",
+    "Decrease {label}": "Giảm {label}",
+    "Increase {label}": "Tăng {label}",
+    "{label}. Arrow keys read each point; drag across the chart to zoom in.":
+      "{label}. Dùng phím mũi tên để đọc từng điểm; kéo ngang biểu đồ để phóng to.",
+    "{label}. Arrow keys read each point.":
+      "{label}. Dùng phím mũi tên để đọc từng điểm.",
+    Period: "Kỳ",
+    Value: "Giá trị",
+    Layout: "Kiểu xếp",
+    Stacked: "Xếp chồng",
+    Overlap: "Đè nhau",
+    Point: "Điểm",
+
     // Button, Skeleton
     Save: "Lưu",
     Saving: "Đang lưu",
@@ -232,8 +272,10 @@ export const hairlineMessages: Record<string, Record<string, string>> = {
 
     // ChatScroll
     Conversation: "Cuộc trò chuyện",
-    "Still writing below. Jump to latest": "Đang viết tiếp bên dưới. Xuống tin mới nhất",
-    "New reply below. Jump to latest": "Có câu trả lời mới bên dưới. Xuống tin mới nhất",
+    "Still writing below. Jump to latest":
+      "Đang viết tiếp bên dưới. Xuống tin mới nhất",
+    "New reply below. Jump to latest":
+      "Có câu trả lời mới bên dưới. Xuống tin mới nhất",
     "Jump to latest": "Xuống tin mới nhất",
     Writing: "Đang viết",
     "New reply": "Câu trả lời mới",
@@ -317,7 +359,8 @@ export const hairlineMessages: Record<string, Record<string, string>> = {
     Cancel: "Hủy",
     "Allow the microphone in your browser’s site settings, then try again.":
       "Hãy cho phép micro trong cài đặt trang web của trình duyệt, rồi thử lại.",
-    "Speak a little closer to the microphone.": "Hãy nói gần micro hơn một chút.",
+    "Speak a little closer to the microphone.":
+      "Hãy nói gần micro hơn một chút.",
 
     // VoiceTalk (and the VoiceError messages of voice-session)
     "Microphone access is blocked. Allow it from the icon in the address bar, then try again.":
@@ -328,8 +371,10 @@ export const hairlineMessages: Record<string, Record<string, string>> = {
       "Trình duyệt này không ghi âm được trên trang này. Cần trang bảo mật (https) và trình duyệt mới.",
     "Microphone access was blocked.": "Quyền dùng micro đã bị chặn.",
     "No microphone was found.": "Không tìm thấy micro.",
-    "This browser can't record audio here.": "Trình duyệt này không ghi âm được ở đây.",
-    "Recording needs a secure (https) page.": "Cần trang bảo mật (https) để ghi âm.",
+    "This browser can't record audio here.":
+      "Trình duyệt này không ghi âm được ở đây.",
+    "Recording needs a secure (https) page.":
+      "Cần trang bảo mật (https) để ghi âm.",
     "This browser can't record audio.": "Trình duyệt này không ghi âm được.",
     "Didn't hear anything.": "Chưa nghe thấy gì.",
     "Couldn't play the reply.": "Không phát được câu trả lời.",

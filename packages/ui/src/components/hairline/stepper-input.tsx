@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { editableNumber, parseNumber } from "../../lib/parse-number"; // patched (hairline/patch.mjs)
+import { useHairlineText } from "../hairline-text"; // patched (hairline/patch.mjs)
 import { NumberRoll } from "./number-roll";
 
 /* ─────────────────────────────────────────────────────────
@@ -100,6 +101,7 @@ export function StepperInput({
   className = "",
 }: StepperInputProps) {
   const reduced = useReducedMotion();
+  const say = useHairlineText(); // patched (hairline/patch.mjs)
   const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
   const isControlled = controlledValue !== undefined;
   const currentVal = isControlled ? controlledValue : uncontrolledValue;
@@ -277,7 +279,7 @@ export function StepperInput({
       <button
         type="button"
         tabIndex={-1}
-        aria-label={`Decrease ${label}`}
+        aria-label={say("Decrease {label}", { label })}
         disabled={disabled || atMin}
         onPointerDown={(e) => {
           if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -338,7 +340,7 @@ export function StepperInput({
       <button
         type="button"
         tabIndex={-1}
-        aria-label={`Increase ${label}`}
+        aria-label={say("Increase {label}", { label })}
         disabled={disabled || atMax}
         onPointerDown={(e) => {
           if (e.pointerType === "mouse" && e.button !== 0) return;

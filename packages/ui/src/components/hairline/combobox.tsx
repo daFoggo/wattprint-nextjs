@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useHairlineText } from "../hairline-text"; // patched (hairline/patch.mjs)
 import { createPortal } from "react-dom";
 import { EASE, fly, play, snapshot, textRect, type Snapshot } from "./combobox-motion";
 import { NumberRoll } from "./number-roll";
@@ -375,13 +376,13 @@ export function Combobox(props: ComboboxProps) {
   const {
     label,
     placeholder = "Choose",
-    searchPlaceholder = "Search",
+    searchPlaceholder: ownSearchPlaceholder,
     options,
     search,
     debounce = 180,
     onCreate,
-    createLabel = (q: string) => `Create “${q}”`,
-    emptyMessage = (q: string) => (q ? `No matches for “${q}”` : "Nothing to choose yet"),
+    createLabel = (q: string) => say("Create “{q}”", { q }),
+    emptyMessage = (q: string) => (q ? say("No matches for “{q}”", { q }) : say("Nothing to choose yet")),
     limit = 100,
     variant = "field",
     width = 280,
@@ -391,6 +392,7 @@ export function Combobox(props: ComboboxProps) {
     disabled = false,
     className = "",
   } = props;
+  const say = useHairlineText(); // patched (hairline/patch.mjs)
   const multiple = props.multiple === true;
   const max = props.multiple ? props.max : undefined;
   const uid = React.useId();
@@ -627,7 +629,7 @@ export function Combobox(props: ComboboxProps) {
             if (controller.signal.aborted || (err instanceof Error && err.name === "AbortError")) return;
             if (!reduced) rowSnap.current = snapshot(listRef.current, "data-row");
             setLoading(false);
-            setFailed(err instanceof Error && err.message ? err.message : "Couldn’t load results.");
+            setFailed(err instanceof Error && err.message ? err.message : say("Couldn’t load results."));
           },
         );
       },
@@ -650,7 +652,7 @@ export function Combobox(props: ComboboxProps) {
   // The count, said once typing settles.
   React.useEffect(() => {
     if (!expanded || !q || firstLoad) return;
-    const t = window.setTimeout(() => setAnnounce(shown.length ? `${pool.length} ${pool.length === 1 ? "result" : "results"}` : emptyMessage(q)), 500);
+    const t = window.setTimeout(() => setAnnounce(shown.length ? say(pool.length === 1 ? "{n} result" : "{n} results", { n: pool.length }) : emptyMessage(q)), 500);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rowsKey, expanded]);
@@ -724,13 +726,13 @@ export function Combobox(props: ComboboxProps) {
     if (option.disabled) return;
     if (!multiple) {
       if (option.value !== selected[0]?.value) commit([option]);
-      setAnnounce(`${option.label} selected`);
+      setAnnounce(say("{label} selected", { label: option.label }));
       close();
       return;
     }
     const on = picked.has(option.value);
     if (!on && max !== undefined && selected.length >= max) {
-      setNotice(`You can pick up to ${max}.`);
+      setNotice(say("You can pick up to {max}.", { max: max! }));
       shake(row, reduced);
       return;
     }
@@ -755,7 +757,7 @@ export function Combobox(props: ComboboxProps) {
     const next = on ? selected.filter((o) => o.value !== option.value) : [...selected, option];
     commit(next);
     setNotice(null);
-    setAnnounce(`${option.label} ${on ? "removed" : "added"}. ${next.length} selected.`);
+    setAnnounce(say(on ? "{label} removed. {n} selected." : "{label} added. {n} selected.", { label: option.label, n: next.length }));
   };
 
   const remove = (option: ComboboxOption) => {
@@ -763,14 +765,14 @@ export function Combobox(props: ComboboxProps) {
     const next = selected.filter((o) => o.value !== option.value);
     commit(next);
     setNotice(null);
-    setAnnounce(`${option.label} removed. ${next.length} selected.`);
+    setAnnounce(say("{label} removed. {n} selected.", { label: option.label, n: next.length }));
   };
 
   const clear = () => {
     if (!reduced) chipSnap.current = snapshot(chipsRef.current, "data-chip");
     commit(NONE);
     setNotice(null);
-    setAnnounce("Cleared");
+    setAnnounce(say("Cleared"));
   };
 
   const create = async () => {
@@ -839,7 +841,7 @@ export function Combobox(props: ComboboxProps) {
   const single = selected[0];
   const pill = variant === "pill";
   const summary = !selected.length ? placeholder : multiple ? (selected.length === 1 ? selected[0].label : `${selected[0].label} +${selected.length - 1}`) : single!.label;
-  const triggerName = `${label}: ${selected.length ? selected.map((o) => o.label).join(", ") : "none"}`;
+  const triggerName = `${label}: ${selected.length ? selected.map((o) => o.label).join(", ") : say("none")}`;
   const ringStyle = mounted || ring ? "color-mix(in oklab, var(--ring) 55%, var(--border))" : "var(--border)";
   const triggerProps = {
     ref: triggerRef,
@@ -887,7 +889,7 @@ export function Combobox(props: ComboboxProps) {
                   type="button"
                   data-chip-remove=""
                   tabIndex={-1}
-                  aria-label={`Remove ${o.label}`}
+                  aria-label={say("Remove {label}", { label: o.label })}
                   disabled={disabled}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => remove(o)}
@@ -952,7 +954,7 @@ export function Combobox(props: ComboboxProps) {
     if (isPinned && index === 0 && hasGroups)
       rows.push(
         <div key="#selected" data-row="#selected" role="presentation" className="px-2 pb-1 pt-1 text-[11.5px] font-medium text-muted-foreground">
-          Selected
+          {say("Selected")}
         </div>,
       );
     if (o.group && o.group !== lastGroup && !isPinned)
@@ -1017,7 +1019,7 @@ export function Combobox(props: ComboboxProps) {
           />
         </span>
         <span data-label="" className="min-w-0 truncate">
-          <TextMorph>{creating === "pending" ? `Creating “${q}”` : createLabel(q)}</TextMorph>
+          <TextMorph>{creating === "pending" ? say("Creating “{q}”", { q }) : createLabel(q)}</TextMorph>
         </span>
       </div>,
     );
@@ -1026,7 +1028,7 @@ export function Combobox(props: ComboboxProps) {
     rows.push(
       <div key="!loading" data-row="!loading" role="presentation" className="flex min-h-9 items-center gap-2.5 px-2 text-[13px] text-muted-foreground">
         <span className="size-3 rounded-full border-[1.5px] border-current border-t-transparent motion-safe:animate-spin" />
-        Searching
+        {say("Searching")}
       </div>,
     );
   else if (failed)
@@ -1038,7 +1040,7 @@ export function Combobox(props: ComboboxProps) {
           variant="ghost"
           size="sm"
           status={loading ? "pending" : "idle"}
-          labels={{ idle: "Retry", pending: "Retrying" }}
+          labels={{ idle: say("Retry"), pending: say("Retrying") }}
           onClick={() => {
             setFailed(null);
             setRetry((r) => r + 1);
@@ -1102,10 +1104,10 @@ export function Combobox(props: ComboboxProps) {
               aria-controls={listId}
               aria-autocomplete="list"
               aria-activedescendant={active ? `${uid}-o${activeIndex}` : undefined}
-              aria-label={`Search ${label.toLowerCase()}`}
+              aria-label={say("Search {label}", { label: label.toLowerCase() })}
               aria-busy={loading || undefined}
               value={query}
-              placeholder={searchPlaceholder}
+              placeholder={ownSearchPlaceholder ?? say("Search")}
               autoComplete="off"
               spellCheck={false}
               onChange={(e) => {
@@ -1162,8 +1164,8 @@ export function Combobox(props: ComboboxProps) {
                 ) : (
                   <span className="inline-flex items-baseline">
                     <NumberRoll value={selected.length} duration={600} />
-                    {max !== undefined && <span className="ml-1">of {max}</span>}
-                    <span className="ml-1">selected</span>
+                    {max !== undefined && <span className="ml-1">{say("of")} {max}</span>}
+                    <span className="ml-1">{say("selected")}</span>
                   </span>
                 )}
               </span>
@@ -1179,7 +1181,7 @@ export function Combobox(props: ComboboxProps) {
                       onClick={clear}
                       className={`inline-flex h-6 cursor-pointer items-center rounded-full px-2 font-medium transition-colors hover:bg-accent hover:text-foreground ${FOCUS}`}
                     >
-                      Clear
+                      {say("Clear")}
                     </button>
                   </span>
                 </span>
@@ -1188,7 +1190,7 @@ export function Combobox(props: ComboboxProps) {
                   onClick={() => close()}
                   className={`inline-flex h-6 cursor-pointer items-center rounded-full px-2 font-medium text-foreground transition-colors hover:bg-accent ${FOCUS}`}
                 >
-                  Done
+                  {say("Done")}
                 </button>
               </span>
             </div>
@@ -1204,12 +1206,12 @@ export function Combobox(props: ComboboxProps) {
       {clearable && !multiple && (
         <button
           type="button"
-          aria-label={`Clear ${label.toLowerCase()}`}
+          aria-label={say("Clear {label}", { label: label.toLowerCase() })}
           tabIndex={single ? 0 : -1}
           disabled={disabled || !single}
           onClick={() => {
             commit(NONE);
-            setAnnounce("Cleared");
+            setAnnounce(say("Cleared"));
             triggerRef.current?.focus({ preventScroll: true });
           }}
           className={`absolute top-1/2 flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${FOCUS} ${pill ? "right-6" : "right-8"}`}

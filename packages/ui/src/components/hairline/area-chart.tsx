@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useHairlineText } from "../hairline-text"; // patched (hairline/patch.mjs)
 import { NumberRoll } from "./number-roll";
 import { TextMorph } from "./text-morph";
 
@@ -179,6 +180,7 @@ export function AreaChart({
   ...props
 }: AreaChartProps) {
   const reduced = useReducedMotion();
+  const say = useHairlineText(); // patched (hairline/patch.mjs)
   const id = React.useId();
   const series = allSeries.slice(0, COLORS.length);
   const [ownLayout, setOwnLayout] = React.useState<AreaLayout>(defaultLayout);
@@ -318,7 +320,7 @@ export function AreaChart({
         {/* The title and its control share a row; the figures sit under both. */}
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <p className="text-[12px] text-muted-foreground @md:text-[13px]">{title}</p>
-          <div role="radiogroup" aria-label="Layout" className="relative -my-1 inline-flex shrink-0 rounded-full bg-muted p-0.5">
+          <div role="radiogroup" aria-label={say("Layout")} className="relative -my-1 inline-flex shrink-0 rounded-full bg-muted p-0.5">
             <span
               aria-hidden="true"
               className="absolute inset-y-0.5 left-0 rounded-full bg-background shadow-[0_0_0_1px_var(--border)]"
@@ -352,7 +354,7 @@ export function AreaChart({
                     selected ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  {l.label}
+                  {say(l.label)}
                 </button>
               );
             })}
@@ -382,7 +384,7 @@ export function AreaChart({
             ref={plotRef}
             role="group"
             tabIndex={0}
-            aria-label={`${title}. Use the arrow keys to read each point.`}
+            aria-label={say("{label}. Arrow keys read each point.", { label: title })}
             onKeyDown={onKeyDown}
             onBlur={() => keyboard && (setActive(null), setKeyboard(false))}
             onPointerMove={(e) => {
@@ -521,7 +523,7 @@ export function AreaChart({
           </caption>
           <thead>
             <tr>
-              <th scope="col">Point</th>
+              <th scope="col">{say("Point")}</th>
               {series.map((s) => (
                 <th key={s.id} scope="col">
                   {s.label}
