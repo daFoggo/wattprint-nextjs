@@ -2,7 +2,7 @@
 
 Dashboard và trang giới thiệu của WattPrint: Next.js 16 và React 19 trong monorepo pnpm + Turborepo, giao diện shadcn/ui và Hairline UI, đăng nhập bằng Keycloak, dữ liệu từ backend WattPrint (năm service sau cổng Envoy).
 
-- Backend: repo GitHub `wattprint-backend` (https://github.com/daFoggo/wattprint-backend), thư mục local `wattprint-fastapi`. Web cần backend đang chạy (cổng Envoy `:11093` chuyển tới account, energy, copilot, notification; Keycloak `:11095`).
+- Backend: repo GitHub `wattprint-backend` (https://github.com/daFoggo/wattprint-backend), thư mục local `wattprint-fastapi`. Web cần backend đang chạy (cổng Envoy `:21093` chuyển tới account, energy, copilot, notification; Keycloak `:21095`).
 - [Bàn giao WattPrint](docs/handoff.md): các repo và thứ tự khởi động.
 - Quy ước dự án nằm ở [docs/](docs/); mục lục ở [AGENTS.md](AGENTS.md).
 
@@ -36,7 +36,7 @@ Dashboard và trang giới thiệu của WattPrint: Next.js 16 và React 19 tron
 ### Yêu cầu
 
 - Node.js 22 (`.nvmrc`) và pnpm 11.25 (`corepack enable`; `packageManager` trong `package.json`).
-- Backend đang chạy: `docker compose up -d` trong `wattprint-fastapi` (API `:11093`, Keycloak `:11095`).
+- Backend đang chạy: `docker compose up -d` trong `wattprint-fastapi` (API `:21093`, Keycloak `:21095`).
 - Java 21 và Maven, chỉ khi build lại giao diện Keycloak (`pnpm --filter keycloak-theme build:jar`).
 
 ### Các bước
@@ -52,10 +52,10 @@ Trong `apps/dashboard/.env.local` đặt `KEYCLOAK_CLIENT_SECRET` bằng `WATTPR
 | Biến | Ý nghĩa |
 |---|---|
 | `AUTH_PROVIDER` | Phải là `keycloak` |
-| `KEYCLOAK_ISSUER` | URL realm, mặc định `http://localhost:11095/realms/wattprint`; phải trùng `iss` của token |
+| `KEYCLOAK_ISSUER` | URL realm, mặc định `http://localhost:21095/realms/wattprint`; phải trùng `iss` của token |
 | `KEYCLOAK_CLIENT_ID` | `wattprint-web` |
 | `KEYCLOAK_CLIENT_SECRET` | Bí mật của client, bắt buộc |
-| `API_BASE_URL` | Cổng Envoy của backend, mặc định `http://localhost:11093/api/v1` |
+| `API_BASE_URL` | Cổng Envoy của backend, mặc định `http://localhost:21093/api/v1` |
 | `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_LANDING_URL` | URL công khai của dashboard (`:11092`) và trang giới thiệu (`:11091`) |
 
 `apps/web/.env.local`: `NEXT_PUBLIC_APP_URL` (`:11091`), `NEXT_PUBLIC_DASHBOARD_URL` và `DASHBOARD_ORIGIN` (`:11092`).

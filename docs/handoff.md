@@ -13,7 +13,7 @@ Repo video local nằm ở `wattprint-video/`.
 ## Chạy trên máy mới
 
 1. Tạo các file môi trường từ template của từng repo. Với dashboard, giá trị `KEYCLOAK_CLIENT_SECRET` phải khớp `WATTPRINT_WEB_CLIENT_SECRET` của backend.
-2. Chạy stack FastAPI. API mặc định ở cổng 11093 và Keycloak ở cổng 11095. Làm theo README backend nếu cần nạp dữ liệu demo.
+2. Chạy stack FastAPI. API mặc định ở cổng 21093 và Keycloak ở cổng 21095. Làm theo README backend nếu cần nạp dữ liệu demo.
 3. Nếu cần Wappi hỏi đáp số liệu: text2sql là service thứ năm trong stack FastAPI ([services/text2sql](https://github.com/daFoggo/wattprint-backend/tree/main/services/text2sql#readme)). Cấu hình `TEXT2SQL_SERVICE_KEY`, `TEXT2SQL_EXPORT_KEY` và đăng ký kết nối một lần để lấy `TEXT2SQL_CONNECTION_ID` theo README đó.
 4. Chạy `pnpm install` và `pnpm dev` trong repo Next.js. Mở dashboard ở cổng 11092 hoặc trang giới thiệu ở cổng 11091.
 5. Kiểm tra theo `AGENTS.md` và README của repo vừa sửa. Xem [debt.md](debt.md) để biết các việc còn mở.

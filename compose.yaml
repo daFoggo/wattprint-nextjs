@@ -1,12 +1,12 @@
 # Production: the dashboard (11082) and the landing page (11081) behind the host's nginx, restarted with Docker.
 #   docker compose up -d --build      (build reads apps/*/.env.local; never set EXPOSE_TESTING_API here)
 # Host network: `next start -H localhost` keeps next-intl's / → /vi rewrite internal (a 127.0.0.1 or 0.0.0.0 host
-# answered it with a redirect loop), and the API (localhost:11093) and Keycloak are reached as from the host.
+# answered it with a redirect loop), and the API (localhost:21093) and Keycloak are reached as from the host.
 services:
   dashboard:
     build:
       context: .
-      network: host # the build prerenders pages that read the API (provinces) at localhost:11093
+      network: host # the build prerenders pages that read the API (provinces) at localhost:21093
       secrets: [dashboard_env, web_env]
     image: wattprint-web:latest
     container_name: wattprint-dashboard
