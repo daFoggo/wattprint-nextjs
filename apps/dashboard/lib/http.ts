@@ -67,7 +67,7 @@ export async function apiResponse(
   } catch (error) {
     throw new ApiError(
       503,
-      `Backend service unreachable (${env.API_BASE_URL}). Please verify that FastAPI backend is running on port 11093.`,
+      `Backend service unreachable (${env.API_BASE_URL}). Please verify that FastAPI backend is running on port 21093.`,
       error
     )
   }
