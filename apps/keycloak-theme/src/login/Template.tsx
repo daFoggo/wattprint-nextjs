@@ -86,7 +86,9 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
       ) : null}
       {socialProvidersNode}
       {displayInfo ? (
-        <div className="text-sm text-muted-foreground">{infoNode}</div>
+        <div className="text-sm text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">
+          {infoNode}
+        </div>
       ) : null}
     </Frame>
   )
