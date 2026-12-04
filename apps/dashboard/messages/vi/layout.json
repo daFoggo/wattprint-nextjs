@@ -20,6 +20,7 @@
   "accountLabel": "Tài khoản: {name} [{role}]",
   "theme": "Giao diện",
   "toggleSidebar": "Ẩn/hiện thanh bên",
+  "breadcrumb": "Đường dẫn trang",
   "resizeSheet": "Đổi kích thước bảng",
   "close": "Đóng",
   "overview": {

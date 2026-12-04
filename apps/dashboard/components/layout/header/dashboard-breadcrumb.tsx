@@ -1,6 +1,7 @@
 "use client"
 
 import { Fragment } from "react"
+import { useTranslations } from "next-intl"
 import { Link } from "@/i18n/navigation"
 import { usePathname } from "@/i18n/navigation"
 
@@ -29,13 +30,14 @@ export function DashboardBreadcrumb({
   names?: Record<string, string>
 }) {
   const pathname = usePathname()
+  const t = useTranslations("layout")
   const navLabel = useNavLabel()
   const crumbs = breadcrumbTrail(pathname, scopes, names).map((crumb) => ({
     ...crumb,
     label: navLabel(crumb.label),
   }))
   return (
-    <Breadcrumb className="min-w-0">
+    <Breadcrumb aria-label={t("breadcrumb")} className="min-w-0">
       <BreadcrumbList className="flex-nowrap text-sm">
         {crumbs.map((crumb, index) => {
           if (index === crumbs.length - 1) {

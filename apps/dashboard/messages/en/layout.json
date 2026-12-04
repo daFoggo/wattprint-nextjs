@@ -20,6 +20,7 @@
   "accountLabel": "Account: {name} [{role}]",
   "theme": "Theme",
   "toggleSidebar": "Toggle sidebar",
+  "breadcrumb": "Breadcrumb",
   "resizeSheet": "Resize sheet",
   "close": "Close",
   "overview": {
