@@ -57,7 +57,7 @@ export async function fetchInvoices(token: string) {
 ```
 
 The backend contract comes from its OpenAPI
-(`/openapi.json`), never from guessing endpoints.
+(the OpenAPI export (`wattprint-fastapi/services/core/scripts/export_openapi.py`; the gateway does not serve `/openapi.json`)), never from guessing endpoints.
 
 ## 3. Queries: cache, authorize, tag
 
