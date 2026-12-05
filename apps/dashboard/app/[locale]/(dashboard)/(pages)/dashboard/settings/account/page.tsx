@@ -93,7 +93,7 @@ async function Account({
         <div className="flex flex-wrap items-center gap-2">
           {guest ? null : change("profile", t("profile.edit"))}
           <div>
-            <SignOutButton action={signOutAction} />
+            <SignOutButton action={signOutAction} variant="secondary" />
           </div>
         </div>
       </section>

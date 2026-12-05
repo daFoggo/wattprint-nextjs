@@ -19,7 +19,7 @@ const POINTS = [
 /**
  * The dashboard's sign-in frame (apps/dashboard/app/[locale]/(auth)/_components/auth-frame.tsx), rebuilt for Keycloak's
  * pages so leaving the app for the email form keeps the same layout: a rail with the pitch from lg, the form column.
- * No theme toggle: Keycloak is another origin, so the app's choice can't be read; it stays dark, the app's default.
+ * No theme toggle: Keycloak is another origin, so the app's choice can't be read; it stays dark, the app's default (mobile: see main.tsx).
  */
 export function Frame({
   i18n,
@@ -45,7 +45,7 @@ export function Frame({
   return (
     <div className="grid min-h-svh grid-cols-1 bg-background text-foreground lg:grid-cols-12">
       {/* The same rail as the dashboard's sign-in: forest plate, pitch, three points, a real capture framed by the
-          forest like the landing hero. Dark only, like the rest of this theme. */}
+          forest like the landing hero. The capture follows the theme (light only for the mobile client). */}
       <aside className="hidden lg:sticky lg:top-0 lg:col-span-6 lg:flex lg:h-svh lg:flex-col xl:col-span-7">
         <div className="flex flex-1 flex-col overflow-hidden bg-brand-field px-12 text-brand-field-foreground">
           <div className="flex h-24 shrink-0 items-center">
@@ -75,11 +75,18 @@ export function Frame({
           </div>
           <div className="mt-12 min-h-0 flex-1 overflow-hidden rounded-t-2xl">
             <img
+              src={`${import.meta.env.BASE_URL}auth/overview-light.webp`}
+              alt={msgStr("railShotAlt")}
+              width={2880}
+              height={1800}
+              className="block size-full object-cover object-left-top dark:hidden"
+            />
+            <img
               src={`${import.meta.env.BASE_URL}auth/overview-dark.webp`}
               alt={msgStr("railShotAlt")}
               width={2880}
               height={1800}
-              className="size-full object-cover object-left-top"
+              className="hidden size-full object-cover object-left-top dark:block"
             />
           </div>
         </div>

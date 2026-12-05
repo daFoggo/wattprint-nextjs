@@ -2,6 +2,8 @@
 
 Giao diện đăng nhập, đăng ký và đặt lại mật khẩu của Keycloak, viết bằng React (Keycloakify 11, Vite 8) và dùng chung token thiết kế với dashboard. Trang có sẵn: `Login`, `Register`, `LoginResetPassword`; có tiếng Việt (`src/login/i18n.vi.ts`).
 
+Giao diện tối; riêng client `wattprint-mobile` theo sáng/tối của máy (`src/main.tsx`). Xem thử ở dev: thêm `&client=wattprint-mobile`.
+
 ## Xem trước
 
 ```bash

@@ -28,7 +28,7 @@ export function DemoHomesDialog({
     <>
       <Button
         type="button"
-        variant="ghost"
+        variant="secondary"
         className="w-full"
         icon={<IconHome aria-hidden className="size-3.5 shrink-0" />}
         onClick={() => setOpen(true)}
