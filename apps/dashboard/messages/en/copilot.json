@@ -153,6 +153,7 @@
       "noSpeech": "Didn't hear you"
     },
     "unavailable": "Voice is not available (the service is not set up).",
+    "tooLong": "The recording is too long. Try a shorter one.",
     "suspended": "Voice is suspended until a new provider is added. You can still type to ask Wappi.",
     "failed": "Didn't catch that; try again."
   },

@@ -34,9 +34,3 @@ Deliberate scale limits stay as `shortcut:` comments in the code, each with its 
 (`services/account/account_service/services/demo.py` `_quota`), pattern-only privacy, hourly
 bill recompute, CPU
 torch index, on/off thresholds from the NILM bundle; wattprint-nextjs: the Hairline `action-receipt` type exclusion).
-
-## 2026-12-05 audit ghép nối web ↔ backend (backend, hoãn: đợt này không sửa repo backend)
-- Envoy `/api/v1/copilot` timeout 30s cắt stream speech/transcribe; sửa khi có lại nhà cung cấp voice.
-- Voice: Vercel giới hạn body 4.5 MB, route transcribe cho 10 MB; hạ MAX khi bật lại voice.
-- `ext_authz` 2s bằng tổng timeout account gọi core cho `/copilot/*`: core chậm thì 503 thay vì mức "daily" (suy luận).
-- Xoá lịch sử chạy đồng bộ, Envoy cho 15s: nhà lớn có thể 504 (suy đoán).
