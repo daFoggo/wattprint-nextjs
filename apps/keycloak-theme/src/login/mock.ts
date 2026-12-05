@@ -13,13 +13,14 @@ const { getKcContextMock } = createGetKcContextMock({
   overridesPerPage: {},
 })
 
-/** Dev-only preview data (`pnpm dev`): ?page=<pageId>&lang=vi|en&error=1. */
+/** Dev-only preview data (`pnpm dev`): ?page=<pageId>&lang=vi|en&error=1&client=wattprint-mobile. */
 export function mockKcContext(params: URLSearchParams): KcContext {
   const pageId = (params.get("page") ?? "login.ftl") as KcContext["pageId"]
   const lang = params.get("lang") ?? "vi"
   return getKcContextMock({
     pageId,
     overrides: {
+      client: { clientId: params.get("client") ?? "wattprint-web" },
       locale: {
         currentLanguageTag: lang,
         supported: [
