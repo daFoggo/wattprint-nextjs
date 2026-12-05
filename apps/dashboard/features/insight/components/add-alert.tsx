@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { Suspense, use, useState, useTransition } from "react"
 import {
   IconBolt,
   IconCalendarDollar,
@@ -14,6 +14,7 @@ import {
 import { useLocale, useTranslations } from "next-intl"
 
 import { Alert } from "@workspace/ui/components/hairline/alert"
+import { Skeleton } from "@workspace/ui/components/hairline/skeleton"
 import { PendingButton } from "@/components/shared/pending-button"
 import { IntentButton } from "@/components/shared/intent-button"
 import { PillSelect } from "@workspace/ui/components/hairline/pill-select"
@@ -57,7 +58,7 @@ export type AlertDevice = {
   name: string
   type: string
   /** The longest run of each day this month (minutes), for the run-length preview. */
-  longest: number[]
+  longest: Promise<number[]>
   /** kWh of each of the last 7 days, for how often it ran. */
   week: number[]
 }
@@ -219,10 +220,7 @@ function Sentence({
   const [pending, startSaving] = useTransition()
   const device = devices.find((d) => d.id === deviceId)
   const isDevice = template.group === "device"
-  const preview =
-    template.key === "device_run_min"
-      ? previewCount(device?.longest ?? [], value)
-      : previewCount(template.history, value)
+  const preview = previewCount(template.history, value)
   const ran = device?.week.filter((kwh) => kwh > 0).length ?? 0
 
   const onSave = () =>
@@ -318,16 +316,20 @@ function Sentence({
           </p>
         ) : null}
         <p className="text-sm text-muted-foreground">
-          {template.key === "device_on" || template.key === "device_off"
-            ? t("ran", { device: device?.name ?? "", count: ran })
-            : preview === null
-              ? t("noPreview")
-              : t("preview", {
-                  period: t(
-                    `period.${template.key as LevelKey | "device_run_min"}`
-                  ),
-                  count: preview,
-                })}
+          {template.key === "device_run_min" && device ? (
+            <Suspense fallback={<Skeleton width={168} height={16} />}>
+              <RunPreview longest={device.longest} value={value} />
+            </Suspense>
+          ) : template.key === "device_on" || template.key === "device_off" ? (
+            t("ran", { device: device?.name ?? "", count: ran })
+          ) : preview === null ? (
+            t("noPreview")
+          ) : (
+            t("preview", {
+              period: t(`period.${template.key as LevelKey}`),
+              count: preview,
+            })
+          )}
         </p>
       </div>
       {isDevice ? null : (
@@ -353,4 +355,18 @@ function Sentence({
       </div>
     </>
   )
+}
+
+function RunPreview({
+  longest,
+  value,
+}: {
+  longest: Promise<number[]>
+  value: number
+}) {
+  const t = useTranslations("insight.add")
+  const count = previewCount(use(longest), value)
+  return count === null
+    ? t("noPreview")
+    : t("preview", { period: t("period.device_run_min"), count })
 }

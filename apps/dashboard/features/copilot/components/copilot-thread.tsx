@@ -19,7 +19,6 @@ import { IntentButton } from "@/components/shared/intent-button"
 import { ChatScroll } from "@workspace/ui/components/hairline/chat-scroll"
 import { EmptyState as HairlineEmptyState } from "@workspace/ui/components/hairline/empty-state"
 import { INTERACTION_FOCUS } from "@workspace/ui/components/hairline/motion"
-import { Skeleton } from "@workspace/ui/components/hairline/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 
 import {
@@ -37,6 +36,7 @@ type Topic =
 import { CopilotComposer } from "./copilot-composer"
 import { AssistantMessageView, UserMessage } from "./copilot-message"
 import { useCopilot } from "./copilot-provider"
+import { ThreadSkeleton } from "./copilot-skeleton"
 import { VoiceMode } from "./voice-mode"
 import { MOODS } from "../moods"
 import { WappiAvatar } from "./wappi-avatar"
@@ -149,46 +149,6 @@ function EmptyState({ page, wide }: { page?: Page; wide: boolean }) {
             ))}
           </div>
         </section>
-      </div>
-    </div>
-  )
-}
-
-/** Sized placeholder while consents are being read: no start screen or composer until we know whether Wappi is agreed. */
-function ThreadSkeleton({ wide }: { wide: boolean }) {
-  const t = useTranslations("copilot")
-  const column = cn("mx-auto w-full px-4", wide && "max-w-3xl")
-  return (
-    <div
-      role="status"
-      aria-busy="true"
-      className="flex min-h-0 flex-1 flex-col"
-    >
-      <span className="sr-only">{t("loading")}</span>
-      <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <div
-          className={cn(
-            "mx-auto flex w-full flex-1 flex-col justify-center gap-8 px-4 py-8",
-            wide && "max-w-3xl"
-          )}
-        >
-          <div className={cn("flex flex-col gap-3", wide && "items-center")}>
-            <Skeleton shape="circle" width={56} height={56} />
-            <Skeleton width="55%" height={24} />
-            <Skeleton width="80%" height={14} />
-          </div>
-          <div className={cn("grid gap-2", wide && "sm:grid-cols-2")}>
-            {Array.from({ length: 4 }, (_, i) => (
-              <Skeleton key={i} shape="block" height={56} />
-            ))}
-          </div>
-        </div>
-      </div>
-      <div className={cn(column, "flex shrink-0 flex-col gap-2 pb-2")}>
-        <Skeleton shape="block" height={96} />
-        <div className="flex justify-center">
-          <Skeleton width="45%" height={10} />
-        </div>
       </div>
     </div>
   )

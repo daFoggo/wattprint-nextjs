@@ -33,6 +33,11 @@ const device = {
   week_kwh: [],
 }
 const fetchDevices = vi.fn(async () => [device])
+const fetchDevice = vi.fn(async () => device)
+const fetchOverview = vi.fn(async () => ({
+  live: null,
+  today: { kwh: 3, typical_kwh: null },
+}))
 // A member who sees days only (R4.3).
 const refuse = () => {
   throw new ApiError(403, "no", { code: "detail_restricted" })
@@ -41,27 +46,71 @@ const fetchSeries = vi.fn(async (): Promise<unknown[]> => refuse())
 const fetchExpected = vi.fn(async (): Promise<unknown[]> => refuse())
 let detail = "daily"
 vi.mock("../server", () => ({
-  fetchOverview: async () => ({
-    live: null,
-    today: { kwh: 3, typical_kwh: null },
-  }),
+  fetchOverview: () => fetchOverview(),
   fetchDetail: async () => detail,
   fetchSeries: () => fetchSeries(),
   fetchExpected: () => fetchExpected(),
   fetchActivity: async () => refuse(),
   fetchDevices: () => fetchDevices(),
-  fetchDevice: async () => device,
+  fetchDevice: () => fetchDevice(),
 }))
 
 const { getActivity, getDashboard, getDevice, getDevices, getPower } =
   await import("../queries")
 
 describe("getDevice", () => {
-  it("reuses the request's device list read for the same bill", async () => {
-    await getDevices(500_000)
-    const d = await getDevice(device.id, 500_000)
+  it("shares the list and detail reads across billing variants", async () => {
+    await getDevices()
+    const plain = await getDevice(device.id)
+    const [list, priced] = await Promise.all([
+      getDevices(500_000),
+      getDevice(device.id, 500_000),
+    ])
     expect(fetchDevices).toHaveBeenCalledTimes(1)
-    expect(d?.month_amount).toBe(500_000) // the whole bill on its one device
+    expect(fetchDevice).toHaveBeenCalledTimes(1)
+    expect(plain?.month_amount).toBe(5400)
+    expect(list?.[0]?.month_amount).toBe(500_000)
+    expect(priced?.month_amount).toBe(500_000)
+  })
+
+  it("can read an unpriced detail without loading the device list or meter", async () => {
+    vi.resetModules()
+    fetchDevices.mockClear()
+    fetchOverview.mockClear()
+    const { getDevice } = await import("../queries")
+    expect((await getDevice(device.id))?.id).toBe(device.id)
+    expect(fetchDevices).not.toHaveBeenCalled()
+    expect(fetchOverview).not.toHaveBeenCalled()
+  })
+
+  it("reads device rows while billing is pending without loading the meter", async () => {
+    vi.resetModules()
+    fetchDevices.mockClear()
+    fetchOverview.mockClear()
+    const { getDevices } = await import("../queries")
+    let resolveBill!: (amount: number) => void
+    const bill = new Promise<number>((resolve) => {
+      resolveBill = resolve
+    })
+    const rows = getDevices(bill)
+    try {
+      await vi.waitFor(() => expect(fetchDevices).toHaveBeenCalledTimes(1))
+      expect(fetchOverview).not.toHaveBeenCalled()
+    } finally {
+      resolveBill(500_000)
+    }
+    expect((await rows)?.[0]?.month_amount).toBe(500_000)
+  })
+
+  it("returns null for the backend's missing home response", async () => {
+    vi.resetModules()
+    const { ApiError } = await import("@/lib/errors")
+    const noHome = new ApiError(404, "no home", { code: "home_not_found" })
+    fetchDevices.mockRejectedValueOnce(noHome)
+    fetchDevice.mockRejectedValueOnce(noHome)
+    const { getDevice, getDevices } = await import("../queries")
+    await expect(getDevices()).resolves.toBeNull()
+    await expect(getDevice(device.id)).resolves.toBeNull()
   })
 })
 

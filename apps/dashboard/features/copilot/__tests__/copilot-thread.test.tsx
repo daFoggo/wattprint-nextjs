@@ -7,7 +7,8 @@ const copilotState = vi.hoisted(() => ({
   reaction: undefined,
   threads: [],
   loaded: false,
-  consents: undefined as Partial<Record<"wappi" | "voice", boolean>> | undefined,
+  consents: undefined as
+    Partial<Record<"wappi" | "voice", boolean>> | undefined,
   consentsFailed: false,
   send: vi.fn(),
   stop: vi.fn(),

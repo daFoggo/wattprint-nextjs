@@ -15,9 +15,6 @@ import { DASHBOARD_PATH } from "@/config/routes"
 
 import {
   deleteConversationsAction,
-  listConsentsAction,
-  listConversationsAction,
-  loadConversationAction,
   rateAnswerAction,
   setConsentAction,
   updateConversationAction,
@@ -114,10 +111,23 @@ async function codeOf(res: Response) {
   return body?.code ?? "error"
 }
 
+/** Reads JSON from an internal copilot GET Route Handler; rejects on HTTP errors or expired-session redirects. */
+async function readJson<T>(url: string): Promise<T> {
+  const res = await fetch(url, {
+    cache: "no-store",
+    redirect: "manual",
+  })
+  if (!res.ok || res.type === "opaqueredirect") {
+    throw new Error(`Read failed (${url}): ${res.status || "redirect"}`)
+  }
+  return (await res.json()) as T
+}
+
 /**
  * Wappi's conversations, shared by the side panel, the full page and their triggers (one provider in the dashboard
  * layout, so a chat continues when the panel expands into the page). Answers stream from the backend through
- * /api/copilot/chat; history, names and pins are Server Actions.
+ * /api/copilot/chat; on-demand reads use GET /api/copilot/* Route Handlers; names, pins, ratings and consent writes
+ * are Server Actions.
  */
 export function CopilotProvider({ children }: { children: React.ReactNode }) {
   const locale = useLocale()
@@ -159,7 +169,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
   const loadThreads = useCallback(() => {
     if (loadingRef.current) return
     loadingRef.current = true
-    listConversationsAction()
+    readJson<Thread[]>("/api/copilot/conversations")
       .then((list) => {
         // Keep what this session already holds (a conversation open or just asked).
         setThreads((held) => [
@@ -188,7 +198,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
     if (consentsRef.current) return
     consentsRef.current = true
     setConsentsFailed(false)
-    listConsentsAction()
+    readJson<{ purpose: Purpose; granted: boolean }[]>("/api/copilot/consents")
       .then((list) => {
         const read: Consents = Object.fromEntries(
           list.map((c) => [c.purpose, c.granted])
@@ -363,10 +373,10 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
       const th = threads.find((t) => t.id === threadId)
       if (threadId && !th?.messages) {
         setThread(threadId, { failed: false })
-        loadConversationAction(threadId)
-          .then((messages: Message[]) =>
-            setThread(threadId, { messages, failed: false })
-          )
+        readJson<Message[]>(
+          `/api/copilot/conversations/${encodeURIComponent(threadId)}`
+        )
+          .then((messages) => setThread(threadId, { messages, failed: false }))
           .catch((error) => {
             console.error(error)
             setThread(threadId, { failed: true })

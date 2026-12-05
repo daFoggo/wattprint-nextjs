@@ -30,12 +30,39 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") }
 }
 
+async function planDeviceDetails(): PlanData["deviceDetails"] {
+  const [bill, plan] = await Promise.all([getCurrentBill(), getPlan()])
+  if (!bill || !plan) return {}
+  const ids = new Set(
+    plan.actions.flatMap((a) => (a.device_id ? [a.device_id] : []))
+  )
+  const details = await Promise.all([...ids].map((id) => getDevice(id)))
+  return Object.fromEntries(
+    details.flatMap((d) =>
+      d
+        ? [
+            [
+              d.id,
+              {
+                type: d.type,
+                days: d.days.map(({ date, kwh }) => ({ date, kwh })),
+              },
+            ],
+          ]
+        : []
+    )
+  )
+}
+
 /**
  * Composes the plan's inputs from billing (tiers, the cycle's forecast, priced device advice), energy (background
  * load, the devices' days) and the plan's own backend (the running plan with its frozen days, and the basis a new
  * one would be measured against).
  */
 async function Content() {
+  const deviceDetails = planDeviceDetails()
+  // The comparison panels get the original rejection if the plan can render.
+  void deviceDetails.catch(() => {})
   const [bill, forecast, devices, dashboard, basis, plan, t, advice] =
     await Promise.all([
       getCurrentBill(),
@@ -62,12 +89,6 @@ async function Content() {
     )
   }
   const advised = (devices?.devices ?? []).filter((d) => d.advice.length)
-  // The planned devices too: their advice may be gone once the plan works, their days are still needed.
-  const ids = new Set([
-    ...advised.map((d) => d.device_id),
-    ...(plan?.actions.flatMap((a) => (a.device_id ? [a.device_id] : [])) ?? []),
-  ])
-  const details = await Promise.all([...ids].map((id) => getDevice(id)))
   const today = localDate(dashboard.now)
   const data: PlanData = {
     today,
@@ -101,14 +122,7 @@ async function Content() {
         baseline: d.explain?.usual_kwh_day ?? null,
       }))
     ),
-    deviceTypes: Object.fromEntries(
-      details.flatMap((d) => (d ? [[d.id, d.type]] : []))
-    ),
-    deviceDays: Object.fromEntries(
-      details.flatMap((d) =>
-        d ? [[d.id, d.days.map(({ date, kwh }) => ({ date, kwh }))]] : []
-      )
-    ),
+    deviceDetails,
   }
   return <SavingsPlan data={data} plan={plan} />
 }

@@ -23,6 +23,7 @@ export default getRequestConfig(async ({ locale, requestLocale }) => {
     locale,
     // Homes are in Vietnam: one zone keeps server and browser dates identical (no hydration mismatch).
     timeZone: "Asia/Ho_Chi_Minh",
+    // Full catalog for Server Components; NextIntlClientProvider in layouts picks only client namespaces (i18n/client-messages.ts).
     messages: (await import(`../messages/${locale}.ts`)).default,
   }
 })

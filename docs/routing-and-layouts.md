@@ -293,17 +293,13 @@ Adding a scope is four steps:
 **Breadcrumb.** `breadcrumbTrail(pathname, scopes, names = {})` returns `Crumb[]` (`label`, optional `icon`, `href`, `options`). Pages read
 like the path (`dashboard / invoices`); the last crumb is the page, named by the matching nav link. To show a name instead of an
 id (`Acme` instead of `42`), pass it in `names` and build that scope's crumbs from it; a crumb with `options`
-renders as a `DropdownMenu` (`CrumbMenu`) that jumps to a sibling (another customer). The server loads only the names for the
-ids in the URL and passes them down, so the client never receives the full dataset:
+renders as a `DropdownMenu` (`CrumbMenu`) that jumps to a sibling (another customer).
 
-```tsx
-// app/(dashboard)/_components/crumbs.tsx (Server Component, streamed in <Suspense fallback={null}>)
-export async function DashboardCrumbs() {
-  await requirePermission("account:view")
-  const customers = await getCustomerNames() // from a cached query shared with the pages
-  return <DashboardBreadcrumb scopes={NAV_SCOPES} names={{ customers }} />
-}
-```
+The dashboard's `@crumbs` slot matches pages in the main column. Ordinary slot pages use the shared default
+with navigation labels and translations. Keep these matches so client navigation from a detail page resets
+the slot. A device or past-plan detail match reads its ID under a sized `Suspense` fallback. It shares the page's
+request-scoped query and passes only the name or date range to the breadcrumb. The detail page's previous
+and next controls load their sibling list independently.
 
 **Gate layout.** The scope layout renders a gate **next to** `children`, not around them. The gate awaits `params` inside
 `<Suspense>` and calls `notFound()` for an unknown id, so the existence check runs in parallel with the page's reads instead of

@@ -7,7 +7,7 @@ import { PageHead } from "@/components/layout/page-head"
 import { DeviceList } from "@/features/energy/components/device-list"
 import { DeviceListSkeleton } from "@/features/energy/components/skeletons"
 import { getCurrentBill } from "@/features/billing/queries"
-import { getDashboard, getDevices } from "@/features/energy/queries"
+import { getDevices } from "@/features/energy/queries"
 
 import { NoHome } from "../../../_components/no-home"
 
@@ -18,9 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Every device; without a home there is nothing to list. */
 async function Devices() {
-  void getDashboard() // the meter, alongside the bill
-  const bill = await getCurrentBill()
-  const devices = await getDevices(bill?.amount_total)
+  const devices = await getDevices(
+    getCurrentBill().then((bill) => bill?.amount_total)
+  )
   if (!devices) return <NoHome />
   return <DeviceList devices={devices} />
 }

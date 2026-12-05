@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { NextIntlClientProvider } from "next-intl"
-import { getLocale, getTranslations } from "next-intl/server"
+import { getLocale, getMessages, getTranslations } from "next-intl/server"
 import { locale } from "next/root-params"
 
 import "@workspace/ui/globals.css"
@@ -11,6 +11,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { HairlineTextProvider } from "@workspace/ui/components/hairline-text"
 import { hairlineMessages } from "@workspace/ui/lib/hairline-messages"
 import { fontClassName, fontStyle } from "@workspace/ui/lib/fonts"
+import { pickMessages, ROOT_CLIENT_NAMESPACES } from "@/i18n/client-messages"
 import { routing } from "@/i18n/routing"
 import { publicEnv } from "@/lib/env.public"
 
@@ -44,7 +45,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const lang = await locale()
+  const [lang, messages] = await Promise.all([locale(), getMessages()])
   return (
     <html
       lang={lang}
@@ -53,7 +54,9 @@ export default async function RootLayout({
       className={cn("antialiased", "font-sans", fontClassName)}
     >
       <body>
-        <NextIntlClientProvider>
+        <NextIntlClientProvider
+          messages={pickMessages(messages, ROOT_CLIENT_NAMESPACES)}
+        >
           <HairlineTextProvider messages={hairlineMessages[lang] ?? {}}>
             <ThemeProvider>
               {children}

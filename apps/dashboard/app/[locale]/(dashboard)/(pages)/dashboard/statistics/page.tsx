@@ -23,7 +23,12 @@ import { RoomSpending } from "@/features/energy/components/room-spending"
 import { Standby } from "@/features/energy/components/standby"
 import { UsageCompare } from "@/features/energy/components/usage-compare"
 import { localDate } from "@/features/energy/days"
-import { getDashboard, getDevices, getPower } from "@/features/energy/queries"
+import {
+  getDashboard,
+  getDevices,
+  getMeterStatus,
+  getPower,
+} from "@/features/energy/queries"
 import { PeerCompare } from "@/features/insight/components/peer-compare"
 import { getCohort } from "@/features/insight/queries"
 
@@ -35,8 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Each tile reads what it needs (React.cache makes each source one read per request) behind its own boundary, so a
-// slow source (the power ranges, the cohort) holds up only its tile (the rooms tile also waits for the device
-// forecasts, to know whether it has the row to itself). Without a home `Groups` shows NoHome once.
+// slow source (the power ranges, the cohort) holds up only its tile. Without a home `Groups` shows NoHome once.
 // Every tile is a direct child of its group's grid (Suspense adds no box), so a row stretches its tiles to one
 // height; a tile whose partner in the row will not render takes the whole row (`alone`), leaving no half-empty row.
 
@@ -78,19 +82,10 @@ async function Forecast({ className }: Props) {
   )
 }
 
-/**
- * This cycle's cost by device; each device's forecast to the cycle's end rides along (marks, a hover card). A failed
- * forecast read throws here, as its own tile did; none yet (before a bill forecast) leaves the rows plain.
- */
-async function Rooms({ className }: Props) {
-  void getDashboard() // the meter, alongside the bill
-  const [bill, forecasts] = await Promise.all([
-    getCurrentBill(),
-    getDeviceForecasts(),
-  ])
-  const devices = await getDevices(bill?.amount_total)
-  if (!devices) return null
-  const extras = Object.fromEntries(
+/** Forecast marks and hover cards stream separately from the cost rows. */
+async function roomExtras() {
+  const forecasts = await getDeviceForecasts()
+  return Object.fromEntries(
     (forecasts?.devices ?? []).map((d) => [
       d.device_id,
       {
@@ -105,10 +100,19 @@ async function Rooms({ className }: Props) {
       },
     ])
   )
+}
+
+async function Rooms({ className }: Props) {
+  const current = getCurrentBill()
+  const [bill, devices] = await Promise.all([
+    current,
+    getDevices(current.then((bill) => bill?.amount_total)),
+  ])
+  if (!devices) return null
   return (
     <RoomSpending
       devices={devices}
-      extras={extras}
+      extras={roomExtras()}
       // Forecast is its partner: without a tariff it does not render.
       className={bill ? className : "lg:col-span-12"}
     />
@@ -241,9 +245,9 @@ function Group({
   )
 }
 
-/** One line saying why blocks are missing for a member who sees days only. `Groups` has awaited the same read. */
+/** One line saying why blocks are missing for a member who sees days only. */
 async function ByDay() {
-  const data = await getDashboard()
+  const data = await getMeterStatus()
   return data?.byDay ? <ByDayNote /> : null
 }
 
@@ -256,11 +260,14 @@ async function Groups({ children }: { children: React.ReactNode }) {
     getPower,
     getCurrentBill,
     getBillHistory,
+    getForecast,
+    getDevices,
     getDeviceForecasts,
     getCohort,
+    getDashboard,
   ])
     read().catch(() => null)
-  const data = await getDashboard()
+  const data = await getMeterStatus()
   return data ? children : <NoHome />
 }
 

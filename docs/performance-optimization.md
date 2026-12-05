@@ -42,6 +42,8 @@ const InteractiveChart = dynamic(
 > [!IMPORTANT]
 > The `{ ssr: false }` option is **only valid inside Client Components**. If called inside a Server Component, Next.js throws a build error (`DOCS/02-guides/lazy-loading.md`).
 
+In `apps/dashboard`, the closed Wappi side panel (`features/copilot/components/copilot-panel.tsx`) uses this pattern to dynamically import `CopilotPanelBody` (`copilot-panel-body.tsx`, which owns `ConversationCard` and `CopilotThread`) on first open with `CopilotPanelSkeleton`, keeping `CopilotProvider` state and the `Cmd/Ctrl+J` shortcut active while excluding thread/widget/voice chunks from closed dashboard routes. Its on-demand client reads (`GET /api/copilot/conversations`, `GET /api/copilot/consents`, `GET /api/copilot/conversations/[id]`) use authenticated GET Route Handlers rather than Server Actions (which serialize one-at-a-time, `docs/data-fetching.md §8.1`) or eager `DashboardLayout` server fetches (which would run on every signed-in page even when Wappi stays closed).
+
 ### 1.2 Interaction-Based Dynamic Library Imports
 Do not import large utilities (Excel exporters, PDF generators, fuzzy search) at the top of a file. Import them dynamically **inside the user interaction handler**:
 

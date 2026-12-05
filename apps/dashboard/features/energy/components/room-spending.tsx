@@ -2,7 +2,7 @@
 
 import { IconChevronRight } from "@tabler/icons-react"
 import { useLocale, useTranslations } from "next-intl"
-import { useState } from "react"
+import { Suspense, use, useState, type ReactElement } from "react"
 
 import { HoverCard } from "@workspace/ui/components/hairline/hover-card"
 import { SpendingRing } from "@workspace/ui/components/hairline/spending-ring"
@@ -44,7 +44,7 @@ export function RoomSpending({
   className,
 }: {
   devices: Device[]
-  extras?: Record<string, DeviceExtra>
+  extras: Promise<Record<string, DeviceExtra>>
   className?: string
 }) {
   const t = useTranslations("energy.roomSpending")
@@ -88,7 +88,6 @@ export function RoomSpending({
         />
         <ul className="flex min-w-0 flex-col">
           {rows.map((c) => {
-            const extra = extras?.[c.id]
             const link = (
               <Link
                 href={`${DEVICES_PATH}/${encodeURIComponent(c.id)}`}
@@ -122,23 +121,15 @@ export function RoomSpending({
                       className="size-4 text-muted-foreground"
                     />
                   </button>
-                ) : extra ? (
-                  <HoverCard
-                    content={
-                      <div className="flex flex-col gap-3">
-                        <p className="text-sm text-muted-foreground">
-                          {c.label}
-                        </p>
-                        {extra.card}
-                      </div>
-                    }
-                  >
-                    {link}
-                  </HoverCard>
+                ) : types.has(c.id) ? (
+                  <Suspense fallback={link}>
+                    <ForecastLink id={c.id} label={c.label} extras={extras}>
+                      {link}
+                    </ForecastLink>
+                  </Suspense>
                 ) : (
                   link
                 )}
-                {extra?.marks}
                 <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
                   {pct.format(total ? c.value / total : 0)}
                 </span>
@@ -151,5 +142,35 @@ export function RoomSpending({
         </ul>
       </div>
     </Tile>
+  )
+}
+
+function ForecastLink({
+  id,
+  label,
+  extras,
+  children,
+}: {
+  id: string
+  label: string
+  extras: Promise<Record<string, DeviceExtra>>
+  children: ReactElement<{ "aria-describedby"?: string }>
+}) {
+  const extra = use(extras)[id]
+  if (!extra) return children
+  return (
+    <>
+      <HoverCard
+        content={
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-muted-foreground">{label}</p>
+            {extra.card}
+          </div>
+        }
+      >
+        {children}
+      </HoverCard>
+      {extra.marks}
+    </>
   )
 }

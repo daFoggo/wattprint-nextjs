@@ -63,6 +63,14 @@ const getOverview = cache(async () => {
   }
 })
 
+/** The overview tiles only need the current reading's presence and access level. */
+export const getMeterStatus = cache(async () => {
+  const overview = await getOverview()
+  if (!overview) return null
+  const { byDay, live, now } = overview
+  return { byDay, latest: live?.ts ?? null, now }
+})
+
 /** The newest reading's time, today against its usual, and per local day (90 days) the energy and the lowest draw. */
 export const getDashboard = cache(async () => {
   const overview = await getOverview()
@@ -203,49 +211,73 @@ function pricePerKwh(devices: { month_kwh: number }[], bill?: number) {
   return bill !== undefined && total > 0 ? bill / total : PRICE
 }
 
-/**
- * Every device in the home with its state now. With `bill` (this cycle's amount so far, VND) each device gets its
- * share of it by kWh, so the devices add up to the bill on the page; without it they are priced at an average rate.
- * Null without a home.
- */
-export const getDevices = cache(async (bill?: number) => {
-  const overview = await getOverview()
-  if (!overview) return null
-  const rows = await fetchDevices(overview.accessToken)
-  const price = pricePerKwh(rows, bill)
-  return rows.map((d) => ({
-    ...d,
-    watts: d.watts === null ? null : Math.round(d.watts), // NILM estimates carry decimals no one reads
-    // The sparkline's screen-reader summary prints raw values, ignoring its `format`.
-    week_kwh: d.week_kwh.map((v) => Math.round(v * 100) / 100),
-    month_amount: d.month_kwh * price,
-  }))
+const getDeviceRows = cache(async () => {
+  const { accessToken } = await requirePermission("account:view")
+  return fetchDevices(accessToken).catch(missingHome)
 })
 
-/** One device's page, priced like `getDevices`; null when the home has no such device (or there is no home). */
-export const getDevice = cache(async (id: string, bill?: number) => {
-  const overview = await getOverview()
-  if (!overview || !z.uuid().safeParse(id).success) return null
-  const [d, all, tip] = await Promise.all([
-    fetchDevice(overview.accessToken, id),
-    getDevices(bill), // the same read as the list's, once per request
+function missingHome(error: unknown) {
+  if (isNoHome(error)) return null
+  throw error
+}
+
+/** Every device in the home, priced at its share of the bill or an average rate. Null without a home. */
+export const getDevices = cache(
+  async (bill?: number | Promise<number | undefined>) => {
+    const [rows, amount] = await Promise.all([getDeviceRows(), bill])
+    if (!rows) return null
+    const price = pricePerKwh(rows, amount)
+    return rows.map((d) => ({
+      ...d,
+      watts: d.watts === null ? null : Math.round(d.watts), // NILM estimates carry decimals no one reads
+      // The sparkline's screen-reader summary prints raw values, ignoring its `format`.
+      week_kwh: d.week_kwh.map((v) => Math.round(v * 100) / 100),
+      month_amount: d.month_kwh * price,
+    }))
+  }
+)
+
+const getDeviceReading = cache(async (id: string) => {
+  const { accessToken } = await requirePermission("account:view")
+  if (!z.uuid().safeParse(id).success) return null
+  const [d, tip] = await Promise.all([
+    fetchDevice(accessToken, id).catch(missingHome),
     tips(),
   ])
   if (!d) return null
-  const price = pricePerKwh(all ?? [], bill)
-  const today = localDate(overview.now)
-  const elapsed = (overview.now - dateStart(`${today.slice(0, 8)}01`)) / DAY
+  await io()
+  const now = Date.now()
+  const today = localDate(now)
+  const elapsed = (now - dateStart(`${today.slice(0, 8)}01`)) / DAY
   return {
     ...d,
     tip: tip(d),
     watts: d.watts === null ? null : Math.round(d.watts),
     avg_on_w: Math.round(d.avg_on_w),
     peak_w: Math.round(d.peak_w),
-    month_amount: d.month_kwh * price,
-    // This month's pace over a whole year.
-    year_amount: elapsed > 0 ? (d.month_kwh / elapsed) * 365 * price : 0,
+    elapsed,
   }
 })
+
+/** One device's page, priced like `getDevices`; null when the home has no such device (or there is no home). */
+export const getDevice = cache(
+  async (id: string, bill?: number | Promise<number | undefined>) => {
+    const [reading, rows, amount] = await Promise.all([
+      getDeviceReading(id),
+      bill === undefined ? null : getDeviceRows(),
+      bill,
+    ])
+    if (!reading) return null
+    const { elapsed, ...d } = reading
+    const price = pricePerKwh(rows ?? [], amount)
+    return {
+      ...d,
+      month_amount: d.month_kwh * price,
+      // This month's pace over a whole year.
+      year_amount: elapsed > 0 ? (d.month_kwh / elapsed) * 365 * price : 0,
+    }
+  }
+)
 
 /** The last 24 hours' runs of the devices shown on the timeline, oldest first. Null without a home. */
 export const getActivity = cache(async () => {

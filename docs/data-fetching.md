@@ -110,13 +110,20 @@ token (`session.calendar`), and a not-found check can run alongside the reads it
 **Preload** when a known input is available before other blocking work: call the read without `await` (`void getItem(id)`)
 early, then call it again where it renders; the second call reuses the first because the read is deduplicated.
 
+Device reads start alongside billing. Only the display of monetary amounts needs the current bill. Statistics streams
+forecast marks separately from room costs. Alert run-length previews and running-plan device comparisons read the
+device detail promises where they render.
+
+Overview keeps alerts first in the mobile reading order so the device mix can render without waiting for their status.
+Settings waits for the current home and then starts the province list and household in separate boundaries. The home
+read supplies the role and keeps the cached province request out of the build, which runs without an API.
+
 ### 4.3 Deduplicating within a request
 
 - `fetch` `GET` calls with the same URL and options are memoized for one render pass (not in Route Handlers).
 - Other reads: wrap in `React.cache`. Scope is one request; nothing is shared across requests.
-- A read that private caches call (the DAL's `getSession`) is itself `"use cache: private"`: matching private calls in one
-  request join a single fill, while `React.cache` would run once per scope (measured: 9–12 session reads per dashboard
-  request before, 1 after).
+- The DAL's `getSession` uses `"use cache: private"` for the session-aware shell. `verifySession` and
+  `requirePermission` share the session and permission checks within the React render.
 - `React.cache` does **not** cross into a `"use cache"` scope: each cache scope has its own isolated `React.cache`.
   Pass values in as arguments instead (`DOCS/03-api-reference/01-directives/use-cache.md` → React.cache isolation).
 
@@ -205,7 +212,17 @@ requests on a long-running server but rarely survives between requests on server
 
 ### 5.2 Per-user data
 
-Two options (`DOCS/02-guides/authentication-with-cache-components.md`):
+The dashboard reads home membership, meter data, billing, alerts, plans and privacy from FastAPI on each server
+request. Use `React.cache` where multiple components need the same result in that render. FastAPI can receive
+updates from meters, background jobs and other household members without a dashboard action. Dashboard actions
+also use `refresh()`, which re-renders the current route without expiring server cache entries. A retained
+resource cache requires invalidation for every writer and an explicit freshness budget.
+
+Keep `getOverview` fresh. A private cache scope previously hung until timeout when its session read joined the
+page's session read. The DAL still uses its existing private scope for session handling.
+
+When a resource has a verified freshness budget and invalidation path, Next.js offers two options
+(`DOCS/02-guides/authentication-with-cache-components.md`):
 
 1. **Extract and pass** (server cache, shared by sessions with the same value). The exported getter resolves the user,
    then calls an **unexported** cached function with `userId`, so no caller can ask for another user's data:
@@ -219,10 +236,11 @@ Two options (`DOCS/02-guides/authentication-with-cache-components.md`):
 
    This only works when the cached function can load the data without the user's token (for example a database or a
    service credential), because a token argument would become part of the key. With this backend every per-user call needs
-   the Bearer token, so use option 2.
+   the Bearer token.
 
-2. **`"use cache: private"`** (browser only, never stored on the server). It may read `cookies()` / `headers()` /
-   `searchParams` and call the DAL directly. This is the pattern for per-user cached resources:
+2. **`"use cache: private"`** reuses matching calls within one production request and can keep the result in the
+   browser. Next.js also retains matching calls in memory during development. It may read `cookies()`,
+   `headers()`, and `searchParams`. For a resource with tag invalidation:
 
    ```ts
    export async function getProfile(): Promise<Profile> {
@@ -293,11 +311,11 @@ A standard interactive list with filters, pagination, and detail views is struct
 
 | Piece | How | File |
 |---|---|---|
-| Reads | `queries.ts`: `"use cache: private"` + `cacheLife` + a per-user `cacheTag`, called from the page | `queries.ts` |
+| Reads | Fresh on the server, with `React.cache` for shared reads in one render | `queries.ts` |
 | Filters | A GET `<Form>` from `next/form`; selects submit on change. No client state: the URL is the state | `components/<name>-filters.tsx` |
 | Pagination, row links | `<Link>`; a Server Component, no client JS | `components/<name>-table.tsx` |
 | URL input | `await searchParams` **below** `<Suspense>`; drop empty values, parse with Zod, fall back to defaults | `app/(dashboard)/<name>/page.tsx` |
-| Write | `<form action>` + `useActionState`; the action calls `updateTag` for the resource and lists | `actions.ts`, `components/<name>-form.tsx` |
+| Write | `<form action>` + `useActionState`; use `refresh()` for fresh reads or `updateTag` for cached resources and lists | `actions.ts`, `components/<name>-form.tsx` |
 | Pending | `useFormStatus` in the filter form; `pending` from `useActionState` on submit | |
 
 While a navigation to new search params is in flight React keeps the old UI on screen (navigations are transitions), which is
@@ -422,7 +440,7 @@ Summary only; tuning is a separate task.
 - [ ] No `await` of runtime data or uncached reads at the top of a layout or page.
 - [ ] Every uncached / runtime read sits inside a `<Suspense>` with a sized fallback.
 - [ ] Every `"use cache"` has `cacheLife`; tagged if a mutation changes it; no tokens or PII in arguments or tags.
-- [ ] Per-user data uses `"use cache: private"` (or an unexported `use cache` keyed by `userId` when no token is needed).
+- [ ] Per-user reads stay fresh unless the resource has a documented freshness budget and verified invalidation path.
 - [ ] Reads throw on failure; `apiFetch` responses are Zod-parsed into DTOs.
 - [ ] Every action: `verifySession`, Zod, ownership check, minimal return, expected errors as values, others rethrown.
 - [ ] Every write invalidates what it changed (`updateTag` for the user's own change).

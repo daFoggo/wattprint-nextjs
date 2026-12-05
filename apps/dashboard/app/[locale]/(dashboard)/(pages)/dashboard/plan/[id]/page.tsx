@@ -45,13 +45,13 @@ type Params = PageProps<"/[locale]/dashboard/plan/[id]">["params"]
 
 /** The plan, one read per request (React.cache) for the head and the body. */
 async function load(params: Params) {
-  return getPlanById(decodeURIComponent((await params).id))
+  return getPlanById((await params).id)
 }
 
 /** The older and the newer past plan, as the device page steps between devices; none past either end. */
 async function Stepper({ params }: { params: Params }) {
-  const id = decodeURIComponent((await params).id)
-  const [history, t, locale] = await Promise.all([
+  const [{ id }, history, t, locale] = await Promise.all([
+    params,
     getPlanHistory(),
     getTranslations("plan.history"),
     getLocale(),
@@ -83,6 +83,8 @@ async function Stepper({ params }: { params: Params }) {
 }
 
 async function Head({ params }: { params: Params }) {
+  // Start the stepper's list alongside the record. The stepper handles a failed read.
+  void getPlanHistory().catch(() => {})
   const [plan, t, locale] = await Promise.all([
     load(params),
     getTranslations("plan.history"),
@@ -124,7 +126,6 @@ async function Head({ params }: { params: Params }) {
 }
 
 async function Body({ params }: { params: Params }) {
-  // The devices' types come from the list the breadcrumb reads in this request already.
   const [plan, bill, devices] = await Promise.all([
     load(params),
     getCurrentBill(),
