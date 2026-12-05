@@ -2,7 +2,7 @@
 
 import { IconPlayerStop } from "@tabler/icons-react"
 import { useLocale, useTranslations } from "next-intl"
-import { useTransition } from "react"
+import { Suspense, use, useTransition } from "react"
 
 import { Badge, type BadgeTone } from "@workspace/ui/components/hairline/badge"
 import { BalanceMeter } from "@workspace/ui/components/hairline/balance-meter"
@@ -12,6 +12,7 @@ import { HoldToConfirm } from "@workspace/ui/components/hairline/hold-to-confirm
 import { EmptyState } from "@workspace/ui/components/hairline/empty-state"
 import { NumberRoll } from "@workspace/ui/components/hairline/number-roll"
 import { Progress } from "@workspace/ui/components/hairline/progress"
+import { Skeleton } from "@workspace/ui/components/hairline/skeleton"
 import { Tabs } from "@workspace/ui/components/hairline/tabs"
 
 import { DeviceIcon } from "@/components/shared/device-icon"
@@ -73,10 +74,6 @@ export function PlanProgress({
 
   const expectedSum = days.reduce((s, d) => s + d.expected, 0)
   const actualSum = days.reduce((s, d) => s + d.actual, 0)
-  const typeOf = (a: PlanAction) =>
-    a.device_id === null
-      ? "always_on"
-      : (data.deviceTypes[a.device_id] ?? "other")
   const labelOf = (a: PlanAction) =>
     a.device_id === null
       ? t("opportunities.alwaysOn")
@@ -248,7 +245,13 @@ export function PlanProgress({
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {plan.actions.map((a) => (
                 <li key={actionId(a)} className="flex items-start gap-3">
-                  <DeviceIcon type={typeOf(a)} size="sm" />
+                  <Suspense fallback={<Skeleton shape="circle" width={28} />}>
+                    <PlanDeviceIcon
+                      id={a.device_id}
+                      details={data.deviceDetails}
+                      size="sm"
+                    />
+                  </Suspense>
                   <span className="text-sm text-muted-foreground">
                     {t(`commit.${a.key as CommitKey}`)}
                   </span>
@@ -278,7 +281,14 @@ export function PlanProgress({
                       key={actionId(a)}
                       className="flex items-start gap-3 py-4 first:pt-0 last:pb-0"
                     >
-                      <DeviceIcon type={typeOf(a)} />
+                      <Suspense
+                        fallback={<Skeleton shape="circle" width={36} />}
+                      >
+                        <PlanDeviceIcon
+                          id={a.device_id}
+                          details={data.deviceDetails}
+                        />
+                      </Suspense>
                       <div className="flex min-w-0 flex-1 flex-col gap-2">
                         <div className="flex flex-col gap-0.5">
                           <span className="text-sm font-medium">
@@ -288,7 +298,11 @@ export function PlanProgress({
                             {t(`commit.${a.key as CommitKey}`)}
                           </span>
                         </div>
-                        <ActionResult action={a} plan={plan} data={data} />
+                        <Suspense
+                          fallback={<Skeleton width={176} height={44} />}
+                        >
+                          <ActionResult action={a} plan={plan} data={data} />
+                        </Suspense>
                       </div>
                     </li>
                   ))}
@@ -354,15 +368,22 @@ export function PlanProgress({
                                 </Badge>
                               </span>
                             </div>
-                            <WeekDevices
-                              plan={plan}
-                              data={data}
-                              typeOf={typeOf}
-                              from={localDay(from)}
-                              to={localDay(
-                                Math.min(to + DAY, Date.parse(data.today))
-                              )}
-                            />
+                            <Suspense
+                              fallback={
+                                <div className="lg:col-span-4">
+                                  <Skeleton width={160} height={28} />
+                                </div>
+                              }
+                            >
+                              <WeekDevices
+                                plan={plan}
+                                details={data.deviceDetails}
+                                from={localDay(from)}
+                                to={localDay(
+                                  Math.min(to + DAY, Date.parse(data.today))
+                                )}
+                              />
+                            </Suspense>
                           </>
                         ) : (
                           <span className="text-xs text-muted-foreground lg:col-span-9">
@@ -508,6 +529,19 @@ function PairBars({
   )
 }
 
+function PlanDeviceIcon({
+  id,
+  details,
+  size,
+}: {
+  id: string | null
+  details: PlanData["deviceDetails"]
+  size?: "sm"
+}) {
+  const type = id === null ? "always_on" : (use(details)[id]?.type ?? "other")
+  return <DeviceIcon type={type} size={size} />
+}
+
 /**
  * A device's kWh a day since the start against its own expectation for those days (weather included) when its model
  * is trusted, else against its usual before the plan; or the background load against the start's.
@@ -537,7 +571,7 @@ function ActionResult({
   const vs = deviceVs(
     plan.days,
     a.device_id,
-    data.deviceDays[a.device_id] ?? [],
+    use(data.deviceDetails)[a.device_id]?.days ?? [],
     a.baseline,
     plan.start_on,
     data.today
@@ -564,25 +598,24 @@ function ActionResult({
 /** Each planned device's mean that week against its expectation (`deviceVs`), as icon chips. */
 function WeekDevices({
   plan,
-  data,
-  typeOf,
+  details,
   from,
   to,
 }: {
   plan: Plan
-  data: PlanData
-  typeOf: (a: PlanAction) => string
+  details: PlanData["deviceDetails"]
   from: string
   to: string
 }) {
   const t = useTranslations("plan.progress")
   const f = formats(useLocale())
+  const devices = use(details)
   const rows = plannedDevices(plan.actions).flatMap((a) => {
     if (a.device_id === null) return []
     const vs = deviceVs(
       plan.days,
       a.device_id,
-      data.deviceDays[a.device_id] ?? [],
+      devices[a.device_id]?.days ?? [],
       a.baseline,
       from,
       to
@@ -596,7 +629,14 @@ function WeekDevices({
           key={actionId(a)}
           className="flex items-center gap-2 rounded-full border px-2 py-1 text-xs tabular-nums"
         >
-          <DeviceIcon type={typeOf(a)} size="xs" />
+          <DeviceIcon
+            type={
+              a.device_id
+                ? (devices[a.device_id]?.type ?? "other")
+                : "always_on"
+            }
+            size="xs"
+          />
           <span>{t("kwhDay", { kwh: f.kwhDay.format(now) })}</span>
           <span
             className={now < before ? "text-primary" : "text-muted-foreground"}

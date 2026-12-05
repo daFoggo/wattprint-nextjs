@@ -16,6 +16,7 @@ import {
   getDashboard,
   getDevice,
   getDevices,
+  getMeterStatus,
   getPower,
 } from "@/features/energy/queries"
 import { saveHomeSettingsAction } from "@/features/home/actions"
@@ -27,10 +28,14 @@ import {
   sendAlertFeedbackAction,
   setDeviceEventAction,
 } from "@/features/insight/actions"
-import { AddAlert } from "@/features/insight/components/add-alert"
+import {
+  AddAlert,
+  type AlertDevice,
+} from "@/features/insight/components/add-alert"
 import { AlertList } from "@/features/insight/components/alert-list"
 import { AutoAlerts } from "@/features/insight/components/auto-alerts"
 import { WatchList } from "@/features/insight/components/watch-list"
+import { alertDevices } from "@/features/insight/alert-devices"
 import { getAlerts, getWatches } from "@/features/insight/queries"
 import { isWatched } from "@/features/insight/schemas"
 import { alertSources, avgPrice } from "@/features/insight/sources"
@@ -43,14 +48,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") }
 }
 
-/**
- * The add button with what its sheet needs: each template's history and the home's devices. Read once per request
- * (React.cache), shared with the lists below.
- */
+async function readAlertDevices(): Promise<AlertDevice[] | null> {
+  const [devices, meter] = await Promise.all([getDevices(), getMeterStatus()])
+  if (!devices || !meter) return null
+  return alertDevices(devices, meter.byDay, getDevice)
+}
+
+/** The add button shares its template sources with the lists below. */
 async function Add() {
   if (await isDemoViewer()) return null // a demo home is read-only
   const [devices, data, power, bill, bills, locale] = await Promise.all([
-    getDevices(),
+    readAlertDevices(),
     getDashboard(),
     getPower(),
     getCurrentBill(),
@@ -58,10 +66,6 @@ async function Add() {
     getLocale(),
   ])
   if (!devices || !data) return null
-  // Alerts on a device or the home's power are about the moment: by day only the backend refuses them.
-  const named = data.byDay ? [] : devices.filter((d) => d.type !== "other")
-  // shortcut: one device read per named device for its run lengths; a bulk endpoint once homes have ~20+ devices.
-  const details = await Promise.all(named.map((d) => getDevice(d.id)))
   const price = avgPrice(bill)
   return (
     <AddAlert
@@ -74,13 +78,7 @@ async function Add() {
         billNow: bill?.amount_total ?? null,
         powerNow: data.live,
       }).filter((s) => !(data.byDay && s.key === "power"))}
-      devices={named.map((d, i) => ({
-        id: d.id,
-        name: d.name,
-        type: d.type,
-        longest: details[i]?.days.map((day) => day.longest_min) ?? [],
-        week: d.week_kwh,
-      }))}
+      devices={devices}
       price={price}
       save={saveWatchAction}
       setEvent={setDeviceEventAction}
@@ -93,7 +91,7 @@ async function Fired({ className }: { className?: string }) {
   const [alerts, watches, data, t, viewer] = await Promise.all([
     getAlerts(),
     getWatches(),
-    getDashboard(),
+    getMeterStatus(),
     getTranslations("insight.page"),
     isDemoViewer(),
   ])

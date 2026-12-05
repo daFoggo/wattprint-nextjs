@@ -28,7 +28,9 @@ Principles:
 2. **Tokens are refreshed in `proxy.ts` only**: Server Components cannot write cookies.
 3. **Authorize next to the data** (DAL, Server Actions), not in layouts; `proxy.ts` only redirects optimistically.
 4. **Server Actions are public endpoints**: each authenticates and validates its own input.
-5. **Per-user data uses `"use cache: private"`**; secrets never become cache keys or tags. `getSession()` is private too, so a request reads the session once.
+5. **Dashboard resource reads use the current request.** Use `React.cache` to share a result during a render. Actions
+   that call `refresh()` then read the latest backend state. The DAL's `getSession()` uses `"use cache: private"`
+   for the session-aware shell. Keep secrets out of cache keys and tags. See [Per-user data](data-fetching.md#52-per-user-data).
 
 ## 2. Where things are
 

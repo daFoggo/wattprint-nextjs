@@ -9,10 +9,14 @@ import { linkButton } from "@workspace/ui-patterns/link-button"
 import { Tile } from "@/components/shared/tile"
 import { TileSkeleton } from "@/components/shared/tile-skeleton"
 import { DATA_EXPORT_PATH, NOTIFICATIONS_PATH } from "@/config/routes"
-import { getHome } from "@/features/home/queries"
 import { HowAi } from "@/features/privacy/components/how-ai"
 import { Kept } from "@/features/privacy/components/kept"
-import { getPrivacyPage } from "@/features/privacy/queries"
+import {
+  getAiHome,
+  getConsents,
+  getOutbound,
+  getPrivacy,
+} from "@/features/privacy/queries"
 import { Link } from "@/i18n/navigation"
 
 import { DeleteData } from "./_components/delete-data"
@@ -23,60 +27,67 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") }
 }
 
-/** What is shared, kept and deletable. An account without a home still has its own choices here. */
-async function Privacy({ searchParams }: Props) {
-  const [{ export: exported }, current] = await Promise.all([
-    searchParams,
-    getHome(),
-  ])
-  const hasHome = !!current
-  const [{ privacy, home, consents, outbound }, t] = await Promise.all([
-    getPrivacyPage(hasHome),
+/** The notice combines account choices and current home settings. */
+async function Notices() {
+  const [home, consents, outbound, t] = await Promise.all([
+    getAiHome(),
+    getConsents(),
+    getOutbound(),
     getTranslations("privacy"),
   ])
   return (
-    <div className="flex flex-col gap-4">
-      <SentOutside
-        consents={consents}
-        detail={home?.ai_detail_effective ?? null}
-        owner={home?.role === "owner"}
-        outbound={outbound}
-        footer={
-          <p className="text-xs text-muted-foreground">
-            {t.rich("emailMoved", {
-              link: (words) => (
-                <Link href={NOTIFICATIONS_PATH} className="underline">
-                  {words}
-                </Link>
-              ),
-            })}
-          </p>
-        }
-      />
-      {privacy ? <Kept privacy={privacy} /> : null}
-      <Tile
-        side
-        title={t("export.title")}
-        description={t("export.description")}
-      >
-        {exported === "failed" ? (
-          <Alert tone="danger" title={t("export.failed")} />
-        ) : null}
-        <div>
-          {/* A file, not a page: a plain anchor, outside the locale routes. No `download`: a failure or an
+    <SentOutside
+      consents={consents}
+      detail={home?.ai_detail_effective ?? null}
+      owner={home?.role === "owner"}
+      outbound={outbound}
+      footer={
+        <p className="text-xs text-muted-foreground">
+          {t.rich("emailMoved", {
+            link: (words) => (
+              <Link href={NOTIFICATIONS_PATH} className="underline">
+                {words}
+              </Link>
+            ),
+          })}
+        </p>
+      }
+    />
+  )
+}
+
+async function Retention() {
+  const privacy = await getPrivacy()
+  return privacy ? <Kept privacy={privacy} /> : null
+}
+
+async function Erase() {
+  const privacy = await getPrivacy()
+  return privacy ? <DeleteData canErase={privacy.can_erase} /> : null
+}
+
+async function Export({ searchParams }: Props) {
+  const [{ export: exported }, t] = await Promise.all([
+    searchParams,
+    getTranslations("privacy"),
+  ])
+  return (
+    <Tile side title={t("export.title")} description={t("export.description")}>
+      {exported === "failed" ? (
+        <Alert tone="danger" title={t("export.failed")} />
+      ) : null}
+      <div>
+        {/* A file, not a page: a plain anchor, outside the locale routes. No `download`: a failure or an
               expired session must navigate, not be saved as the file. */}
-          <a
-            href={DATA_EXPORT_PATH}
-            className={linkButton({ variant: "outline", size: "md" })}
-          >
-            <actionIcons.download aria-hidden className="size-3.5" />
-            {t("export.open")}
-          </a>
-        </div>
-      </Tile>
-      {privacy ? <DeleteData canErase={privacy.can_erase} /> : null}
-      <HowAi />
-    </div>
+        <a
+          href={DATA_EXPORT_PATH}
+          className={linkButton({ variant: "outline", size: "md" })}
+        >
+          <actionIcons.download aria-hidden className="size-3.5" />
+          {t("export.open")}
+        </a>
+      </div>
+    </Tile>
   )
 }
 
@@ -86,8 +97,20 @@ type Props = {
 
 export default function PrivacyPage({ searchParams }: Props) {
   return (
-    <Suspense fallback={<TileSkeleton height={600} />}>
-      <Privacy searchParams={searchParams} />
-    </Suspense>
+    <div className="flex flex-col gap-4">
+      <Suspense fallback={<TileSkeleton height={280} />}>
+        <Notices />
+      </Suspense>
+      <Suspense fallback={<TileSkeleton height={160} />}>
+        <Retention />
+      </Suspense>
+      <Suspense fallback={<TileSkeleton height={48} />}>
+        <Export searchParams={searchParams} />
+      </Suspense>
+      <Suspense fallback={<TileSkeleton height={80} />}>
+        <Erase />
+      </Suspense>
+      <HowAi />
+    </div>
   )
 }

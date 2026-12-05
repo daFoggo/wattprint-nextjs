@@ -20,7 +20,11 @@ import { Tile } from "@/components/shared/tile"
 import { DeviceStats } from "@/features/energy/components/device-stats"
 import { DeviceTimeline } from "@/features/energy/components/device-timeline"
 import { PowerChart } from "@/features/energy/components/power-chart"
-import { getDashboard, getDevice, getDevices } from "@/features/energy/queries"
+import {
+  getDevice,
+  getDevices,
+  getMeterStatus,
+} from "@/features/energy/queries"
 import {
   acknowledgeAlertAction,
   saveWatchAction,
@@ -42,25 +46,19 @@ type Params = PageProps<"/[locale]/dashboard/devices/[id]">["params"]
 
 const href = (id: string) => `${DEVICES_PATH}/${encodeURIComponent(id)}`
 
-/**
- * The device, priced by the bill. Every part of the page calls it; React.cache makes it one read per request.
- * The meter is read alongside the bill, not after it.
- */
+/** The breadcrumb and every section share the same device read. */
 async function load(params: Params) {
-  const id = decodeURIComponent((await params).id)
-  void getDashboard()
-  const bill = await getCurrentBill()
-  return getDevice(id, bill?.amount_total)
+  return getDevice((await params).id)
 }
 
 /** Previous and next device, in the list's order, wrapping round (the prototype's ‹ ›). */
 async function Stepper({ params }: { params: Params }) {
-  const id = decodeURIComponent((await params).id)
   const [devices, t] = await Promise.all([
     getDevices(),
     getTranslations("layout.device"),
   ])
   if (!devices || devices.length < 2) return null
+  const { id } = await params
   const at = devices.findIndex((d) => d.id === id)
   if (at < 0) return null
   return (
@@ -125,7 +123,11 @@ function HeadSkeleton() {
 type Slot = { params: Params; className?: string }
 
 async function Stats({ params, className }: Slot) {
-  const device = await load(params)
+  const bill = getCurrentBill()
+  const device = await getDevice(
+    (await params).id,
+    bill.then((current) => current?.amount_total)
+  )
   return device ? <DeviceStats device={device} className={className} /> : null
 }
 
@@ -217,7 +219,7 @@ async function Anomalies({ params, className }: Slot) {
   const [device, alerts, data, t] = await Promise.all([
     load(params),
     getAlerts(),
-    getDashboard(),
+    getMeterStatus(),
     getTranslations("insight.devices"),
   ])
   const mine = (alerts ?? []).filter(
@@ -298,7 +300,7 @@ export default function DevicePage({ params }: { params: Params }) {
         <Head params={params} />
       </Suspense>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* What needs a look comes first, in the stats' boundary: it lands with them, never pushing them down. */}
+        {/* Anomalies lands with the stats, never pushing them down: most devices have none. */}
         <Suspense
           fallback={
             <Skeleton shape="block" height={96} className={TILE.stats} />

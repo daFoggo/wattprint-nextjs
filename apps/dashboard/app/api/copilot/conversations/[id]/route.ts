@@ -1,10 +1,50 @@
 import { connection } from "next/server"
 import { z } from "zod"
 
-import { deleteConversation } from "@/features/copilot/server"
+import { toMessages } from "@/features/copilot/schemas"
+import {
+  deleteConversation,
+  fetchConversation,
+  fetchWatchStatuses,
+} from "@/features/copilot/server"
 import { requirePermission } from "@/lib/dal"
 
 import { failure } from "../../respond"
+
+/**
+ * Loads one of the caller's stored chats. A Route Handler rather than a Server Action so reads never
+ * queue behind mutations (docs/data-fetching.md §8.1).
+ */
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  await connection()
+  const { accessToken } = await requirePermission("account:view")
+  const id = z.uuid().safeParse((await params).id)
+  if (!id.success)
+    return Response.json(
+      { code: "invalid", detail: "Bad conversation" },
+      { status: 422 }
+    )
+  try {
+    const c = await fetchConversation(accessToken, id.data)
+    const hasWatch = c.messages.some((m) =>
+      m.reply?.widgets.some((w) => w.kind === "watch")
+    )
+    // The statuses only mark ended watches: when they cannot be read the chat still opens, its watches shown as live
+    // (an exception to "a failed read throws", .claude/rules/dashboard-data.md).
+    const watches = hasWatch
+      ? await fetchWatchStatuses(accessToken).catch((error: unknown) => {
+          console.error("copilot: watch statuses unavailable", error)
+          return []
+        })
+      : []
+    return Response.json(toMessages(c, watches))
+  } catch (error) {
+    return failure(error)
+  }
+}
 
 /**
  * Deletes one of the caller's chats. A Route Handler, not a Server Action: the history commits a delete still in its

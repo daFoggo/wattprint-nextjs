@@ -10,8 +10,9 @@ import {
 import { HomeSettingsForm } from "@/features/home/components/home-settings"
 import { JoinHome } from "@/features/home/components/join-home"
 import { getHome, getProvinces } from "@/features/home/queries"
+import type { Home } from "@/features/home/schemas"
 import { Members } from "@/features/privacy/components/members"
-import { getHousehold } from "@/features/privacy/queries"
+import { getMembers } from "@/features/privacy/queries"
 
 import { NoHome } from "../../../_components/no-home"
 
@@ -20,25 +21,39 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("tabs.home") }
 }
 
+async function HomeForm({ home }: { home: Home }) {
+  const provinces = await getProvinces()
+  return (
+    <HomeSettingsForm
+      home={home}
+      provinces={provinces}
+      action={saveHomeSettingsAction}
+    />
+  )
+}
+
+async function Household({ role }: { role: Home["role"] }) {
+  const members = role === "viewer" ? null : await getMembers()
+  return (
+    <Members members={members} role={role}>
+      {role === "viewer" ? <JoinHome action={acceptInviteAction} /> : null}
+    </Members>
+  )
+}
+
 /** The home and the people in it; without a home, the ways into one. */
 async function HomeTab() {
-  // The session first: the prerender stops there, so the cached provinces never fetch at build (no backend in CI).
+  // The home check keeps the cached provinces fetch out of prerender (no backend in CI).
   const home = await getHome()
   if (!home) return <NoHome />
-  const [provinces, { role, members }] = await Promise.all([
-    getProvinces(),
-    getHousehold(),
-  ])
   return (
     <div className="flex flex-col gap-4">
-      <HomeSettingsForm
-        home={home}
-        provinces={provinces}
-        action={saveHomeSettingsAction}
-      />
-      <Members members={members} role={role}>
-        {role === "viewer" ? <JoinHome action={acceptInviteAction} /> : null}
-      </Members>
+      <Suspense fallback={<TileSkeleton height={360} />}>
+        <HomeForm home={home} />
+      </Suspense>
+      <Suspense fallback={<TileSkeleton height={160} />}>
+        <Household role={home.role} />
+      </Suspense>
     </div>
   )
 }

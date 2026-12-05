@@ -45,10 +45,10 @@ export type PlanData = {
   /** The background load now (W), the median of the last 7 days' lowest draw. */
   alwaysOnW: number | null
   advice: Opportunity[]
-  /** Each advised device's days (this month and at least the last 30), today last (kWh). */
-  deviceDays: Record<string, { date: string; kwh: number }[]>
-  /** Each advised or planned device's type code, for its icon. */
-  deviceTypes: Record<string, string>
+  /** Planned devices' types and days for the running plan's per-device comparisons. */
+  deviceDetails: Promise<
+    Record<string, { type: string; days: { date: string; kwh: number }[] }>
+  >
 }
 
 export function formats(locale: string) {

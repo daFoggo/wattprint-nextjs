@@ -1,4 +1,10 @@
 import { Suspense } from "react"
+import { NextIntlClientProvider } from "next-intl"
+import { getMessages } from "next-intl/server"
+import {
+  DASHBOARD_CLIENT_NAMESPACES,
+  pickMessages,
+} from "@/i18n/client-messages"
 import { Link } from "@/i18n/navigation"
 
 import { Skeleton } from "@workspace/ui/components/hairline/skeleton"
@@ -28,69 +34,74 @@ import { SessionAccount, SessionNav } from "./_components/session-nav"
  * panel state, except Wappi's: its provider wraps the shell so the side panel (a third column from 2xl) and the
  * full page at /dashboard/copilot share one conversation.
  */
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const messages = await getMessages()
   return (
-    <SidebarProvider>
-      <CopilotProvider>
-        <Sidebar
-          /*
+    <NextIntlClientProvider
+      messages={pickMessages(messages, DASHBOARD_CLIENT_NAMESPACES)}
+    >
+      <SidebarProvider>
+        <CopilotProvider>
+          <Sidebar
+            /*
           Logo left, toggle right. In the 48px icon rail the logo gives way and the toggle stays
           at the right edge (padding never changes, so nothing jumps), so the rail can be reopened. Below md the sidebar is a Sheet and the
           main header carries the toggle instead.
         */
-          header={
-            <ColumnHeader className="overflow-hidden px-2">
-              <Link
-                href={DASHBOARD_PATH}
-                className="shrink-0 pl-2 group-data-[collapsible=icon]:hidden"
-              >
-                <AppLogo textClassName="whitespace-nowrap" />
+            header={
+              <ColumnHeader className="overflow-hidden px-2">
+                <Link
+                  href={DASHBOARD_PATH}
+                  className="shrink-0 pl-2 group-data-[collapsible=icon]:hidden"
+                >
+                  <AppLogo textClassName="whitespace-nowrap" />
+                </Link>
+                <SidebarTrigger className="ml-auto" />
+              </ColumnHeader>
+            }
+            mobileTitle={
+              <Link href={DASHBOARD_PATH}>
+                <AppLogo />
               </Link>
-              <SidebarTrigger className="ml-auto" />
-            </ColumnHeader>
-          }
-          mobileTitle={
-            <Link href={DASHBOARD_PATH}>
-              <AppLogo />
-            </Link>
-          }
-        >
-          <AppSidebarBody>
-            {/* Wappi first, apart from the page menu (an assistant, not a page of data), but close to it. */}
-            <div className="flex flex-col gap-4">
-              <Suspense fallback={<Skeleton shape="block" height={32} />}>
-                <CopilotNavLink />
-              </Suspense>
-              {/* One AppSidebarSection per nav section (config/navigation.ts). */}
-              <div className="flex flex-col gap-8 group-data-[collapsible=icon]:gap-4">
-                <Suspense fallback={<NavSkeleton />}>
-                  <SessionNav />
+            }
+          >
+            <AppSidebarBody>
+              {/* Wappi first, apart from the page menu (an assistant, not a page of data), but close to it. */}
+              <div className="flex flex-col gap-4">
+                <Suspense fallback={<Skeleton shape="block" height={32} />}>
+                  <CopilotNavLink />
+                </Suspense>
+                {/* One AppSidebarSection per nav section (config/navigation.ts). */}
+                <div className="flex flex-col gap-8 group-data-[collapsible=icon]:gap-4">
+                  <Suspense fallback={<NavSkeleton />}>
+                    <SessionNav />
+                  </Suspense>
+                </div>
+              </div>
+              {/* A demo viewer's home row (null for everyone else: nothing holds its place), then the account row:
+                avatar, name, role; theme and sign out live in its panel. */}
+              <div className="mt-auto flex flex-col gap-1">
+                <Suspense fallback={null}>
+                  <SessionDemo />
+                </Suspense>
+                <Suspense fallback={<Skeleton shape="block" height={40} />}>
+                  <SessionAccount />
                 </Suspense>
               </div>
-            </div>
-            {/* A demo viewer's home row (null for everyone else: nothing holds its place), then the account row:
-                avatar, name, role; theme and sign out live in its panel. */}
-            <div className="mt-auto flex flex-col gap-1">
-              <Suspense fallback={null}>
-                <SessionDemo />
-              </Suspense>
-              <Suspense fallback={<Skeleton shape="block" height={40} />}>
-                <SessionAccount />
-              </Suspense>
-            </div>
-          </AppSidebarBody>
-        </Sidebar>
-        {/* The main column: (pages)/layout.tsx with a breadcrumb, or Wappi's full-height page in (chat). */}
-        {children}
-        <Suspense fallback={null}>
-          <CopilotPanel />
-        </Suspense>
-      </CopilotProvider>
-    </SidebarProvider>
+            </AppSidebarBody>
+          </Sidebar>
+          {/* The main column: (pages)/layout.tsx with a breadcrumb, or Wappi's full-height page in (chat). */}
+          {children}
+          <Suspense fallback={null}>
+            <CopilotPanel />
+          </Suspense>
+        </CopilotProvider>
+      </SidebarProvider>
+    </NextIntlClientProvider>
   )
 }
 

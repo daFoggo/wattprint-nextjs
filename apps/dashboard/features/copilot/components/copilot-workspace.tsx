@@ -1,10 +1,7 @@
 "use client"
 
 import { startTransition, useEffect, useSyncExternalStore } from "react"
-import {
-  IconArrowsMinimize,
-  IconHistory,
-} from "@tabler/icons-react"
+import { IconArrowsMinimize, IconHistory } from "@tabler/icons-react"
 import { useTranslations } from "next-intl"
 
 import { Button } from "@workspace/ui/components/hairline/button"
@@ -15,7 +12,7 @@ import { Sheet } from "@workspace/ui/components/hairline/sheet"
 
 import { useRouter } from "@/i18n/navigation"
 
-import { ConversationCard, IconAction } from "./copilot-panel"
+import { ConversationCard, IconAction } from "./copilot-panel-body"
 import { useCopilot, usePanel } from "./copilot-provider"
 
 // ChatHistory groups by day against the clock: rendered on the client only, so the page needs no <Suspense> and its

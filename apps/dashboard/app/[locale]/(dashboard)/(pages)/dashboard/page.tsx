@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import { useTranslations } from "next-intl"
 import { getLocale, getTranslations } from "next-intl/server"
+import { Skeleton } from "@workspace/ui/components/hairline/skeleton"
 
 import { PageHead } from "@/components/layout/page-head"
 import { ByDayNote } from "@/components/shared/by-day-note"
@@ -15,8 +16,8 @@ import { DeviceMix } from "@/features/energy/components/device-mix"
 import { DeviceTimeline } from "@/features/energy/components/device-timeline"
 import {
   getActivity,
-  getDashboard,
   getDevices,
+  getMeterStatus,
   getTodayUsual,
 } from "@/features/energy/queries"
 import {
@@ -56,34 +57,43 @@ async function Guard() {
   return null
 }
 
-/**
- * Every tile, from one read per source (React.cache dedupes them per request). Returns a
- * fragment, so each tile is a direct child of the grid and of Stagger. Without a home, nothing
- * live or sampled is shown: it would describe a home the account does not have.
- */
-async function Tiles() {
-  const [data, bill, activity, alerts, watches, usual, t, viewer] =
-    await Promise.all([
-      getDashboard(),
-      getCurrentBill(),
-      getActivity(),
-      getAlerts(),
-      getWatches().catch(() => null), // only decides a link: never take the tiles down
-      // No model yet (4xx) only drops a sentence; a failing backend still fails the page.
-      getTodayUsual().catch((error: unknown) => {
-        if (isExpectedDataError(error)) return null
-        throw error
-      }),
-      getTranslations("energy"),
-      isDemoViewer(),
-    ])
-  // The devices' money is the bill's, split by their kWh.
-  const devices = await getDevices(bill?.amount_total)
-  if (!data || !devices || !activity || !alerts) return <NoHome />
-  // An open alert is what needs a look: first in the page (screen, reading and focus order) on a phone; lg puts
-  // every tile back in its bento place with `order`.
-  const alertsFirst = alerts.some((a) => a.status === "open")
-  const alertTile = (
+async function Mix() {
+  const devices = await getDevices()
+  // Without a tariff, the mix is the only tile in its row.
+  return devices ? (
+    <DeviceMix
+      devices={devices}
+      className={cn(TILE.mix, "lg:only:col-span-12")}
+    />
+  ) : (
+    <div className="lg:col-span-12">
+      <NoHome />
+    </div>
+  )
+}
+
+async function Bill() {
+  const [bill, usual] = await Promise.all([
+    getCurrentBill(),
+    getTodayUsual().catch((error: unknown) => {
+      if (isExpectedDataError(error)) return null
+      throw error
+    }),
+  ])
+  return bill ? (
+    <BillSummary bill={bill} usual={usual} className={TILE.bill} />
+  ) : null
+}
+
+async function Alerts() {
+  const [data, alerts, watches, viewer] = await Promise.all([
+    getMeterStatus(),
+    getAlerts(),
+    getWatches().catch(() => null), // only decides a link
+    isDemoViewer(),
+  ])
+  if (!data || !alerts) return null
+  return (
     <AlertList
       alerts={alerts}
       now={data.now}
@@ -92,59 +102,43 @@ async function Tiles() {
       onFeedback={viewer ? undefined : sendAlertFeedbackAction}
       mine={new Set((watches ?? []).filter(isWatched).map((w) => w.id))}
       byDay={data.byDay}
-      className={cn(data.latest ? TILE.alerts : "lg:col-span-12", "lg:order-3")}
+      className={cn(data.latest ? TILE.alerts : "lg:col-span-12", "lg:order-2")}
     />
   )
-  return (
-    <>
-      {alertsFirst ? alertTile : null}
-      {/* No tariff on the home: nothing to price, so the device mix takes the row. */}
-      <DeviceMix
-        devices={devices}
-        className={cn(bill ? TILE.mix : "lg:col-span-12", "lg:order-1")}
-      />
-      {bill ? (
-        <BillSummary
-          bill={bill}
-          usual={usual}
-          className={cn(TILE.bill, "lg:order-2")}
-        />
-      ) : null}
-      {alertsFirst ? null : alertTile}
-      {/* No meter data yet: the activity sample would pretend otherwise. */}
-      {data.latest ? (
-        <DeviceTimeline
-          activity={activity}
-          title={t("timeline.title")}
-          description={t("timeline.description")}
-          className={cn(TILE.activity, "lg:order-4")}
-        />
-      ) : null}
-      {data.byDay ? <ByDayNote className="lg:order-5 lg:col-span-12" /> : null}
-    </>
-  )
+}
+
+async function Activity() {
+  const [data, activity, t] = await Promise.all([
+    getMeterStatus(),
+    getActivity(),
+    getTranslations("energy.timeline"),
+  ])
+  return data?.latest && activity ? (
+    <DeviceTimeline
+      activity={activity}
+      title={t("title")}
+      description={t("description")}
+      className={cn(TILE.activity, "lg:order-3")}
+    />
+  ) : null
+}
+
+async function ByDay() {
+  const data = await getMeterStatus()
+  return data?.byDay ? (
+    <ByDayNote className="lg:order-4 lg:col-span-12" />
+  ) : null
 }
 
 /** The weather at the home's province; with none set, a link to set it. With the weather down, HideOnError hides it. */
 async function Weather() {
   const [weather, t] = await Promise.all([
-    getWeather(await getLocale()),
+    getLocale().then(getWeather),
     getTranslations("weather"),
   ])
   if (weather === "unset")
     return <PillLink href="/dashboard/settings">{t("unset")}</PillLink>
   return weather ? <WeatherCard weather={weather} /> : null
-}
-
-function TileSkeletons() {
-  return (
-    <>
-      <TileSkeleton className={TILE.mix} height={507} mobile={525} />
-      <TileSkeleton className={TILE.bill} height={507} mobile={429} />
-      <TileSkeleton className={TILE.alerts} height={310} mobile={244} />
-      <TileSkeleton className={TILE.activity} height={310} mobile={357} />
-    </>
-  )
 }
 
 export default function DashboardPage() {
@@ -158,7 +152,9 @@ export default function DashboardPage() {
         title={t("title")}
         action={
           <HideOnError>
-            <Suspense fallback={null}>
+            <Suspense
+              fallback={<Skeleton shape="block" width={256} height={72} />}
+            >
               <Weather />
             </Suspense>
           </HideOnError>
@@ -166,10 +162,46 @@ export default function DashboardPage() {
       >
         {t("description")}
       </PageHead>
-      {/* Each direct child is a tile: Stagger slides them in one after another as they stream. */}
       <Stagger className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Suspense fallback={<TileSkeletons />}>
-          <Tiles />
+        <Suspense
+          fallback={
+            <TileSkeleton
+              className={cn(TILE.alerts, "lg:order-2")}
+              height={310}
+              mobile={244}
+            />
+          }
+        >
+          <Alerts />
+        </Suspense>
+        <Stagger className="grid grid-cols-1 gap-4 lg:order-1 lg:col-span-12 lg:grid-cols-12">
+          <Suspense
+            fallback={
+              <TileSkeleton className={TILE.mix} height={507} mobile={525} />
+            }
+          >
+            <Mix />
+          </Suspense>
+          <Suspense
+            fallback={
+              <TileSkeleton className={TILE.bill} height={507} mobile={429} />
+            }
+          >
+            <Bill />
+          </Suspense>
+        </Stagger>
+        <Suspense
+          fallback={
+            <TileSkeleton
+              className={cn(TILE.activity, "lg:order-3")}
+              height={310}
+              mobile={357}
+            />
+          }
+        >
+          <Activity />
+          {/* No skeleton of its own: only by-day homes have it. */}
+          <ByDay />
         </Suspense>
       </Stagger>
     </>
