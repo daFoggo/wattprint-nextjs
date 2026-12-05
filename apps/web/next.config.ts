@@ -27,11 +27,10 @@ function contentSecurityPolicy(): string {
 }
 
 /** Paths owned by apps/dashboard (multi-zone): proxied there so landing and dashboard share one domain. */
-const DASHBOARD_PATHS = [
-  "sign-in",
-  "dashboard",
-  "auth",
-] as const
+const DASHBOARD_PATHS = ["sign-in", "dashboard", "auth"] as const
+
+/** The dashboard's Route Handlers the browser fetches: outside `[locale]`, so no `en/` twin; not all of `/api`. */
+const DASHBOARD_API = "api/copilot"
 
 // Turbopack compiles workspace packages (e.g. @workspace/ui) automatically,
 // so `transpilePackages` is not needed here.
@@ -42,7 +41,9 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Ajv (in Wappi's avatar-core) compiles with `new Function`, which the CSP blocks: the browser gets an eval-free stub.
   turbopack: {
-    resolveAlias: { "ajv/dist/2020.js": { browser: "@workspace/ui-patterns/ajv-browser" } },
+    resolveAlias: {
+      "ajv/dist/2020.js": { browser: "@workspace/ui-patterns/ajv-browser" },
+    },
   },
   experimental: {
     optimizePackageImports: ["@tabler/icons-react"],
@@ -62,6 +63,10 @@ const nextConfig: NextConfig = {
         },
       ]),
       {
+        source: `/${DASHBOARD_API}/:rest*`,
+        destination: `${origin}/${DASHBOARD_API}/:rest*`,
+      },
+      {
         source: "/dashboard-static/:path+",
         destination: `${origin}/dashboard-static/:path+`,
       },
@@ -72,7 +77,7 @@ const nextConfig: NextConfig = {
     return [
       {
         // Not the dashboard paths: they answer with their own CSP.
-        source: `/((?!(?:en/)?(?:${[...DASHBOARD_PATHS, "dashboard-static"].join("|")})(?:/|\\.segments|$)).*)`,
+        source: `/((?!(?:en/)?(?:${[...DASHBOARD_PATHS, DASHBOARD_API, "dashboard-static"].join("|")})(?:/|\\.segments|$)).*)`,
         headers: [
           { key: "Content-Security-Policy", value: contentSecurityPolicy() },
           { key: "X-Content-Type-Options", value: "nosniff" },
