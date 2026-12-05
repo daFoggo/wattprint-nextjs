@@ -109,5 +109,9 @@ describe("acceptInviteAction", () => {
     expect(await acceptInviteAction("X")).toEqual({
       error: "already_has_home",
     })
+    acceptInvite.mockRejectedValueOnce(
+      new ApiError(409, "no", { code: "home_closing" })
+    )
+    expect(await acceptInviteAction("X")).toEqual({ error: "home_closing" })
   })
 })
