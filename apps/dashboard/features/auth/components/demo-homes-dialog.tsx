@@ -11,6 +11,23 @@ import { ResponsiveDialog } from "@/components/shared/responsive-dialog"
 import type { DemoHome } from "../schemas"
 import { DemoHomePicker } from "./demo-home-picker"
 
+/** The trigger alone is also the page's Suspense fallback (disabled), so it is there from the first paint. */
+export function DemoHomesButton(props: { onClick?: () => void }) {
+  const t = useTranslations("auth.demo")
+  return (
+    <Button
+      type="button"
+      variant="secondary"
+      className="w-full"
+      icon={<IconHome aria-hidden className="size-3.5 shrink-0" />}
+      disabled={!props.onClick}
+      {...props}
+    >
+      {t("open")}
+    </Button>
+  )
+}
+
 /**
  * "View a demo home" on the sign-in page: the seeded REFIT homes, before anyone has an account. Picking one signs
  * the visitor in as a new guest and opens the dashboard on that home, read-only.
@@ -26,15 +43,7 @@ export function DemoHomesDialog({
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button
-        type="button"
-        variant="secondary"
-        className="w-full"
-        icon={<IconHome aria-hidden className="size-3.5 shrink-0" />}
-        onClick={() => setOpen(true)}
-      >
-        {t("open")}
-      </Button>
+      <DemoHomesButton onClick={() => setOpen(true)} />
       <ResponsiveDialog
         open={open}
         onOpenChange={setOpen}

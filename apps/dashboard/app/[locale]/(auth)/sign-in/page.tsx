@@ -6,7 +6,10 @@ import { getTranslations } from "next-intl/server"
 import { FormError } from "@/features/auth/components/form-error"
 import { EmailSignInButton } from "@/features/auth/components/email-sign-in-button"
 import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button"
-import { DemoHomesDialog } from "@/features/auth/components/demo-homes-dialog"
+import {
+  DemoHomesButton,
+  DemoHomesDialog,
+} from "@/features/auth/components/demo-homes-dialog"
 import { getDemoHomes } from "@/features/auth/queries"
 
 import {
@@ -66,7 +69,7 @@ export default function SignInPage({
             </Suspense>
             <GoogleSignInButton action={signInWithGoogleAction} />
             <EmailSignInButton action={signInWithEmailAction} />
-            <Suspense fallback={null}>
+            <Suspense fallback={<DemoHomesButton />}>
               <DemoHomes />
             </Suspense>
           </div>
