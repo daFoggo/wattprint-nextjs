@@ -216,9 +216,11 @@ export function CopilotComposer({
                   ? t("voice.suspended")
                   : dictation.failed === "voice_unavailable"
                     ? t("voice.unavailable")
-                    : dictation.failed
-                      ? t("voice.failed")
-                      : undefined
+                    : dictation.failed === "too_large"
+                      ? t("voice.tooLong")
+                      : dictation.failed
+                        ? t("voice.failed")
+                        : undefined
               }
             />
           </div>

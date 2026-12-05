@@ -1,11 +1,10 @@
 import { connection } from "next/server"
 
 import { transcribe } from "@/features/copilot/server"
+import { MAX_AUDIO } from "@/features/copilot/voice"
 import { requirePermission } from "@/lib/dal"
 
 import { failure, readLimited, tooLarge } from "../../respond"
-
-const MAX = 10 * 1024 * 1024 // the backend's limit too
 
 /** Speech to text: the body is the recording; `?lang=vi|en`. */
 export async function POST(request: Request) {
@@ -19,7 +18,7 @@ export async function POST(request: Request) {
       { code: "audio_invalid", detail: "Not a recording" },
       { status: 422 }
     )
-  const audio = await readLimited(request, MAX)
+  const audio = await readLimited(request, MAX_AUDIO)
   if (!audio) return tooLarge()
   if (!audio.byteLength)
     return Response.json(

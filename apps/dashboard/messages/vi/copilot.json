@@ -153,6 +153,7 @@
       "noSpeech": "Chưa nghe thấy"
     },
     "unavailable": "Giọng nói chưa sẵn sàng (chưa cấu hình dịch vụ).",
+    "tooLong": "Bản ghi dài quá, hãy nói ngắn hơn.",
     "suspended": "Giọng nói đang tạm ngưng cho tới khi có nhà cung cấp mới. Bạn vẫn gõ để hỏi Wappi được.",
     "failed": "Chưa nghe rõ, thử lại nhé."
   },

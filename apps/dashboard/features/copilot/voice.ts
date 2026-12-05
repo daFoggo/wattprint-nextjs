@@ -5,6 +5,9 @@ import { TranscriptSchema } from "./schemas"
 /** No voice provider since AstralX ended (2026-12-02): the controls stay, ask for nothing and say so. */
 export const VOICE_SUSPENDED = true
 
+/** Largest recording sent: a Vercel Function refuses a request body over 4.5 MB. */
+export const MAX_AUDIO = 4 * 1024 * 1024
+
 const MIME = [
   "audio/webm;codecs=opus",
   "audio/webm",
@@ -24,6 +27,7 @@ export async function transcribeAudio(
   lang: string,
   signal?: AbortSignal
 ) {
+  if (audio.size > MAX_AUDIO) throw new VoiceError("too_large")
   const res = await fetch(
     `/api/copilot/voice/transcribe?lang=${lang === "en" ? "en" : "vi"}`,
     {
