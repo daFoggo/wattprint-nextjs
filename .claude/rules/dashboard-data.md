@@ -12,7 +12,7 @@ Source of truth: docs/adding-a-feature.md §1–4, §8 and docs/data-fetching.md
   Exception: the public demo homes (`features/auth/queries.ts` `getDemoHomes`) become `[]`, logged, so an outage hides only the demo button and picker (spec docs/work/2026-11-23-demo-view in the backend repo).
   Exception: a stored chat's watch statuses (`features/copilot/actions.ts` `loadConversationAction`) become `[]`,
   logged: they only mark ended watch widgets, so their outage must not stop the chat from opening.
-- `server.ts` parses every response with the Zod DTO and returns only the fields the UI needs. Unknown endpoint: read `/openapi.json`, never guess.
+- `server.ts` parses every response with the Zod DTO and returns only the fields the UI needs. Unknown endpoint: read the OpenAPI export (`wattprint-fastapi/services/core/scripts/export_openapi.py`; the gateway does not serve `/openapi.json`), never guess.
 - Authorize next to the data (`requirePermission` / `verifySession` in the query or action), never in a layout.
 - Actions are public endpoints: authorize → Zod-validate → write → `updateTag` → `redirect`.
 - Per-user data: `"use cache: private"`. Never a token, email or other secret as a cache argument or tag; use stable ids.
