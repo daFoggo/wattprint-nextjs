@@ -38,6 +38,7 @@
       "guest_cannot_join": "Tài khoản khách chỉ tạm thời. Đăng nhập bằng tài khoản của bạn rồi nhập mã.",
       "invite_rate_limited": "Thử quá nhiều lần. Chờ 15 phút rồi thử lại.",
       "demo_home_read_only": "Nhà demo không nhận thêm người.",
+      "home_closing": "Nhà này đang bị xoá nên không nhận thêm người.",
       "other": "Chưa vào được nhà. Thử lại sau ít phút."
     }
   }

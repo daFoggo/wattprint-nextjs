@@ -64,6 +64,7 @@ const JOIN_REFUSALS = [
   "guest_cannot_join",
   "invite_rate_limited",
   "demo_home_read_only",
+  "home_closing",
 ] as const
 
 /** Joins a home with its invite code, then opens the dashboard on it; a refusal comes back as words. */

@@ -38,6 +38,7 @@
       "guest_cannot_join": "A guest account is temporary. Sign in with your own, then enter the code.",
       "invite_rate_limited": "Too many tries. Wait 15 minutes.",
       "demo_home_read_only": "A demo home takes no members.",
+      "home_closing": "This home is being deleted and takes no members.",
       "other": "Could not join. Try again in a few minutes."
     }
   }
