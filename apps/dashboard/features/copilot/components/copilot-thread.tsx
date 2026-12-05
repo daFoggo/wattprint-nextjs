@@ -19,6 +19,7 @@ import { IntentButton } from "@/components/shared/intent-button"
 import { ChatScroll } from "@workspace/ui/components/hairline/chat-scroll"
 import { EmptyState as HairlineEmptyState } from "@workspace/ui/components/hairline/empty-state"
 import { INTERACTION_FOCUS } from "@workspace/ui/components/hairline/motion"
+import { Skeleton } from "@workspace/ui/components/hairline/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 
 import {
@@ -78,12 +79,11 @@ const ICONS: Record<Topic, Icon> = {
 
 /** A question to send in one tap: an icon in a round well and the question, as a card on the plate or the page. */
 function Suggestion({ topic, children }: { topic: Topic; children: string }) {
-  const { send, consents } = useCopilot()
+  const { send } = useCopilot()
   const Glyph = ICONS[topic]
   return (
     <button
       type="button"
-      disabled={!consents}
       onClick={() => void send(children)}
       className={cn(
         "flex cursor-pointer items-center gap-3 rounded-xl border bg-background p-3 text-left text-sm transition-colors duration-150 hover:bg-accent",
@@ -154,6 +154,46 @@ function EmptyState({ page, wide }: { page?: Page; wide: boolean }) {
   )
 }
 
+/** Sized placeholder while consents are being read: no start screen or composer until we know whether Wappi is agreed. */
+function ThreadSkeleton({ wide }: { wide: boolean }) {
+  const t = useTranslations("copilot")
+  const column = cn("mx-auto w-full px-4", wide && "max-w-3xl")
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      className="flex min-h-0 flex-1 flex-col"
+    >
+      <span className="sr-only">{t("loading")}</span>
+      <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <div
+          className={cn(
+            "mx-auto flex w-full flex-1 flex-col justify-center gap-8 px-4 py-8",
+            wide && "max-w-3xl"
+          )}
+        >
+          <div className={cn("flex flex-col gap-3", wide && "items-center")}>
+            <Skeleton shape="circle" width={56} height={56} />
+            <Skeleton width="55%" height={24} />
+            <Skeleton width="80%" height={14} />
+          </div>
+          <div className={cn("grid gap-2", wide && "sm:grid-cols-2")}>
+            {Array.from({ length: 4 }, (_, i) => (
+              <Skeleton key={i} shape="block" height={56} />
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className={cn(column, "flex shrink-0 flex-col gap-2 pb-2")}>
+        <Skeleton shape="block" height={96} />
+        <div className="flex justify-center">
+          <Skeleton width="45%" height={10} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /**
  * One conversation with Wappi: the messages in Hairline's ChatScroll (follows the stream, lets go when you scroll
  * up), or the opening screen, or voice mode; the composer under them. `variant` is where it sits: the side panel
@@ -202,8 +242,10 @@ export function CopilotThread({ variant }: { variant: "panel" | "page" }) {
       </div>
     )
 
+  if (!consents) return <ThreadSkeleton wide={wide} />
+
   // Not agreed (or withdrawn): no chat, no composer, only why and the way to agree.
-  if (consents && !consents.wappi)
+  if (!consents.wappi)
     return (
       <div className="no-scrollbar flex min-h-0 flex-1 flex-col justify-center overflow-y-auto p-4">
         <HairlineEmptyState
