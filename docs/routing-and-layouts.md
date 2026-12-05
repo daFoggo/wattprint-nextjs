@@ -461,4 +461,4 @@ Deploy as two Vercel projects (free on Hobby): the dashboard project (Root Direc
 | web | `NEXT_PUBLIC_DASHBOARD_URL` | the public domain |
 | dashboard | `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_LANDING_URL` | the public domain |
 
-Add a new dashboard path to `DASHBOARD_PATHS` in `apps/web/next.config.ts`. Between zones use `<a>`, not `<Link>`.
+Add a new dashboard path to `DASHBOARD_PATHS` in `apps/web/next.config.ts`; a Route Handler the browser fetches under `/api` goes under `api/copilot` or gets its own rewrite like it (`apps/web/lib/__tests__/rewrites.test.ts` fails otherwise). Between zones use `<a>`, not `<Link>`.
