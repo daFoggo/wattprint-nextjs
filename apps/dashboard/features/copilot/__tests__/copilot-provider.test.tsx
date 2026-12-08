@@ -1,0 +1,73 @@
+// @vitest-environment jsdom
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+vi.mock("next-intl", () => ({ useLocale: () => "en" }))
+vi.mock("../actions", () => ({
+  deleteConversationsAction: vi.fn(),
+  rateAnswerAction: vi.fn(),
+  setConsentAction: vi.fn(),
+  updateConversationAction: vi.fn(),
+}))
+vi.mock("../components/consent-dialog", () => ({ ConsentDialog: () => null }))
+
+import {
+  CopilotProvider,
+  CopilotUser,
+  useCopilot,
+} from "../components/copilot-provider"
+
+function Probe() {
+  const { threads, loaded, loadThreads } = useCopilot()
+  return (
+    <>
+      <p data-testid="state">
+        {String(loaded)}:{threads.map((t) => t.id).join(",")}
+      </p>
+      <button data-testid="load" onClick={loadThreads} />
+    </>
+  )
+}
+
+const state = () => screen.getByTestId("state").textContent
+
+describe("CopilotProvider on the store", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json([{ id: "a", title: "A" }]))
+    )
+  })
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it("loads the history into the store", async () => {
+    render(
+      <CopilotProvider>
+        <Probe />
+      </CopilotProvider>
+    )
+    expect(state()).toBe("false:")
+    await userEvent.click(screen.getByTestId("load"))
+    await waitFor(() => expect(state()).toBe("true:a"))
+  })
+
+  it("empties what one user held when another signs in", async () => {
+    const tree = (userId: string) => (
+      <CopilotProvider>
+        <CopilotUser userId={userId} />
+        <Probe />
+      </CopilotProvider>
+    )
+    const { rerender } = render(tree("u1"))
+    await userEvent.click(screen.getByTestId("load"))
+    await waitFor(() => expect(state()).toBe("true:a"))
+    rerender(tree("u1"))
+    expect(state()).toBe("true:a")
+    await act(async () => rerender(tree("u2")))
+    expect(state()).toBe("false:")
+  })
+})

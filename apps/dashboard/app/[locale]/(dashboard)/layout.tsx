@@ -22,6 +22,7 @@ import { CopilotNavLink } from "@/features/copilot/components/copilot-entry"
 import { CopilotPanel } from "@/features/copilot/components/copilot-panel"
 import { CopilotProvider } from "@/features/copilot/components/copilot-provider"
 
+import { SessionCopilot } from "./_components/session-copilot"
 import { SessionDemo } from "./_components/session-demo"
 import { SessionAccount, SessionNav } from "./_components/session-nav"
 
@@ -46,6 +47,9 @@ export default async function DashboardLayout({
     >
       <SidebarProvider>
         <CopilotProvider>
+          <Suspense fallback={null}>
+            <SessionCopilot />
+          </Suspense>
           <Sidebar
             /*
           Logo left, toggle right. In the 48px icon rail the logo gives way and the toggle stays

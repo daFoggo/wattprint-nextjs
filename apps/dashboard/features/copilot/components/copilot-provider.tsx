@@ -10,6 +10,7 @@ import {
   useState,
 } from "react"
 import { useLocale } from "next-intl"
+import { useStore } from "zustand"
 
 import { DASHBOARD_PATH } from "@/config/routes"
 
@@ -19,8 +20,13 @@ import {
   setConsentAction,
   updateConversationAction,
 } from "../actions"
-import type { Mood } from "../moods"
 import type { Message, Purpose, Thread } from "../schemas"
+import {
+  createCopilotStore,
+  type Consents,
+  type CopilotStoreApi,
+  type Reaction,
+} from "../store"
 import { chatEvents } from "../stream"
 import {
   addTurn,
@@ -33,13 +39,7 @@ import {
 } from "../threads"
 import { ConsentDialog } from "./consent-dialog"
 
-/** A short reaction of Wappi's avatar to something that just happened. */
-export type Reaction = Extract<
-  Mood,
-  "answered" | "liked" | "disliked" | "celebrating"
->
-
-type Consents = Partial<Record<Purpose, boolean>>
+export type { Reaction }
 
 type CopilotState = {
   threads: Thread[]
@@ -87,6 +87,19 @@ type PanelState = {
   toggleRef: React.RefObject<HTMLButtonElement | null>
 }
 
+const StoreContext = createContext<CopilotStoreApi | null>(null)
+
+/**
+ * Tells the store who is signed in (rendered under the dashboard layout from the session). The shell cannot await the
+ * session, so the store is not keyed by remounting: a different user id empties it instead (store.adoptUser).
+ */
+export function CopilotUser({ userId }: { userId: string }) {
+  const store = use(StoreContext)
+  if (!store) throw new Error("CopilotUser must sit inside CopilotProvider")
+  useEffect(() => store.getState().adoptUser(userId), [store, userId])
+  return null
+}
+
 const CopilotContext = createContext<CopilotState | null>(null)
 const PanelContext = createContext<PanelState | null>(null)
 
@@ -131,18 +144,25 @@ async function readJson<T>(url: string): Promise<T> {
  */
 export function CopilotProvider({ children }: { children: React.ReactNode }) {
   const locale = useLocale()
-  const [threads, setThreads] = useState<Thread[]>([])
-  /** false until fetched; "failed" when the history could not be read. */
-  const [loaded, setLoaded] = useState<boolean | "failed">(false)
-  const [activeId, setActiveId] = useState<string>()
+  // The chat's data lives in a per-provider Zustand store (docs/client-state.md); fetching and streaming stay here.
+  const [store] = useState(createCopilotStore)
+  const threads = useStore(store, (s) => s.threads)
+  const loaded = useStore(store, (s) => s.loaded)
+  const activeId = useStore(store, (s) => s.activeId)
+  const reaction = useStore(store, (s) => s.reaction)
+  const consents = useStore(store, (s) => s.consents)
+  const asking = useStore(store, (s) => s.asking)
+  const consentsFailed = useStore(store, (s) => s.consentsFailed)
+  const {
+    setThreads,
+    setLoaded,
+    setActiveId,
+    setReaction,
+    setConsents,
+    setAsking,
+    setConsentsFailed,
+  } = store.getState() // actions never change, so reading them once is safe
   const [panelOpen, setPanelOpen] = useState(false)
-  const [reaction, setReaction] = useState<Reaction>()
-  const [consents, setConsents] = useState<Consents>()
-  const [asking, setAsking] = useState<{
-    purpose: Purpose
-    then?: () => void
-  }>()
-  const [consentsFailed, setConsentsFailed] = useState(false)
   const consentsRef = useRef(false)
   const returnToRef = useRef(DASHBOARD_PATH)
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -150,13 +170,25 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
   const loadingRef = useRef(false)
   const reactTimer = useRef<number>(undefined)
 
+  // Another user signed in: the store emptied itself, so what was read for the last one is read again.
+  useEffect(
+    () =>
+      store.subscribe((s, prev) => {
+        if (prev.userId === undefined || prev.userId === s.userId) return
+        abortRef.current?.abort()
+        consentsRef.current = false
+        loadingRef.current = false
+      }),
+    [store]
+  )
+
   const active = threads.find((th) => th.id === activeId)
   const status = statusOf(active)
 
   const stop = useCallback(() => {
     abortRef.current?.abort()
     setThreads(stopLive)
-  }, [])
+  }, [setThreads])
 
   useEffect(
     () => () => {
@@ -186,11 +218,11 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
         setLoaded("failed")
       })
       .finally(() => (loadingRef.current = false))
-  }, [])
+  }, [setLoaded, setThreads])
 
   const askConsent = useCallback(
     (purpose: Purpose, then?: () => void) => setAsking({ purpose, then }),
-    []
+    [setAsking]
   )
 
   // Read once, when a chat first shows: Wappi's invite opens by itself then, if not agreed yet.
@@ -212,7 +244,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
         consentsRef.current = false
         setConsentsFailed(true)
       })
-  }, [askConsent])
+  }, [askConsent, setConsents, setConsentsFailed])
 
   const saveConsent = async (purpose: Purpose, granted: boolean) => {
     await setConsentAction(purpose, granted)
@@ -235,11 +267,14 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
     then?.()
   }
 
-  const react = useCallback((r: Reaction) => {
-    window.clearTimeout(reactTimer.current)
-    setReaction(r)
-    reactTimer.current = window.setTimeout(() => setReaction(undefined), 2600)
-  }, [])
+  const react = useCallback(
+    (r: Reaction) => {
+      window.clearTimeout(reactTimer.current)
+      setReaction(r)
+      reactTimer.current = window.setTimeout(() => setReaction(undefined), 2600)
+    },
+    [setReaction]
+  )
 
   const send = async (text: string): Promise<string | null> => {
     // Every way of asking (composer, suggestion, follow-up, voice) passes here: nothing leaves before the yes.
@@ -340,6 +375,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  // Memoized so the sidebar entry and header button, which read only this, skip the chat's re-renders while an answer streams.
   const panel = useMemo<PanelState>(
     () => ({ panelOpen, setPanelOpen, returnToRef, toggleRef }),
     [panelOpen]
@@ -429,14 +465,16 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <PanelContext value={panel}>
-      <CopilotContext value={value}>
-        {children}
-        <ConsentDialog
-          purpose={asking?.purpose}
-          onAgree={agree}
-          onClose={() => setAsking(undefined)}
-        />
-      </CopilotContext>
+      <StoreContext value={store}>
+        <CopilotContext value={value}>
+          {children}
+          <ConsentDialog
+            purpose={asking?.purpose}
+            onAgree={agree}
+            onClose={() => setAsking(undefined)}
+          />
+        </CopilotContext>
+      </StoreContext>
     </PanelContext>
   )
 }
