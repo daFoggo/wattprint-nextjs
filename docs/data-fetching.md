@@ -276,7 +276,9 @@ must survive a deploy.
 - `<Suspense>` is the unit of streaming: everything outside it is in the shell; each boundary resolves independently and is
   also a selective-hydration unit. Prefer granular boundaries close to the dynamic read.
 - `loading.tsx` wraps the whole page in one boundary and is prefetched as the instant fallback. It does **not** cover the
-  `layout.tsx` of its own segment: runtime reads in a layout need their own `<Suspense>`.
+  `layout.tsx` of its own segment: runtime reads in a layout need their own `<Suspense>`. Each dashboard section has one
+  (`dashboard/**/loading.tsx`) with the page's own tile sizes, as a net under the page's granular boundaries: the page
+  boundaries keep doing the streaming, so keep the two in step when a tile's size changes.
 - Sibling boundaries reveal independently; nested boundaries reveal in stages (nesting changes reveal order, not request order).
 - Fallbacks should match the size of the final UI (CLS). Keep the LCP element (main heading, hero image) outside boundaries.
   An empty fallback is fine only when the resolved UI has no footprint (an auth gate returning `null`).
