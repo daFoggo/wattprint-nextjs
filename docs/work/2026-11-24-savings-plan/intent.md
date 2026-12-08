@@ -1,5 +1,5 @@
 # Intent: savings plan (kế hoạch tiết kiệm)
-Author: user (cuongpd). Status: accepted. Record: none.
+Author: Nguyễn Trường Giang. Status: accepted. Record: none.
 Source: conversation 2026-11-24. Research: [research.md](research.md)
 
 ## Problem

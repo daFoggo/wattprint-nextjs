@@ -33,6 +33,7 @@ The docs in `docs/` are the single source of truth for `apps/dashboard` (the das
 | The Keycloak + FastAPI stack: realm, client, Google sign-in, env, seams | `docs/providers.md` |
 | Performance, code splitting, lazy loading, Core Web Vitals | `docs/performance-optimization.md` |
 | Large uploads, SSE, telemetry, instant-navigation tests | `docs/advanced-patterns.md` |
+| Writing any doc, README, report or commit text | `docs/writing-standard.md` |
 | UI: theme tokens, typography, spacing, responsive, shadcn component sizes, pixel art, updating shadcn and Hairline UI, patterns, page templates, motion | `docs/design-system.md` |
 
 For a fast decision (which pattern applies) use the skill `.agents/skills/next-mono-base/SKILL.md`; it links back to the docs above.
