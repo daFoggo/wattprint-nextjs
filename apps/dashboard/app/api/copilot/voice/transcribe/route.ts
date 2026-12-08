@@ -2,14 +2,16 @@ import { connection } from "next/server"
 
 import { transcribe } from "@/features/copilot/server"
 import { MAX_AUDIO } from "@/features/copilot/voice"
-import { requirePermission } from "@/lib/dal"
+import { requireApiPermission } from "@/lib/dal"
 
 import { failure, readLimited, tooLarge } from "../../respond"
 
 /** Speech to text: the body is the recording; `?lang=vi|en`. */
 export async function POST(request: Request) {
   await connection()
-  const { accessToken } = await requirePermission("account:view")
+  const auth = await requireApiPermission("account:view")
+  if (auth instanceof Response) return auth
+  const { accessToken } = auth
   const type = request.headers.get("content-type") ?? ""
   const lang =
     new URL(request.url).searchParams.get("lang") === "en" ? "en" : "vi"

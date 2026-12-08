@@ -5,7 +5,7 @@ import { ApiError } from "@/lib/errors"
 vi.mock("server-only", () => ({}))
 vi.mock("next/server", () => ({ connection: async () => {} }))
 vi.mock("@/lib/dal", () => ({
-  requirePermission: vi.fn(async () => ({ accessToken: "token" })),
+  requireApiPermission: vi.fn(async () => ({ accessToken: "token" })),
 }))
 const deleteConversation = vi.fn()
 vi.mock("@/features/copilot/server", () => ({

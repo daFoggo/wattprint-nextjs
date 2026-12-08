@@ -1,7 +1,7 @@
 import { connection } from "next/server"
 
 import { fetchConversations } from "@/features/copilot/server"
-import { requirePermission } from "@/lib/dal"
+import { requireApiPermission } from "@/lib/dal"
 
 import { failure } from "../respond"
 
@@ -11,7 +11,9 @@ import { failure } from "../respond"
  */
 export async function GET() {
   await connection()
-  const { accessToken } = await requirePermission("account:view")
+  const auth = await requireApiPermission("account:view")
+  if (auth instanceof Response) return auth
+  const { accessToken } = auth
   try {
     const list = await fetchConversations(accessToken)
     return Response.json(

@@ -22,6 +22,7 @@ import {
   demoGuestSecret,
   getSession,
   refreshSessionClaims,
+  requireApiPermission,
   requirePermission,
   sessionExpiredPath,
   verifySession,
@@ -72,6 +73,33 @@ describe("dal", () => {
     await expect(
       requirePermission("staff:manage" as never)
     ).rejects.toThrow("forbidden")
+  })
+  it("answers an API call without a session with 401 JSON, not a redirect", async () => {
+    provider.getSession.mockResolvedValue(null)
+    const res = await requireApiPermission("account:view")
+    expect(res).toBeInstanceOf(Response)
+    expect((res as Response).status).toBe(401)
+    expect(await (res as Response).json()).toEqual({
+      code: "unauthorized",
+      detail: "Session expired",
+    })
+  })
+
+  it("lets an API call with a session through", async () => {
+    provider.getSession.mockResolvedValue({ accessToken: "t" })
+    await expect(requireApiPermission("account:view")).resolves.toMatchObject({
+      accessToken: "t",
+    })
+  })
+
+  it("answers an API call without the permission with 403 JSON", async () => {
+    provider.getSession.mockResolvedValue({ accessToken: "t" })
+    const res = await requireApiPermission("staff:manage" as never)
+    expect((res as Response).status).toBe(403)
+    expect(await (res as Response).json()).toEqual({
+      code: "forbidden",
+      detail: "Forbidden",
+    })
   })
   it("checks a sensitive action with the identity system and redirects a revoked session", async () => {
     provider.verifySessionFresh.mockResolvedValueOnce({ accessToken: "t" })

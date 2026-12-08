@@ -4,9 +4,8 @@ import { ApiError } from "@/lib/errors"
 
 vi.mock("server-only", () => ({}))
 vi.mock("next/server", () => ({ connection: async () => {} }))
-vi.mock("@/lib/dal", () => ({
-  requirePermission: vi.fn(async () => ({ accessToken: "token" })),
-}))
+const requireApiPermission = vi.hoisted(() => vi.fn())
+vi.mock("@/lib/dal", () => ({ requireApiPermission }))
 
 const fetchConversations = vi.fn()
 const fetchConsents = vi.fn()
@@ -66,6 +65,24 @@ const callGetConversation = (id: string) =>
 describe("GET /api/copilot/conversations", () => {
   beforeEach(() => {
     fetchConversations.mockReset()
+    requireApiPermission.mockReset()
+    requireApiPermission.mockResolvedValue({ accessToken: "token" })
+  })
+
+  it("answers 401 JSON, not a redirect, when the session has expired", async () => {
+    requireApiPermission.mockResolvedValue(
+      Response.json(
+        { code: "unauthorized", detail: "Session expired" },
+        { status: 401 }
+      )
+    )
+    const res = await getConversations()
+    expect(res.status).toBe(401)
+    expect(await res.json()).toEqual({
+      code: "unauthorized",
+      detail: "Session expired",
+    })
+    expect(fetchConversations).not.toHaveBeenCalled()
   })
 
   it("maps conversation summaries for the authenticated caller", async () => {
@@ -105,6 +122,7 @@ describe("GET /api/copilot/conversations", () => {
 describe("GET /api/copilot/consents", () => {
   beforeEach(() => {
     fetchConsents.mockReset()
+    requireApiPermission.mockResolvedValue({ accessToken: "token" })
   })
 
   it("returns the caller's consent records", async () => {
@@ -118,6 +136,7 @@ describe("GET /api/copilot/consents", () => {
 
 describe("GET /api/copilot/conversations/[id]", () => {
   beforeEach(() => {
+    requireApiPermission.mockResolvedValue({ accessToken: "token" })
     fetchConversation.mockReset()
     fetchWatchStatuses.mockReset()
   })

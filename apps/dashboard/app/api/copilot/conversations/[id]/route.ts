@@ -7,7 +7,7 @@ import {
   fetchConversation,
   fetchWatchStatuses,
 } from "@/features/copilot/server"
-import { requirePermission } from "@/lib/dal"
+import { requireApiPermission } from "@/lib/dal"
 
 import { failure } from "../../respond"
 
@@ -20,7 +20,9 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   await connection()
-  const { accessToken } = await requirePermission("account:view")
+  const auth = await requireApiPermission("account:view")
+  if (auth instanceof Response) return auth
+  const { accessToken } = auth
   const id = z.uuid().safeParse((await params).id)
   if (!id.success)
     return Response.json(
@@ -55,7 +57,9 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   await connection()
-  const { accessToken } = await requirePermission("account:view")
+  const auth = await requireApiPermission("account:view")
+  if (auth instanceof Response) return auth
+  const { accessToken } = auth
   const id = z.uuid().safeParse((await params).id)
   if (!id.success)
     return Response.json(

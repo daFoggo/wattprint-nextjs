@@ -56,6 +56,28 @@ export const requirePermission = cache(
   }
 )
 /**
+ * `requirePermission` for Route Handlers under `/api`: a `fetch()` cannot follow a redirect to a page, so an expired
+ * session is 401 JSON and a missing permission 403 JSON (`{ code, detail }`, the shape `failure()` also uses).
+ * The handler returns the `Response` as is: `if (auth instanceof Response) return auth`.
+ */
+export async function requireApiPermission(
+  permission: AccountPermission
+): Promise<Session | Response> {
+  const session = await getSession()
+  if (!session)
+    return Response.json(
+      { code: "unauthorized", detail: "Session expired" },
+      { status: 401 }
+    )
+  if (!can(null, permission))
+    return Response.json(
+      { code: "forbidden", detail: "Forbidden" },
+      { status: 403 }
+    )
+  return session
+}
+
+/**
  * For sensitive actions (change password, delete account, payments): also confirms with
  * the identity system that the session was not revoked. Costs a network round trip.
  * Call it from a Server Action or Route Handler: some providers rotate the session cookies here.

@@ -3,7 +3,7 @@ import { connection } from "next/server"
 import { z } from "zod"
 
 import { speech } from "@/features/copilot/server"
-import { requirePermission } from "@/lib/dal"
+import { requireApiPermission } from "@/lib/dal"
 
 import { failure } from "../../respond"
 
@@ -15,7 +15,9 @@ const Query = z.object({ message: z.uuid(), lang: z.enum(["vi", "en"]) })
  */
 export async function GET(request: NextRequest) {
   await connection()
-  const { accessToken } = await requirePermission("account:view")
+  const auth = await requireApiPermission("account:view")
+  if (auth instanceof Response) return auth
+  const { accessToken } = auth
   const query = Query.safeParse(
     Object.fromEntries(request.nextUrl.searchParams)
   )

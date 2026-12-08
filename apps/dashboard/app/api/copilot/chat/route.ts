@@ -2,7 +2,7 @@ import { connection } from "next/server"
 import { z } from "zod"
 
 import { streamChat } from "@/features/copilot/server"
-import { requirePermission } from "@/lib/dal"
+import { requireApiPermission } from "@/lib/dal"
 
 import { failure, jsonOf, readLimited, tooLarge } from "../respond"
 
@@ -17,7 +17,9 @@ const Body = z
 /** Wappi's answer as server-sent events, from the backend with the session's token (the token stays here). */
 export async function POST(request: Request) {
   await connection()
-  const { accessToken } = await requirePermission("account:view")
+  const auth = await requireApiPermission("account:view")
+  if (auth instanceof Response) return auth
+  const { accessToken } = auth
   const raw = await readLimited(request, 16_384) // a question is at most 2000 characters
   if (!raw) return tooLarge()
   const body = Body.safeParse(jsonOf(raw))
