@@ -89,7 +89,11 @@ async function Alerts() {
   const [data, alerts, watches, viewer] = await Promise.all([
     getMeterStatus(),
     getAlerts(),
-    getWatches().catch(() => null), // only decides a link
+    // Only decides a link: a refusal (4xx) hides it, a server failure reaches error.tsx.
+    getWatches().catch((error: unknown) => {
+      if (isExpectedDataError(error)) return null
+      throw error
+    }),
     isDemoViewer(),
   ])
   if (!data || !alerts) return null

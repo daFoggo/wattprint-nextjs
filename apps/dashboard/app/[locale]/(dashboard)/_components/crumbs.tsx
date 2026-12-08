@@ -27,7 +27,7 @@ async function recordName([section, id, ...rest]: string[]) {
 export async function DashboardCrumbs(segments: string[] = []) {
   const [tabs, name] = await Promise.all([
     getTranslations("layout.settings.tabs"),
-    recordName(segments).catch(() => ({})),
+    recordName(segments), // a missing record is `null` from its query (404); any other failure reaches error.tsx
   ])
   return (
     <DashboardBreadcrumb

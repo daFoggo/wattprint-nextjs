@@ -51,18 +51,20 @@ describe("dashboard breadcrumb", () => {
     expect(reads.history).not.toHaveBeenCalled()
   })
 
-  it("loads only the requested plan and leaves its raw id on failure", async () => {
+  it("loads only the requested plan, leaves its raw id when it is missing, and lets a failure through", async () => {
     reads.plan
       .mockResolvedValueOnce({
         start_on: "2026-10-15",
         end_on: "2026-11-14",
       })
+      .mockResolvedValueOnce(null)
       .mockRejectedValueOnce(new Error("offline"))
     const load = () => DashboardCrumbs(["plan", "plan-id"])
     expect((await load()).props.names).toMatchObject({
       "plan-id": "15/10 – 14/11/2026",
     })
     expect((await load()).props.names).not.toHaveProperty("plan-id")
+    await expect(load()).rejects.toThrow("offline")
     expect(reads.plan).toHaveBeenCalledWith("plan-id")
     expect(reads.history).not.toHaveBeenCalled()
     expect(reads.devices).not.toHaveBeenCalled()
