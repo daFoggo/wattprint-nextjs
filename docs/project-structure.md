@@ -1,4 +1,4 @@
-# Project Structure and Monorepo Architecture
+﻿# Project Structure and Monorepo Architecture
 
 Comprehensive architectural guide for **next-mono-base** running on **Next.js 16.4.6** and **Turborepo**.
 This document defines how code is organized across the monorepo, the feature-based layout inside `apps/dashboard`, boundary rules enforced by ESLint, and strict criteria for extracting shared packages.
@@ -38,7 +38,7 @@ next-mono-base/
 │   │   │   └── shared/                     # Presentational pieces used by several features
 │   │   ├── lib/                            # auth, dal, env, env.public, errors, http, url, use-landing-href, zod-config
 │   │   ├── config/                         # Navigation, routes, auth
-│   │   ├── hooks/                          # Client-only hooks: use-media-query, and the typed generic ones, `usePaginatedList<T>` and `useDebouncedValue<T>`, each with a test beside it
+│   │   ├── hooks/                          # Client-only hooks: use-media-query and use-virtual-rows
 │   │   ├── i18n/, messages/                # next-intl
 │   │   ├── e2e/                            # Playwright specs
 │   │   ├── proxy.ts                        # Optimistic session check & token refresh
