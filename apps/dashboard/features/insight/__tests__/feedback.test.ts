@@ -5,16 +5,20 @@ import { ApiError } from "@/lib/errors"
 import { AlertSchema } from "../schemas"
 
 vi.mock("server-only", () => ({}))
-vi.mock("next/cache", () => ({ refresh: vi.fn() }))
+const refresh = vi.fn()
+vi.mock("next/cache", () => ({ refresh }))
 vi.mock("@/lib/dal", () => ({
   requirePermission: vi.fn(async () => ({ accessToken: "token" })),
 }))
 const sendAlertFeedback = vi.fn()
+const acknowledgeAlert = vi.fn()
 vi.mock("../server", () => ({
+  acknowledgeAlert: (...a: unknown[]) => acknowledgeAlert(...a),
   sendAlertFeedback: (...a: unknown[]) => sendAlertFeedback(...a),
 }))
 
-const { sendAlertFeedbackAction } = await import("../actions")
+const { acknowledgeAlertAction, sendAlertFeedbackAction } =
+  await import("../actions")
 
 const ID = "01a1eadb-8578-707d-9d47-51f1374e3153"
 
@@ -72,5 +76,23 @@ describe("sendAlertFeedbackAction", () => {
       new ApiError(404, "alert_not_found", "gone")
     )
     await expect(sendAlertFeedbackAction(ID, "useful")).resolves.toBeUndefined()
+  })
+})
+
+describe("acknowledgeAlertAction", () => {
+  beforeEach(() => {
+    acknowledgeAlert.mockReset()
+    refresh.mockReset()
+  })
+
+  it("marks the alert seen and re-reads the page", async () => {
+    await acknowledgeAlertAction(ID)
+    expect(acknowledgeAlert).toHaveBeenCalledWith("token", ID)
+    expect(refresh).toHaveBeenCalledOnce()
+  })
+
+  it("a bad id never reaches the backend", async () => {
+    await acknowledgeAlertAction("not-a-uuid")
+    expect(acknowledgeAlert).not.toHaveBeenCalled()
   })
 })

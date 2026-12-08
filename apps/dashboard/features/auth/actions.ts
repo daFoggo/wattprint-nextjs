@@ -12,6 +12,7 @@ import {
   SIGN_IN_PATH,
 } from "@/config/routes"
 import { getPathname } from "@/i18n/navigation"
+import type { ActionFailure } from "@/lib/action-result"
 import { getAuthProvider } from "@/lib/auth"
 import { requirePermission, SESSION_TAG } from "@/lib/dal"
 import { ApiError, errorCode, isExpectedDataError } from "@/lib/errors"
@@ -69,13 +70,13 @@ export async function accountAction(action: AccountAction): Promise<void> {
  */
 export async function startDemoAction(
   key: string
-): Promise<{ error: string } | void> {
+): Promise<ActionFailure | void> {
   const [locale, t] = await Promise.all([
     getLocale(),
     getTranslations("auth.demo"),
   ])
   const parsed = DemoKeySchema.safeParse(key)
-  if (!parsed.success) return { error: t("failed") }
+  if (!parsed.success) return { ok: false, error: t("failed") }
   try {
     const tokens = await createDemoGuest(parsed.data)
     await (await getAuthProvider()).signInWithTokens(tokens)
@@ -84,7 +85,7 @@ export async function startDemoAction(
     const busy =
       error instanceof ApiError &&
       (error.status === 429 || error.status === 503)
-    return { error: t(busy ? "busy" : "failed") }
+    return { ok: false, error: t(busy ? "busy" : "failed") }
   }
   updateTag(SESSION_TAG)
   redirect(getPathname({ href: DASHBOARD_PATH, locale }))
@@ -93,20 +94,21 @@ export async function startDemoAction(
 /** Views a demo home read-only from the signed-in account, then opens the dashboard on it. */
 export async function viewDemoHomeAction(
   key: string
-): Promise<{ error: string } | void> {
+): Promise<ActionFailure | void> {
   const { accessToken } = await requirePermission("account:view")
   const [locale, t] = await Promise.all([
     getLocale(),
     getTranslations("auth.demo"),
   ])
   const parsed = DemoKeySchema.safeParse(key)
-  if (!parsed.success) return { error: t("failed") }
+  if (!parsed.success) return { ok: false, error: t("failed") }
   try {
     await viewDemoHome(accessToken, parsed.data)
   } catch (error) {
     if (!isExpectedDataError(error)) throw error
     const code = errorCode(error)
     return {
+      ok: false,
       error: t(code === "demo_not_for_members" ? "notForMembers" : "failed"),
     }
   }
@@ -119,10 +121,9 @@ export async function viewDemoHomeAction(
  * (`home_has_members`) and when Keycloak could not finish (503): both come back as words to show, and the session
  * stays. A 202 means the backend finishes in the background: a second try meanwhile gets `account_deleting`. On success the local session is cleared and sign-in opens.
  */
-export async function deleteAccountAction(): Promise<{
-  error: string
-  household?: true
-} | void> {
+export async function deleteAccountAction(): Promise<
+  (ActionFailure & { household?: true }) | void
+> {
   const { accessToken } = await requirePermission("account:view")
   const [locale, t] = await Promise.all([getLocale(), getTranslations("auth")])
   try {
@@ -131,11 +132,15 @@ export async function deleteAccountAction(): Promise<{
     if (!(error instanceof ApiError)) throw error
     const code = errorCode(error)
     if (code === "home_has_members")
-      return { error: t("deleteAccount.homeHasMembers"), household: true }
+      return {
+        ok: false,
+        error: t("deleteAccount.homeHasMembers"),
+        household: true,
+      }
     if (code === "account_deleting")
-      return { error: t("deleteAccount.alreadyDeleting") }
+      return { ok: false, error: t("deleteAccount.alreadyDeleting") }
     if (code === "account_delete_unavailable")
-      return { error: t("deleteAccount.unavailable") }
+      return { ok: false, error: t("deleteAccount.unavailable") }
     throw error
   }
   const signIn = getPathname({ href: SIGN_IN_PATH, locale })

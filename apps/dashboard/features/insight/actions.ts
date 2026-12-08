@@ -4,6 +4,7 @@ import { refresh } from "next/cache"
 import { getLocale, getTranslations } from "next-intl/server"
 import { z } from "zod"
 
+import type { ActionResult } from "@/lib/action-result"
 import { requirePermission } from "@/lib/dal"
 import { errorCode, isExpectedDataError } from "@/lib/errors"
 
@@ -31,6 +32,7 @@ export async function acknowledgeAlertAction(id: string) {
   } catch (error) {
     if (!isExpectedDataError(error)) throw error
   }
+  refresh()
 }
 
 /** A member's verdict on a model alert; an alert already gone (another home's, pruned) is nothing to do. */
@@ -58,7 +60,7 @@ const REFUSALS = [
   "home_read_only", // a demo viewer
 ] as const
 type Refusal = (typeof REFUSALS)[number]
-export type SaveResult = { ok: true } | { ok: false; error: string }
+export type SaveResult = ActionResult
 
 /** Saves an alert set on the builder or a device tile: authorize, validate (the trust boundary), create. */
 export async function saveWatchAction(input: unknown): Promise<SaveResult> {

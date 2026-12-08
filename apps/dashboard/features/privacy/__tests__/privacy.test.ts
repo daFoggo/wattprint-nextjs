@@ -9,9 +9,8 @@ vi.mock("next/cache", () => ({ refresh: vi.fn() }))
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => key,
 }))
-vi.mock("@/lib/dal", () => ({
-  requirePermission: async () => ({ accessToken: "t" }),
-}))
+const requirePermission = vi.fn(async () => ({ accessToken: "t" }))
+vi.mock("@/lib/dal", () => ({ requirePermission }))
 const apiFetch = vi.fn()
 vi.mock("@/lib/http", () => ({ apiFetch }))
 
@@ -19,8 +18,20 @@ const {
   eraseHistoryAction,
   inviteAction,
   setAiDetailAction,
+  removeMemberAction,
   setMemberDetailAction,
 } = await import("../actions")
+
+describe("authorize before validating", () => {
+  it("a caller without permission is refused before its input is parsed", async () => {
+    requirePermission.mockRejectedValueOnce(new Error("forbidden"))
+    await expect(setMemberDetailAction("not-a-uuid", "full")).rejects.toThrow(
+      "forbidden"
+    )
+    requirePermission.mockRejectedValueOnce(new Error("forbidden"))
+    await expect(removeMemberAction("not-a-uuid")).rejects.toThrow("forbidden")
+  })
+})
 
 describe("eraseHistoryAction", () => {
   beforeEach(() => apiFetch.mockReset())

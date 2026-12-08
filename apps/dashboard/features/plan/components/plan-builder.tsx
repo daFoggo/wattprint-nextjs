@@ -121,7 +121,7 @@ export function PlanBuilder({
     ]
     startTransition(async () => {
       const result = await startPlanAction({ start_on: start, actions })
-      setRefused(result.ok ? null : result.code)
+      setRefused(result.ok ? null : result.error)
     })
   }
 

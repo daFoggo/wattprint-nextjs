@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest"
 
 vi.mock("server-only", () => ({}))
+const refresh = vi.fn()
+vi.mock("next/cache", () => ({ refresh }))
 vi.mock("@/lib/dal", () => ({
   requirePermission: vi.fn(async () => ({ accessToken: "token" })),
 }))
@@ -29,5 +31,11 @@ describe("what an action lets out", () => {
       setConsentAction("voice", "yes" as unknown as boolean)
     ).rejects.toThrow()
     expect(putConsent).not.toHaveBeenCalled()
+  })
+
+  it("re-reads the page after a consent changes (the privacy page shows it)", async () => {
+    await setConsentAction("voice", true)
+    expect(putConsent).toHaveBeenCalledWith("token", "voice", true)
+    expect(refresh).toHaveBeenCalledOnce()
   })
 })

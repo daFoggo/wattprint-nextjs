@@ -45,7 +45,7 @@ describe("startPlanAction", () => {
   it("refuses bad input before the backend", async () => {
     expect(await startPlanAction({ ...input, actions: [] })).toEqual({
       ok: false,
-      code: "invalid",
+      error: "invalid",
     })
     expect(createPlan).not.toHaveBeenCalled()
   })
@@ -56,7 +56,7 @@ describe("startPlanAction", () => {
     )
     expect(await startPlanAction(input)).toEqual({
       ok: false,
-      code: "plan_exists",
+      error: "plan_exists",
     })
   })
 

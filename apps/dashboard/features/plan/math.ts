@@ -116,9 +116,7 @@ export function outcomeOf(p: {
   days: { expected: number; actual: number }[]
 }) {
   const saved = p.days.reduce((s, d) => s + d.expected - d.actual, 0)
-  const stoppedOn = p.stopped_at
-    ? localDate(Date.parse(p.stopped_at))
-    : null
+  const stoppedOn = p.stopped_at ? localDate(Date.parse(p.stopped_at)) : null
   return {
     saved,
     verdict: verdict(saved, p.sigma, p.days.length),

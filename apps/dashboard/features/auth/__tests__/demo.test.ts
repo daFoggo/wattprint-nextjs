@@ -70,6 +70,7 @@ describe("viewDemoHomeAction", () => {
       new ApiError(409, "Conflict", { code: "demo_not_for_members" })
     )
     await expect(viewDemoHomeAction("2")).resolves.toEqual({
+      ok: false,
       error: "notForMembers",
     })
     expect(redirect).not.toHaveBeenCalled()
@@ -77,12 +78,16 @@ describe("viewDemoHomeAction", () => {
 
   it("returns the error when the backend refuses otherwise", async () => {
     viewDemoHome.mockRejectedValue(new ApiError(404, "Not Found", {}))
-    await expect(viewDemoHomeAction("2")).resolves.toEqual({ error: "failed" })
+    await expect(viewDemoHomeAction("2")).resolves.toEqual({
+      ok: false,
+      error: "failed",
+    })
   })
 
   it("refuses a malformed key before calling the backend", async () => {
     for (const key of ["", "x".repeat(33)])
       await expect(viewDemoHomeAction(key)).resolves.toEqual({
+        ok: false,
         error: "failed",
       })
     expect(viewDemoHome).not.toHaveBeenCalled()
@@ -111,22 +116,32 @@ describe("startDemoAction", () => {
   it("says the demo is busy when the backend caps guests", async () => {
     for (const status of [429, 503]) {
       createDemoGuest.mockRejectedValue(new ApiError(status, "x", {}))
-      await expect(startDemoAction("2")).resolves.toEqual({ error: "busy" })
+      await expect(startDemoAction("2")).resolves.toEqual({
+        ok: false,
+        error: "busy",
+      })
     }
     expect(signInWithTokens).not.toHaveBeenCalled()
   })
 
   it("returns a message, signed out, when the guest cannot be made or its token is refused", async () => {
     createDemoGuest.mockRejectedValue(new ApiError(404, "x", {}))
-    await expect(startDemoAction("2")).resolves.toEqual({ error: "failed" })
+    await expect(startDemoAction("2")).resolves.toEqual({
+      ok: false,
+      error: "failed",
+    })
     createDemoGuest.mockResolvedValue(tokens)
     signInWithTokens.mockRejectedValue(new Error("Keycloak token rejected"))
-    await expect(startDemoAction("2")).resolves.toEqual({ error: "failed" })
+    await expect(startDemoAction("2")).resolves.toEqual({
+      ok: false,
+      error: "failed",
+    })
     expect(redirect).not.toHaveBeenCalled()
   })
 
   it("refuses a malformed key before calling the backend", async () => {
     await expect(startDemoAction("x".repeat(33))).resolves.toEqual({
+      ok: false,
       error: "failed",
     })
     expect(createDemoGuest).not.toHaveBeenCalled()

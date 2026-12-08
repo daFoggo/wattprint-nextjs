@@ -1,5 +1,6 @@
 "use server"
 
+import { refresh } from "next/cache"
 import { z } from "zod"
 
 import { requirePermission } from "@/lib/dal"
@@ -60,4 +61,5 @@ export async function setConsentAction(purpose: Purpose, granted: boolean) {
     ConsentSchema.shape.purpose.parse(purpose),
     z.boolean().parse(granted)
   )
+  refresh() // the privacy page reads the consents on the server
 }

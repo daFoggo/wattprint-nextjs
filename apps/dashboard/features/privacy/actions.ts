@@ -4,6 +4,7 @@ import { refresh } from "next/cache"
 import { getTranslations } from "next-intl/server"
 import { z } from "zod"
 
+import type { ActionFailure, ActionResult } from "@/lib/action-result"
 import { requirePermission } from "@/lib/dal"
 import { errorCode, isExpectedDataError } from "@/lib/errors"
 
@@ -17,8 +18,8 @@ import {
   patchMember,
 } from "./server"
 
-type Refused = { ok: false; error: string }
-type Result = { ok: true } | Refused
+type Refused = ActionFailure
+type Result = ActionResult
 
 /** The backend's refusal as words to show; anything unexpected throws. */
 async function refusal(error: unknown): Promise<Refused> {
@@ -67,9 +68,7 @@ export async function eraseHistoryAction(
 }
 
 /** A one-time code to invite someone (owner only). */
-export async function inviteAction(): Promise<
-  { ok: true; code: string } | Refused
-> {
+export async function inviteAction(): Promise<ActionResult<{ code: string }>> {
   const { accessToken } = await requirePermission("account:view")
   try {
     const { code } = await createInvite(accessToken)
@@ -80,10 +79,9 @@ export async function inviteAction(): Promise<
 }
 
 /** Runs one change to the household, then re-reads the page. */
-async function change(run: (token: string) => Promise<void>): Promise<Result> {
-  const { accessToken } = await requirePermission("account:view")
+async function change(run: () => Promise<void>): Promise<Result> {
   try {
-    await run(accessToken)
+    await run()
   } catch (error) {
     return refusal(error)
   }
@@ -91,20 +89,24 @@ async function change(run: (token: string) => Promise<void>): Promise<Result> {
   return { ok: true }
 }
 
+// Authorize first, then validate (docs/data-fetching.md, mutations): a caller without the permission learns nothing about the input rules.
 export async function setMemberDetailAction(
   userId: string,
   detail: Member["detail"]
 ) {
+  const { accessToken } = await requirePermission("account:view")
   const id = z.uuid().parse(userId)
   const valid = z.enum(["full", "daily"]).parse(detail)
-  return change((token) => patchMember(token, id, valid))
+  return change(() => patchMember(accessToken, id, valid))
 }
 
 export async function removeMemberAction(userId: string) {
+  const { accessToken } = await requirePermission("account:view")
   const id = z.uuid().parse(userId)
-  return change((token) => deleteMember(token, id))
+  return change(() => deleteMember(accessToken, id))
 }
 
 export async function leaveHomeAction() {
-  return change(deleteMembership)
+  const { accessToken } = await requirePermission("account:view")
+  return change(() => deleteMembership(accessToken))
 }

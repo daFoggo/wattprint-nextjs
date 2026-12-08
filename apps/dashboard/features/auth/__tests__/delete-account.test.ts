@@ -53,6 +53,7 @@ describe("deleteAccountAction", () => {
       new ApiError(409, "Conflict", { code: "home_has_members" })
     )
     expect(await deleteAccountAction()).toEqual({
+      ok: false,
       error: "deleteAccount.homeHasMembers",
       household: true,
     })
@@ -64,6 +65,7 @@ describe("deleteAccountAction", () => {
       new ApiError(503, "Unavailable", { code: "account_delete_unavailable" })
     )
     expect(await deleteAccountAction()).toEqual({
+      ok: false,
       error: "deleteAccount.unavailable",
     })
     expect(signOut).not.toHaveBeenCalled()
@@ -74,6 +76,7 @@ describe("deleteAccountAction", () => {
       new ApiError(409, "Conflict", { code: "account_deleting" })
     )
     expect(await deleteAccountAction()).toEqual({
+      ok: false,
       error: "deleteAccount.alreadyDeleting",
     })
     expect(signOut).not.toHaveBeenCalled()

@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { DETAILS, HOME_ROLES } from "@workspace/auth/permissions"
+import type { ActionResult } from "@/lib/action-result"
 
 /** "" or nothing is "not given". */
 const optionalNumber = (schema: z.ZodNumber) =>
@@ -57,4 +58,4 @@ export const HomePatchSchema = z
 export const PreferencesPatchSchema = PreferencesSchema.partial().strict()
 
 /** What saving settings answers: a refusal carries the reason to show. */
-export type SaveResult = { ok: true } | { ok: false; error: string }
+export type SaveResult = ActionResult

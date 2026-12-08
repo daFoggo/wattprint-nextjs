@@ -3,25 +3,26 @@
 import { refresh } from "next/cache"
 
 import { requirePermission } from "@/lib/dal"
+import type { ActionResult } from "@/lib/action-result"
 import { errorCode, isExpectedDataError } from "@/lib/errors"
 
 import { PlanCreateSchema } from "./schemas"
 import { createPlan, stopPlan } from "./server"
 
-export type PlanResult = { ok: true } | { ok: false; code: string }
+export type PlanResult = ActionResult // `error` is a code the page words (summary.refused)
 
 /** Starts a plan: authorize, validate (the trust boundary), create; a refusal comes back as its code. */
 export async function startPlanAction(input: unknown): Promise<PlanResult> {
   const { accessToken } = await requirePermission("account:view")
   const parsed = PlanCreateSchema.safeParse(input)
-  if (!parsed.success) return { ok: false, code: "invalid" }
+  if (!parsed.success) return { ok: false, error: "invalid" }
   try {
     await createPlan(accessToken, parsed.data)
   } catch (error) {
     if (!isExpectedDataError(error)) throw error
     return {
       ok: false,
-      code: errorCode(error) ?? "invalid",
+      error: errorCode(error) ?? "invalid",
     }
   }
   refresh()
