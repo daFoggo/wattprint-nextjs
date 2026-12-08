@@ -194,7 +194,9 @@ export function ChatScroll({
         }}
         // Dragging the scrollbar.
         onPointerDown={reach}
-        className="h-full overflow-y-auto overscroll-contain outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/30"
+        /* patched (hairline/patch.mjs) */
+        /* patched (hairline/patch.mjs) */
+        className="[scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] h-full overflow-y-auto overscroll-contain outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/30"
       >
         <div ref={contentRef} className={contentClassName}>
           {children}

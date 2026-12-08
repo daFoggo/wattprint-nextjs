@@ -1694,6 +1694,12 @@ export const PATCHES = [
     from: "    lastTop.current = top;\n    if (userUp) {",
     to: "    lastTop.current = top;\n    lastDistance.current = d; // patched (hairline/patch.mjs)\n    if (userUp) {",
   },
+  {
+    file: "chat-scroll.tsx",
+    why: "The scrollbar of the Wappi panel was the wide default; slim and muted like the one in ChatHistory (the scroller is the inner div, so a class on the wrapper never reached it).",
+    from: '        className="h-full overflow-y-auto overscroll-contain outline-none',
+    to: '        /* patched (hairline/patch.mjs) */\n        className="[scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] h-full overflow-y-auto overscroll-contain outline-none',
+  },
   imports("streaming-answer.tsx"),
   hook(
     "streaming-answer.tsx",

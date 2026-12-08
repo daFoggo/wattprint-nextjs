@@ -305,7 +305,7 @@ export function CopilotThread({ variant }: { variant: "panel" | "page" }) {
         <ChatScroll
           streaming={status !== "ready"}
           followKey={lastUser?.id}
-          className="no-scrollbar min-h-0 flex-1"
+          className="min-h-0 flex-1"
           contentClassName={cn(column, "flex flex-col gap-8 py-6")}
         >
           <MessageList messages={messages} />
