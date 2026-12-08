@@ -14,6 +14,7 @@ import type { Home } from "@/features/home/schemas"
 import { Members } from "@/features/privacy/components/members"
 import { getMembers } from "@/features/privacy/queries"
 
+import { ManageMembers } from "./_components/manage-members"
 import { NoHome } from "../../../_components/no-home"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,7 +33,9 @@ async function HomeForm({ home }: { home: Home }) {
   )
 }
 
+/** The owner manages members on their own page (owner only); everyone else sees who is in the home, and may leave. */
 async function Household({ role }: { role: Home["role"] }) {
+  if (role === "owner") return <ManageMembers />
   const members = role === "viewer" ? null : await getMembers()
   return (
     <Members members={members} role={role}>
