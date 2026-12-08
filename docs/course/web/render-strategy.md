@@ -38,7 +38,7 @@ Mọi trang trong dashboard cần session của người dùng và dữ liệu r
 
 | Trang | Kiểu | Lý do | Nguồn |
 |---|---|---|---|
-| `/dashboard` tổng quan | PPR | Mỗi ô (cảnh báo, thiết bị, hóa đơn, nhật ký) stream độc lập, ô chậm không chặn ô nhanh | `(pages)/dashboard/page.tsx`, `loading.tsx` cùng thư mục |
+| `/dashboard` tổng quan | PPR | Mỗi ô (cảnh báo, thiết bị, hóa đơn, nhật ký) stream độc lập, ô chậm không chặn ô nhanh | `(pages)/dashboard/page.tsx` |
 | `/dashboard/devices` | PPR | Danh sách thiết bị của nhà đang chọn | `(pages)/dashboard/devices/page.tsx` |
 | `/dashboard/devices/[id]` | PPR | `params` được đọc trong `<Suspense>` để shell vẫn dựng được cho mọi id | `(pages)/dashboard/devices/[id]/page.tsx:51` |
 | `/dashboard/bill` | PPR | Hóa đơn, bậc giá và các kỳ trước, ba khối stream riêng | `(pages)/dashboard/bill/page.tsx` |
@@ -53,7 +53,7 @@ Mọi trang trong dashboard cần session của người dùng và dữ liệu r
 | `/auth/callback`, `/auth/expired` | Route Handler, động | Đổi mã OAuth và xóa phiên | `app/auth/callback/route.ts:12`, `app/auth/expired/route.ts:15` |
 | `/robots.txt` | SSG | Chặn mọi crawler, dashboard nằm sau đăng nhập | `app/robots.ts:4` |
 
-Chuyển trang giữa các mục dashboard là CSR. Router tải RSC payload của route mới, hiện `loading.tsx` hoặc skeleton của trang trong lúc chờ, không tải lại cả trang.
+Chuyển trang giữa các mục dashboard là CSR. Router tải RSC payload của route mới, hiện skeleton của từng ô trong lúc chờ, không tải lại cả trang.
 
 ### Dữ liệu chia sẻ được cache
 
@@ -77,16 +77,28 @@ Nếu sau này landing có blog, cách làm theo hướng dẫn chính thức l�
 
 | Tệp | Có ở | Vai trò |
 |---|---|---|
-| `loading.tsx` | Dashboard (`dashboard/loading.tsx`) và Wappi (`dashboard/copilot/loading.tsx`) | Lưới an toàn cho cả nhóm route. Từng trang không có bản riêng vì đã bọc mỗi ô trong `<Suspense>` với skeleton cùng kích thước |
+| `loading.tsx` | Không có, có chủ ý (xem mục dưới) | Thay bằng `<Suspense>` quanh từng ô của trang |
 | `error.tsx` | Landing, dashboard, màn đăng nhập | Bắt lỗi bất ngờ, có nút thử lại, chữ qua i18n |
 | `global-error.tsx` | Cả hai app | Bắt lỗi của root layout. Tự có `<html>`, chữ viết thẳng vì không có provider ngôn ngữ |
 | `not-found.tsx`, `forbidden.tsx` | Landing và dashboard (`forbidden` chỉ dashboard) | Trạng thái 404 và 403 |
 
-Landing không có `loading.tsx` vì mọi trang là SSG, không có gì để chờ.
+### Vì sao không dùng `loading.tsx`
+
+`loading.tsx` là cách viết tắt của một `<Suspense>` bọc cả `page.tsx` và các route con. Tài liệu Next.js nói rõ file này không bọc `layout.tsx` của cùng segment, và cũng cho đặt `<Suspense>` trực tiếp quanh từng component để stream riêng từng phần ([loading.js](https://nextjs.org/docs/app/api-reference/file-conventions/loading), đã đọc ngày 2026-12-09). Tài liệu không bắt buộc file này.
+
+WattPrint chọn cách thứ hai ở mọi trang dashboard. Phần vỏ của trang (tiêu đề, thanh bên) là static shell. Mỗi ô dữ liệu nằm trong `<Suspense>` riêng với skeleton đúng kích thước ô thật, ví dụ `alerts/page.tsx` bọc `Fired` và `Watched` mỗi cái một boundary. Hậu quả:
+
+- Ô nhanh hiện ngay, ô chậm không giữ cả trang. Một `loading.tsx` ở mức trang sẽ thay cả trang bằng một khung chung cho tới khi ô chậm nhất xong.
+- Khi chuyển trang, shell tĩnh cùng skeleton của từng ô được prefetch, nên điều hướng vẫn tức thì mà không cần fallback ở mức route.
+- Một `loading.tsx` thêm vào chỉ lặp lại đúng các skeleton đó và phải sửa theo mỗi khi kích thước một ô đổi.
+
+Điều kiện để lập luận này đúng: trang không `await` dữ liệu động ở cấp trên cùng (ngoài `<Suspense>`). Quy tắc này đã có trong `.claude/rules/routes.md`. Nếu một trang vi phạm, `next build` báo lỗi blocking route, và khi đó mới thêm `loading.tsx`.
+
+Landing không có gì để chờ vì mọi trang là SSG.
 
 ## Tài liệu chính thức đã đọc
 
 - [Rendering Philosophy](https://nextjs.org/docs/app/guides/rendering-philosophy), tĩnh và động theo từng component.
-- [ISR with Cache Components](https://nextjs.org/docs/app/guides/incremental-static-regeneration-cache-components), `generateStaticParams`, App Shell và `loading.tsx`.
+- [ISR with Cache Components](https://nextjs.org/docs/app/guides/incremental-static-regeneration-cache-components), `generateStaticParams`, App Shell.
 - [sitemap.xml](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap), sitemap sinh bằng mã và điều kiện được dựng lúc build.
-- Bản cùng phiên bản nằm trong `node_modules/next/dist/docs/01-app/`: `03-api-reference/03-file-conventions/loading.md`, `error.md`, `01-metadata/robots.md`, `02-guides/public-static-pages.md`.
+- Bản cùng phiên bản nằm trong `node_modules/next/dist/docs/01-app/`: `error.md`, `01-metadata/robots.md`, `02-guides/public-static-pages.md`.

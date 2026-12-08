@@ -276,10 +276,10 @@ must survive a deploy.
 - `<Suspense>` is the unit of streaming: everything outside it is in the shell; each boundary resolves independently and is
   also a selective-hydration unit. Prefer granular boundaries close to the dynamic read.
 - `loading.tsx` wraps the whole page in one boundary and is prefetched as the instant fallback. It does **not** cover the
-  `layout.tsx` of its own segment: runtime reads in a layout need their own `<Suspense>`. The dashboard has one
-  (`dashboard/loading.tsx`) and Wappi has one (`dashboard/copilot/loading.tsx`) as a net for the whole group. Pages do
-  not get their own: each already wraps every tile in a `<Suspense>` with a sized skeleton, and a second copy per page
-  would have to be kept in step with it.
+  `layout.tsx` of its own segment: runtime reads in a layout need their own `<Suspense>`. The dashboard has none, on
+  purpose: each page wraps every tile in a `<Suspense>` with a sized skeleton, and a `loading.tsx` would copy those
+  skeletons and swap the whole page for one frame until the slowest tile is ready. Add one only for a page that has to
+  `await` runtime data above its boundaries (the build reports it).
 - Sibling boundaries reveal independently; nested boundaries reveal in stages (nesting changes reveal order, not request order).
 - Fallbacks should match the size of the final UI (CLS). Keep the LCP element (main heading, hero image) outside boundaries.
   An empty fallback is fine only when the resolved UI has no footprint (an auth gate returning `null`).
