@@ -3,14 +3,14 @@ import "server-only"
 import { cache } from "react"
 
 import { requirePermission } from "@/lib/dal"
-import { ApiError } from "@/lib/errors"
+import { ApiError, errorCode } from "@/lib/errors"
 
 import type { Weather } from "./schemas"
 import { fetchWeather } from "./server"
 
 const code = (error: unknown) =>
   error instanceof ApiError && error.status === 404
-    ? (error.body as { code?: string } | undefined)?.code
+    ? errorCode(error)
     : undefined
 
 /**

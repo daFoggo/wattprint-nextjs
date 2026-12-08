@@ -31,8 +31,19 @@ export function getErrorMessage(error: unknown, fallback: string): string {
   return fallback
 }
 
+/** The backend's `code` of a refusal ({ code } in the body), or undefined: the body is `unknown`, so it is checked, not cast. */
+export function errorCode(error: ApiError): string | undefined {
+  const body = error.body
+  return body &&
+    typeof body === "object" &&
+    "code" in body &&
+    typeof body.code === "string"
+    ? body.code
+    : undefined
+}
+
 /** The backend's "this account has no home", as opposed to any other 404. */
 export const isNoHome = (error: unknown) =>
   error instanceof ApiError &&
   error.status === 404 &&
-  (error.body as { code?: string } | undefined)?.code === "home_not_found"
+  errorCode(error) === "home_not_found"

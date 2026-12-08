@@ -3,7 +3,7 @@
 import { refresh } from "next/cache"
 
 import { requirePermission } from "@/lib/dal"
-import { isExpectedDataError } from "@/lib/errors"
+import { errorCode, isExpectedDataError } from "@/lib/errors"
 
 import { PlanCreateSchema } from "./schemas"
 import { createPlan, stopPlan } from "./server"
@@ -21,7 +21,7 @@ export async function startPlanAction(input: unknown): Promise<PlanResult> {
     if (!isExpectedDataError(error)) throw error
     return {
       ok: false,
-      code: (error.body as { code?: string } | undefined)?.code ?? "invalid",
+      code: errorCode(error) ?? "invalid",
     }
   }
   refresh()

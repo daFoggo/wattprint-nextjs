@@ -14,7 +14,7 @@ import {
 import { getPathname } from "@/i18n/navigation"
 import { getAuthProvider } from "@/lib/auth"
 import { requirePermission, SESSION_TAG } from "@/lib/dal"
-import { ApiError, isExpectedDataError } from "@/lib/errors"
+import { ApiError, errorCode, isExpectedDataError } from "@/lib/errors"
 import { publicEnv } from "@/lib/env.public"
 
 import { ACCOUNT_ACTIONS, isGuest, type AccountAction } from "./account"
@@ -105,7 +105,7 @@ export async function viewDemoHomeAction(
     await viewDemoHome(accessToken, parsed.data)
   } catch (error) {
     if (!isExpectedDataError(error)) throw error
-    const code = (error.body as { code?: string } | undefined)?.code
+    const code = errorCode(error)
     return {
       error: t(code === "demo_not_for_members" ? "notForMembers" : "failed"),
     }
@@ -129,7 +129,7 @@ export async function deleteAccountAction(): Promise<{
     await deleteAccount(accessToken)
   } catch (error) {
     if (!(error instanceof ApiError)) throw error
-    const code = (error.body as { code?: string } | undefined)?.code
+    const code = errorCode(error)
     if (code === "home_has_members")
       return { error: t("deleteAccount.homeHasMembers"), household: true }
     if (code === "account_deleting")

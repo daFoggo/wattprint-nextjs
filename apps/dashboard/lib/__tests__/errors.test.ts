@@ -1,7 +1,8 @@
-﻿import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "vitest"
 
 import {
   ApiError,
+  errorCode,
   getErrorMessage,
   isExpectedDataError,
   isNoHome,
@@ -35,5 +36,16 @@ describe("errors", () => {
     expect(isNoHome(new ApiError(500, "x", { code: "home_not_found" }))).toBe(
       false
     )
+  })
+})
+
+describe("errorCode", () => {
+  it("reads a string code from the body and nothing else", () => {
+    expect(errorCode(new ApiError(403, "x", { code: "home_read_only" }))).toBe(
+      "home_read_only"
+    )
+    for (const body of [undefined, null, "text", {}, { code: 5 }, []]) {
+      expect(errorCode(new ApiError(400, "x", body))).toBeUndefined()
+    }
   })
 })

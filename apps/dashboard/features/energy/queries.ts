@@ -6,7 +6,7 @@ import { cache } from "react"
 import { z } from "zod"
 
 import { requirePermission } from "@/lib/dal"
-import { ApiError, isNoHome } from "@/lib/errors"
+import { ApiError, errorCode, isNoHome } from "@/lib/errors"
 
 import type messages from "@/messages/vi/energy.json"
 
@@ -26,7 +26,7 @@ import {
 const isByDay = (error: unknown) =>
   error instanceof ApiError &&
   error.status === 403 &&
-  (error.body as { code?: string } | undefined)?.code === "detail_restricted"
+  errorCode(error) === "detail_restricted"
 
 /** Null instead of the refusal; any other failure still throws. */
 const unlessByDay = <T>(read: Promise<T>) =>

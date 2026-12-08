@@ -5,7 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server"
 import { z } from "zod"
 
 import { requirePermission } from "@/lib/dal"
-import { isExpectedDataError } from "@/lib/errors"
+import { errorCode, isExpectedDataError } from "@/lib/errors"
 
 import {
   formatFigure,
@@ -120,7 +120,7 @@ export async function setDeviceEventAction(
       )
   } catch (error) {
     if (!isExpectedDataError(error)) throw error
-    const code = (error.body as { code?: string } | undefined)?.code
+    const code = errorCode(error)
     return {
       ok: false,
       error: t(

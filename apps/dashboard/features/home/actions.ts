@@ -7,7 +7,7 @@ import { z } from "zod"
 import { DASHBOARD_PATH } from "@/config/routes"
 import { redirect } from "@/i18n/navigation"
 import { requirePermission } from "@/lib/dal"
-import { isExpectedDataError } from "@/lib/errors"
+import { errorCode, isExpectedDataError } from "@/lib/errors"
 
 import {
   HomePatchSchema,
@@ -43,7 +43,7 @@ export async function saveHomeSettingsAction(
       await patchPreferences(accessToken, preferences.data)
   } catch (error) {
     if (!isExpectedDataError(error)) throw error
-    const code = (error.body as { code?: string } | undefined)?.code
+    const code = errorCode(error)
     return {
       ok: false,
       error:
@@ -79,7 +79,7 @@ export async function acceptInviteAction(
     await acceptInvite(accessToken, valid.data)
   } catch (error) {
     if (!isExpectedDataError(error)) throw error
-    const refused = (error.body as { code?: string } | undefined)?.code
+    const refused = errorCode(error)
     return { error: t(JOIN_REFUSALS.find((c) => c === refused) ?? "other") }
   }
   refresh() // the layouts too: the sidebar shows the new home

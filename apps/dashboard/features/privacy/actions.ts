@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server"
 import { z } from "zod"
 
 import { requirePermission } from "@/lib/dal"
-import { isExpectedDataError } from "@/lib/errors"
+import { errorCode, isExpectedDataError } from "@/lib/errors"
 
 import { AiHomeSchema, type AiDetail, type Member } from "./schemas"
 import {
@@ -24,7 +24,7 @@ type Result = { ok: true } | Refused
 async function refusal(error: unknown): Promise<Refused> {
   if (!isExpectedDataError(error)) throw error
   const t = await getTranslations("privacy.refused")
-  const code = (error.body as { code?: string } | undefined)?.code
+  const code = errorCode(error)
   return {
     ok: false,
     error: t(

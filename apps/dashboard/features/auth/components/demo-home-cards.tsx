@@ -26,7 +26,8 @@ export function DemoHomeCards({
   className?: string
 }) {
   const t = useTranslations("auth.demo")
-  // The home's own line is keyed by the home (messages `homes.<key>`), which the typed keys cannot express.
+  // The home's own line is keyed by the home (messages `homes.<key>`), which the typed keys cannot express:
+  // the one cast, to a loose signature, instead of any.
   const about = (key: string, count: number) =>
     (t as unknown as (k: string, v: { count: number }) => string)(key, {
       count,
