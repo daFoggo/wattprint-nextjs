@@ -226,7 +226,8 @@ export function ResetOnPush({ children }: { children: React.ReactNode }) {
 
 State also survives authentication changes. For logout use a full reload (`window.location.href`) or key the subtree by user id
 (`<Provider key={userId}>`). A store that holds user-scoped data must be keyed by user id, and a persisted store's `name`
-should include it. Hidden routes stay in the DOM with `display: none`, so end-to-end selectors must be visibility-aware.
+should include it. Where the layout cannot await the session (so no `key`), the store may expose `adoptUser(userId)`, which
+empties it when another user signs in; the provider must also abort requests in flight for the old user. Hidden routes stay in the DOM with `display: none`, so end-to-end selectors must be visibility-aware.
 
 ### 5.4 Hydration
 

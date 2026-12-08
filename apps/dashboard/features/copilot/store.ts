@@ -41,12 +41,11 @@ export type CopilotActions = {
   setAsking: (asking?: Asking) => void
   /** The signed-in user: a different one than before empties the store (no chat of one account shows for the next). */
   adoptUser: (userId: string) => void
-  reset: () => void
 }
 
 export type CopilotStore = CopilotData & CopilotActions
 
-// Every key is listed, undefined ones too: reset() merges, so an absent key would keep its old value.
+// Every key is listed, undefined ones too: adoptUser merges, so an absent key would keep its old value.
 export const defaultCopilotData: CopilotData = {
   userId: undefined,
   activeId: undefined,
@@ -62,10 +61,9 @@ const resolve = <T>(next: Update<T>, held: T): T =>
   typeof next === "function" ? (next as (held: T) => T)(held) : next
 
 /** One store per provider (never a module-level store: it would be shared by every request on the server). */
-export const createCopilotStore = (init: Partial<CopilotData> = {}) =>
+export const createCopilotStore = () =>
   createStore<CopilotStore>()((set, _get, store) => ({
     ...defaultCopilotData,
-    ...init,
     setThreads: (next) => set((s) => ({ threads: resolve(next, s.threads) })),
     setLoaded: (loaded) => set({ loaded }),
     setActiveId: (next) =>
@@ -81,7 +79,6 @@ export const createCopilotStore = (init: Partial<CopilotData> = {}) =>
           ? { userId }
           : { ...store.getInitialState(), userId }
       ),
-    reset: () => set(store.getInitialState()),
   }))
 
 export type CopilotStoreApi = ReturnType<typeof createCopilotStore>

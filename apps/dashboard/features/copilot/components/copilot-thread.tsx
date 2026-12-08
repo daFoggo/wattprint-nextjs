@@ -178,7 +178,9 @@ export function CopilotThread({ variant }: { variant: "panel" | "page" }) {
   const lastUser = messages.filter((m) => m.role === "user").at(-1)
   const column = cn("mx-auto w-full px-4", wide && "max-w-3xl")
 
-  useEffect(() => loadConsents(), [loadConsents])
+  // Unread again after another user signed in (the store emptied): read for the new one.
+  const unread = consents === undefined
+  useEffect(() => loadConsents(), [loadConsents, unread])
 
   if (consentsFailed)
     return (

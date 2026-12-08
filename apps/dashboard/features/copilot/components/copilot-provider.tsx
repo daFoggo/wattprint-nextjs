@@ -96,7 +96,8 @@ const StoreContext = createContext<CopilotStoreApi | null>(null)
 export function CopilotUser({ userId }: { userId: string }) {
   const store = use(StoreContext)
   if (!store) throw new Error("CopilotUser must sit inside CopilotProvider")
-  useEffect(() => store.getState().adoptUser(userId), [store, userId])
+  const adoptUser = useStore(store, (s) => s.adoptUser)
+  useEffect(() => adoptUser(userId), [adoptUser, userId])
   return null
 }
 
@@ -125,8 +126,9 @@ async function codeOf(res: Response) {
 }
 
 /** Reads JSON from an internal copilot GET Route Handler; rejects on HTTP errors or expired-session redirects. */
-async function readJson<T>(url: string): Promise<T> {
+async function readJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(url, {
+    signal,
     cache: "no-store",
     redirect: "manual",
   })
@@ -153,21 +155,20 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
   const consents = useStore(store, (s) => s.consents)
   const asking = useStore(store, (s) => s.asking)
   const consentsFailed = useStore(store, (s) => s.consentsFailed)
-  const {
-    setThreads,
-    setLoaded,
-    setActiveId,
-    setReaction,
-    setConsents,
-    setAsking,
-    setConsentsFailed,
-  } = store.getState() // actions never change, so reading them once is safe
+  const setThreads = useStore(store, (s) => s.setThreads)
+  const setLoaded = useStore(store, (s) => s.setLoaded)
+  const setActiveId = useStore(store, (s) => s.setActiveId)
+  const setReaction = useStore(store, (s) => s.setReaction)
+  const setConsents = useStore(store, (s) => s.setConsents)
+  const setAsking = useStore(store, (s) => s.setAsking)
+  const setConsentsFailed = useStore(store, (s) => s.setConsentsFailed)
   const [panelOpen, setPanelOpen] = useState(false)
   const consentsRef = useRef(false)
   const returnToRef = useRef(DASHBOARD_PATH)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const abortRef = useRef<AbortController>(undefined)
   const loadingRef = useRef(false)
+  const readsRef = useRef(new Set<AbortController>()) // history and consent reads in flight
   const reactTimer = useRef<number>(undefined)
 
   // Another user signed in: the store emptied itself, so what was read for the last one is read again.
@@ -176,6 +177,8 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
       store.subscribe((s, prev) => {
         if (prev.userId === undefined || prev.userId === s.userId) return
         abortRef.current?.abort()
+        readsRef.current.forEach((c) => c.abort()) // a late answer of the last user must not land here
+        readsRef.current.clear()
         consentsRef.current = false
         loadingRef.current = false
       }),
@@ -201,8 +204,11 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
   const loadThreads = useCallback(() => {
     if (loadingRef.current) return
     loadingRef.current = true
-    readJson<Thread[]>("/api/copilot/conversations")
+    const ctl = new AbortController()
+    readsRef.current.add(ctl)
+    readJson<Thread[]>("/api/copilot/conversations", ctl.signal)
       .then((list) => {
+        if (ctl.signal.aborted) return
         // Keep what this session already holds (a conversation open or just asked).
         setThreads((held) => [
           ...held.filter((h) => !list.some((l) => l.id === h.id)),
@@ -214,10 +220,14 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
         setLoaded(true)
       })
       .catch((error) => {
+        if (ctl.signal.aborted) return
         console.error(error)
         setLoaded("failed")
       })
-      .finally(() => (loadingRef.current = false))
+      .finally(() => {
+        readsRef.current.delete(ctl)
+        if (!ctl.signal.aborted) loadingRef.current = false
+      })
   }, [setLoaded, setThreads])
 
   const askConsent = useCallback(
@@ -230,8 +240,14 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
     if (consentsRef.current) return
     consentsRef.current = true
     setConsentsFailed(false)
-    readJson<{ purpose: Purpose; granted: boolean }[]>("/api/copilot/consents")
+    const ctl = new AbortController()
+    readsRef.current.add(ctl)
+    readJson<{ purpose: Purpose; granted: boolean }[]>(
+      "/api/copilot/consents",
+      ctl.signal
+    )
       .then((list) => {
+        if (ctl.signal.aborted) return
         const read: Consents = Object.fromEntries(
           list.map((c) => [c.purpose, c.granted])
         )
@@ -239,11 +255,13 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
         if (!read.wappi) askConsent("wappi")
       })
       .catch((error) => {
+        if (ctl.signal.aborted) return
         // Unknown, so nothing is sent; the next chat that shows (or "retry") reads again.
         console.error(error)
         consentsRef.current = false
         setConsentsFailed(true)
       })
+      .finally(() => readsRef.current.delete(ctl))
   }, [askConsent, setConsents, setConsentsFailed])
 
   const saveConsent = async (purpose: Purpose, granted: boolean) => {

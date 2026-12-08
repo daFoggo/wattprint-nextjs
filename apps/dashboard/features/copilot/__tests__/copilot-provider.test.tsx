@@ -70,4 +70,31 @@ describe("CopilotProvider on the store", () => {
     await act(async () => rerender(tree("u2")))
     expect(state()).toBe("false:")
   })
+
+  it("drops a late answer of the previous user and aborts its request", async () => {
+    let late!: (r: Response) => void
+    let signal: AbortSignal | undefined | null
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        (_url: string, init?: RequestInit) =>
+          new Promise<Response>((resolve) => {
+            signal = init?.signal
+            late = resolve
+          })
+      )
+    )
+    const tree = (userId: string) => (
+      <CopilotProvider>
+        <CopilotUser userId={userId} />
+        <Probe />
+      </CopilotProvider>
+    )
+    const { rerender } = render(tree("u1"))
+    await userEvent.click(screen.getByTestId("load")) // A is loading
+    await act(async () => rerender(tree("u2"))) // B signs in
+    expect(signal?.aborted).toBe(true)
+    await act(async () => late(Response.json([{ id: "a", title: "A" }])))
+    expect(state()).toBe("false:") // A's answer never reaches B's store
+  })
 })

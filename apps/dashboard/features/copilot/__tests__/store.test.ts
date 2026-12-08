@@ -57,15 +57,6 @@ describe("copilot store", () => {
     expect(store.getState().userId).toBe("u2")
   })
 
-  it("reset returns to the initial state", () => {
-    const store = createCopilotStore()
-    store.getState().setThreads([thread("a")])
-    store.getState().setActiveId("a")
-    store.getState().reset()
-    expect(store.getState().threads).toEqual([])
-    expect(store.getState().activeId).toBeUndefined()
-  })
-
   // Server-side leak check: a module-level store would share this across requests (docs/client-state.md section 5.1).
   it("two stores for two users do not share state", () => {
     const alice = createCopilotStore()
