@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+﻿// @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -36,24 +36,6 @@ const watch = (over: Partial<Watch>): Watch => ({
 })
 
 afterEach(cleanup)
-// jsdom has no matchMedia, Element.animate or observers; Hairline's motion needs them.
-Element.prototype.animate ??= (() => ({
-  cancel() {},
-  finished: Promise.resolve(),
-})) as unknown as typeof Element.prototype.animate
-class Observer {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-vi.stubGlobal("ResizeObserver", Observer)
-vi.stubGlobal("IntersectionObserver", Observer)
-window.matchMedia ??= ((query: string) => ({
-  matches: false,
-  media: query,
-  addEventListener: () => {},
-  removeEventListener: () => {},
-})) as unknown as typeof window.matchMedia
 
 describe("WatchList", () => {
   it("shows the empty state when nothing is watched", () => {

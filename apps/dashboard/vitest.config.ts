@@ -1,4 +1,4 @@
-import { fileURLToPath } from "node:url"
+﻿import { fileURLToPath } from "node:url"
 import { configDefaults, defineConfig } from "vitest/config"
 
 export default defineConfig({
@@ -8,6 +8,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    setupFiles: ["./test/setup-jsdom.ts"],
     // next-intl imports `next/server` without an extension, which Node's ESM resolver rejects; Vite resolves it.
     server: { deps: { inline: ["next-intl"] } },
     exclude: [...configDefaults.exclude, "e2e/**"],
@@ -15,10 +16,11 @@ export default defineConfig({
       provider: "v8",
       include: [
         "features/**/{math,schemas,actions,store,queries}.ts",
-        "lib/**",
+        "lib/**/*.{ts,tsx}",
       ],
       exclude: ["**/__tests__/**"],
       reporter: ["text-summary", "json-summary"],
+      thresholds: { lines: 60 },
     },
     env: {
       AUTH_PROVIDER: "keycloak",
