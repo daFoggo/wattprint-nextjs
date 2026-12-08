@@ -104,8 +104,8 @@ A read that needs another's result (`getPlaylists(artist.id)`) is sequential by 
 `<Suspense>` so the first result can paint. Layouts and pages of one route already render in parallel.
 
 Each sequential `await` that hits the network costs one round trip: ~5 ms to a local API, ~150 ms to a far database.
-Count them per page. A value most reads need first (the user's timezone for "today") is best carried in the session
-token (`session.calendar`), and a not-found check can run alongside the reads it guards.
+Count them per page. A value most reads need first is best carried in the session token, and a not-found check can run alongside the reads
+it guards. The timezone is not one of them: the app shows Vietnam time only (`VN_TIMEZONE` in `lib/time.ts`).
 
 **Preload** when a known input is available before other blocking work: call the read without `await` (`void getItem(id)`)
 early, then call it again where it renders; the second call reuses the first because the read is deduplicated.
@@ -276,9 +276,10 @@ must survive a deploy.
 - `<Suspense>` is the unit of streaming: everything outside it is in the shell; each boundary resolves independently and is
   also a selective-hydration unit. Prefer granular boundaries close to the dynamic read.
 - `loading.tsx` wraps the whole page in one boundary and is prefetched as the instant fallback. It does **not** cover the
-  `layout.tsx` of its own segment: runtime reads in a layout need their own `<Suspense>`. Each dashboard section has one
-  (`dashboard/**/loading.tsx`) with the page's own tile sizes, as a net under the page's granular boundaries: the page
-  boundaries keep doing the streaming, so keep the two in step when a tile's size changes.
+  `layout.tsx` of its own segment: runtime reads in a layout need their own `<Suspense>`. The dashboard has one
+  (`dashboard/loading.tsx`) and Wappi has one (`dashboard/copilot/loading.tsx`) as a net for the whole group. Pages do
+  not get their own: each already wraps every tile in a `<Suspense>` with a sized skeleton, and a second copy per page
+  would have to be kept in step with it.
 - Sibling boundaries reveal independently; nested boundaries reveal in stages (nesting changes reveal order, not request order).
 - Fallbacks should match the size of the final UI (CLS). Keep the LCP element (main heading, hero image) outside boundaries.
   An empty fallback is fine only when the resolved UI has no footprint (an auth gate returning `null`).

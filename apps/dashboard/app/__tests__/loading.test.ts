@@ -8,13 +8,6 @@ import messages from "@/messages/vi"
 const base = "../[locale]/(dashboard)/(pages)/dashboard"
 const loaders = {
   overview: () => import(`${base}/loading`),
-  alerts: () => import(`${base}/alerts/loading`),
-  bill: () => import(`${base}/bill/loading`),
-  devices: () => import(`${base}/devices/loading`),
-  device: () => import(`${base}/devices/[id]/loading`),
-  plan: () => import(`${base}/plan/loading`),
-  statistics: () => import(`${base}/statistics/loading`),
-  settings: () => import(`${base}/settings/loading`),
   wappi: () =>
     import("../[locale]/(dashboard)/(chat)/dashboard/copilot/loading"),
 } as const

@@ -77,7 +77,7 @@ Nếu sau này landing có blog, cách làm theo hướng dẫn chính thức l�
 
 | Tệp | Có ở | Vai trò |
 |---|---|---|
-| `loading.tsx` | Mỗi mục lớn của dashboard và Wappi | Lưới skeleton cùng kích thước với ô thật, làm lưới an toàn bên dưới các `<Suspense>` của trang |
+| `loading.tsx` | Dashboard (`dashboard/loading.tsx`) và Wappi (`dashboard/copilot/loading.tsx`) | Lưới an toàn cho cả nhóm route. Từng trang không có bản riêng vì đã bọc mỗi ô trong `<Suspense>` với skeleton cùng kích thước |
 | `error.tsx` | Landing, dashboard, màn đăng nhập | Bắt lỗi bất ngờ, có nút thử lại, chữ qua i18n |
 | `global-error.tsx` | Cả hai app | Bắt lỗi của root layout. Tự có `<html>`, chữ viết thẳng vì không có provider ngôn ngữ |
 | `not-found.tsx`, `forbidden.tsx` | Landing và dashboard (`forbidden` chỉ dashboard) | Trạng thái 404 và 403 |
