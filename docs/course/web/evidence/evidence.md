@@ -39,18 +39,49 @@ One conversation of 240 messages, opened in the full Wappi page (Chrome, desktop
 
 Checks done in the browser: the conversation opens at its latest message; a wheel scroll up of 10 ticks moved the window
 to rows 218 to 236 with no overlap between rows; scrolling back down returns to the bottom; the "new reply" button of
-ChatScroll appears while away. No console errors after a fresh load.
+ChatScroll appears while away.
+After the review fix (`unread` only when the distance to the bottom grows), 20 wheel ticks up in the 240-message
+conversation leave the button as "Jump to latest" (aria-label), not "New reply"; before it flipped as rows were re-measured.
+A real incoming message was not tried (no live reply source here). No console errors after a fresh load.
 
 `wappi-240-messages-desktop-bottom.jpg`, `wappi-240-messages-desktop-scrolled-up.jpg`.
 
-React Profiler flame graphs were not captured (no automated way through the browser tool); the counts above are the
-before/after measure. To capture one by hand: React DevTools, Profiler, record, open the 240-message conversation, stop.
+React Profiler flame graphs were not captured (no automated way through the browser tool). The scope was changed to
+Lighthouse mobile (below) plus the node counts above.
 
+## Lighthouse mobile, before and after
+
+Production builds (`next build` + `next start`), Lighthouse 12.8.2, Chrome headless, default mobile preset (Moto G Power
+profile, 412 px wide, simulated 4x CPU and slow 4G), performance category only, 3 runs each (alternating), median shown.
+"Before" = commit `69f4342` (worktree, port 11096), "after" = `4e87fee` (worktree, port 11095).
+
+| `/sign-in` (no login) | Performance | LCP | TBT | CLS |
+| :--- | ---: | ---: | ---: | ---: |
+| Before (69f4342) | 78 | 5 591 ms | 94 ms | 0 |
+| After (4e87fee) | 78 | 5 623 ms | 135 ms | 0 |
+
+Runs (performance / LCP ms / TBT ms): before 80/5006/116, 78/5591/94, 78/5602/76; after 77/5748/160, 79/5562/88,
+78/5623/135. All runs in `lighthouse-sign-in-runs.json`. The two builds are within run-to-run noise (about 3 points):
+the sign-in page is untouched by the list work, so this is a no-regression check, not a gain.
+
+Not measured: `/dashboard/alerts?page=2`. The session cookie of the demo guest is `HttpOnly` (not readable from the
+page) and the guest sign-in is a Server Action, so there was no cookie to pass to `--extra-headers`. The alerts page
+and the 240-message chat are therefore covered only by the node counts above.
+
+```bash
+git worktree add --detach C:/w/before 69f4342 && git worktree add --detach C:/w/after HEAD
+# in each: pnpm install --frozen-lockfile; copy apps/dashboard/.env.local;
+KEYCLOAK_CLIENT_SECRET=x pnpm --filter dashboard build
+KEYCLOAK_CLIENT_SECRET=x pnpm --filter dashboard exec next start -p 11096   # before (11095 for after)
+pnpm dlx lighthouse@12.8.2 http://localhost:11096/sign-in --only-categories=performance \
+  --output=json --output-path=before-1.json --chrome-flags="--headless=new --no-sandbox"
+```
 ## Not done
 
 - 375 px screenshots: the Chrome window is maximized and `resize_window` did not change `innerWidth` (1707); an iframe
-  at 375 px was refused by the page. Tried twice, stopped. The pager is a three-item flex row, so it needs checking by
-  hand at 375 px.
+  at 375 px was refused by the page; Lighthouse emulates 412 px, not 375. The visual check at 375 px is still missing.
+  By CSS: `AlertPager` is `flex items-center justify-between gap-3` with two `md` outline buttons and a `text-sm` label, no
+  wrap needed (about 300 px of content in the 343 px left by a 16 px gutter); confirm by eye on a phone.
 - The "history" list on the left of the Wappi page is Hairline `ChatHistory` (vendored, grouped by day); it is not
   virtualized (12 conversations here). The devices list is not virtualized by decision D17.
 - The seeded rows' timestamps interleave when the seed is run twice with different sizes, so the message order in the
