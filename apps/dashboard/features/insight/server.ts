@@ -2,8 +2,9 @@ import "server-only"
 
 import { z } from "zod"
 
-import { apiFetch } from "@/lib/http"
+import { apiFetch, apiResponse } from "@/lib/http"
 
+import { ALERT_PAGE_SIZE, parseTotal } from "./alert-page"
 import {
   AlertSchema,
   CohortSchema,
@@ -15,10 +16,16 @@ export async function fetchCohort(token: string) {
   return CohortSchema.parse(await apiFetch("/insights/cohort", { token }))
 }
 
-export async function fetchAlerts(token: string) {
-  return z
-    .array(AlertSchema)
-    .parse(await apiFetch("/insights/alerts?limit=20", { token }))
+/** One page of alerts and the total across pages (the backend's `X-Total-Count`). */
+export async function fetchAlerts(token: string, page: number) {
+  const res = await apiResponse(
+    `/insights/alerts?limit=${ALERT_PAGE_SIZE}&offset=${(page - 1) * ALERT_PAGE_SIZE}`,
+    { token, headers: { Accept: "application/json" } }
+  )
+  return {
+    alerts: z.array(AlertSchema).parse(await res.json()),
+    total: parseTotal(res.headers.get("X-Total-Count")),
+  }
 }
 
 export async function acknowledgeAlert(token: string, id: string) {

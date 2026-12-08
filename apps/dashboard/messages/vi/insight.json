@@ -256,6 +256,12 @@
     },
     "manage": "Chọn email nhận thông báo"
   },
+  "pager": {
+    "label": "Trang cảnh báo",
+    "prev": "Trước",
+    "next": "Sau",
+    "of": "Trang {page} / {count}"
+  },
   "page": {
     "fired": "Cảnh báo đã xảy ra",
     "watched": "Cảnh báo đang bật",

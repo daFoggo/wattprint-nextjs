@@ -36,7 +36,13 @@ import { AlertList } from "@/features/insight/components/alert-list"
 import { AutoAlerts } from "@/features/insight/components/auto-alerts"
 import { WatchList } from "@/features/insight/components/watch-list"
 import { alertDevices } from "@/features/insight/alert-devices"
-import { getAlerts, getWatches } from "@/features/insight/queries"
+import {
+  alertPageCount,
+  clampPage,
+  parsePage,
+} from "@/features/insight/alert-page"
+import { AlertPager } from "@/features/insight/components/alert-pager"
+import { getAlertPage, getWatches } from "@/features/insight/queries"
 import { isWatched } from "@/features/insight/schemas"
 import { alertSources, avgPrice } from "@/features/insight/sources"
 import { Link } from "@/i18n/navigation"
@@ -86,20 +92,34 @@ async function Add() {
   )
 }
 
-/** What fired, newest first. */
-async function Fired({ className }: { className?: string }) {
-  const [alerts, watches, data, t, viewer] = await Promise.all([
-    getAlerts(),
+/** What fired, newest first: the page `?page=` names, read here below the Suspense boundary. */
+async function Fired({
+  searchParams,
+  className,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>
+  className?: string
+}) {
+  const { page: raw } = await searchParams
+  const requested = parsePage(typeof raw === "string" ? raw : undefined)
+  const [first, watches, data, t, viewer] = await Promise.all([
+    getAlertPage(requested),
     getWatches(),
     getMeterStatus(),
     getTranslations("insight.page"),
     isDemoViewer(),
   ])
-  if (!alerts || !data) return <NoHome />
+  if (!first || !data) return <NoHome />
+  const pageCount = alertPageCount(first.total)
+  const page = clampPage(requested, pageCount)
+  // A page past the end shows the last one, not an empty list.
+  const shown = page === requested ? first : await getAlertPage(page)
+  if (!shown) return <NoHome />
   return (
     <AlertList
       title={t("fired")}
-      alerts={alerts}
+      alerts={shown.alerts}
+      footer={<AlertPager page={page} pageCount={pageCount} />}
       now={data.now}
       onSeen={viewer ? undefined : acknowledgeAlertAction}
       onFeedback={viewer ? undefined : sendAlertFeedbackAction}
@@ -165,7 +185,11 @@ async function Watched({ className }: { className?: string }) {
 }
 
 // What happened 7 | what is watched 5 on lg; stacked in that order below. Adding is the head's button.
-export default function AlertsPage() {
+export default function AlertsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>
+}) {
   const t = useTranslations("layout.alerts")
   return (
     <>
@@ -187,7 +211,7 @@ export default function AlertsPage() {
             <TileSkeleton height={63} mobile={76} className="lg:col-span-7" />
           }
         >
-          <Fired className="lg:col-span-7" />
+          <Fired searchParams={searchParams} className="lg:col-span-7" />
         </Suspense>
         <Suspense
           fallback={

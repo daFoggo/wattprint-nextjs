@@ -256,6 +256,12 @@
     },
     "manage": "Choose what gets emailed"
   },
+  "pager": {
+    "label": "Alert pages",
+    "prev": "Previous",
+    "next": "Next",
+    "of": "Page {page} of {count}"
+  },
   "page": {
     "fired": "Alerts that happened",
     "watched": "Alerts that are on",

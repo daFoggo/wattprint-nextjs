@@ -43,6 +43,7 @@ export function AlertList({
   mine,
   title,
   byDay = false,
+  footer,
   className,
 }: {
   alerts: AlertData[]
@@ -56,6 +57,8 @@ export function AlertList({
   title?: string
   /** A member who sees days only: an alert's time is its day. */
   byDay?: boolean
+  /** Under the rows (the alerts page's pager). */
+  footer?: React.ReactNode
   className?: string
 }) {
   const t = useTranslations("insight.alerts")
@@ -140,6 +143,7 @@ export function AlertList({
             <Alert key={a.id} {...props} />
           )
         })}
+        {footer}
       </div>
     </Tile>
   )

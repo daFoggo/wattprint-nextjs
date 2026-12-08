@@ -20,14 +20,17 @@ export const getCohort = cache(async () => {
   return cohort?.kwh == null ? null : { ...cohort, kwh: cohort.kwh }
 })
 
-/** The home's latest alerts, unresolved first, then newest first; null without a home (the backend's 404). */
-export const getAlerts = cache(async () => {
+/** One page of the home's alerts (unresolved first, then newest first) and the total; null without a home (the backend's 404). */
+export const getAlertPage = cache(async (page: number) => {
   const { accessToken } = await requirePermission("account:view")
-  return fetchAlerts(accessToken).catch((error: unknown) => {
+  return fetchAlerts(accessToken, page).catch((error: unknown) => {
     if (error instanceof ApiError && error.status === 404) return null
     throw error
   })
 })
+
+/** The latest alerts: the first page. */
+export const getAlerts = async () => (await getAlertPage(1))?.alerts ?? null
 
 /** The alerts this user set in their home, active first; null without a home. Read fresh: Wappi sets them too. */
 export const getWatches = cache(async () => {
