@@ -45,8 +45,8 @@ export const verifySession = cache(async (): Promise<Session> => {
 
 /**
  * The signed-in session for an account permission, else the nearest forbidden.tsx (403). Every signed-in user holds
- * `account:view`; permissions inside a home need the home role from the backend: `requireHomePermission`
- * (features/home/queries.ts). Call in the page or action that needs it, not in a layout.
+ * `account:view`; permissions inside a home need the home role from the backend: check `can(home, ...)`
+ * after `getHome()` (features/home/queries.ts), or use a query that checks it (`getMembersToManage`). Call in the page or action that needs it, not in a layout.
  */
 export const requirePermission = cache(
   async (permission: AccountPermission): Promise<Session> => {

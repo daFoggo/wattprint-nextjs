@@ -60,6 +60,7 @@ test.describe("Smoke", () => {
     "/dashboard/settings",
     "/dashboard/settings/account",
     "/dashboard/settings/notifications",
+    "/dashboard/settings/members",
     "/dashboard/settings/privacy/export",
     "/dashboard/settings/privacy",
     "/dashboard/copilot",

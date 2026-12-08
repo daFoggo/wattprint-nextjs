@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useTranslations } from "next-intl"
 
-import { SETTINGS_PATH } from "@/config/routes"
+import { MEMBERS_PATH } from "@/config/routes"
 import { DeleteRow } from "@/features/privacy/components/delete-row"
 import { Link } from "@/i18n/navigation"
 
@@ -35,7 +35,7 @@ export function DeleteAccountRow({
       }}
     >
       {household ? (
-        <Link href={SETTINGS_PATH} className="text-xs underline">
+        <Link href={MEMBERS_PATH} className="text-xs underline">
           {tAuth("manageHousehold")}
         </Link>
       ) : null}
