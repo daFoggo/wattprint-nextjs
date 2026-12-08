@@ -38,7 +38,7 @@ next-mono-base/
 │   │   │   └── shared/                     # Presentational pieces used by several features
 │   │   ├── lib/                            # auth, dal, env, env.public, errors, http, url, use-landing-href, zod-config
 │   │   ├── config/                         # Navigation, routes, auth
-│   │   ├── hooks/                          # Client-only hooks
+│   │   ├── hooks/                          # Client-only hooks: use-media-query, and the typed generic ones, `usePaginatedList<T>` and `useDebouncedValue<T>`, each with a test beside it
 │   │   ├── i18n/, messages/                # next-intl
 │   │   ├── e2e/                            # Playwright specs
 │   │   ├── proxy.ts                        # Optimistic session check & token refresh
