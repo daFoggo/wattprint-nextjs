@@ -11,13 +11,8 @@
     "plan": "Kế hoạch tiết kiệm",
     "history": "Kế hoạch trước đây"
   },
-  "roles": {
-    "customer": "Khách hàng",
-    "editor": "Biên tập viên",
-    "admin": "Quản trị viên"
-  },
   "account": "Tài khoản",
-  "accountLabel": "Tài khoản: {name} [{role}]",
+  "accountLabel": "Tài khoản: {name}",
   "theme": "Giao diện",
   "toggleSidebar": "Ẩn/hiện thanh bên",
   "breadcrumb": "Đường dẫn trang",

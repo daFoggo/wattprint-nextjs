@@ -49,12 +49,16 @@ In `apps/dashboard/` unless they start with `packages/`:
 | `@workspace/auth/config` | `authConfig` (not `server-only`; the proxy reads it) |
 | `@workspace/auth/server` | `getAuthProvider(options)` (`server-only`) |
 | `@workspace/auth/proxy` | `updateSession(request, options)`, `redirectWithSession(url, session)` |
-| `@workspace/auth/permissions` | `Role`, `hasPermission`, `parseRole`, `isStaff` |
+| `@workspace/auth/permissions` | `can`, `HOME_PERMISSIONS`, `memberKind`, `HomeMember` and the permission types |
 | `@workspace/auth/types` | `Session`, `AuthProvider`, `AuthOptions` |
 
 **One cookie per app.** `AuthOptions.cookieName` prefixes the token cookies. A second app picks its own name, because apps share `localhost` in dev.
 
-**Roles.** `packages/auth/src/permissions.ts` defines `customer` (default and fallback), `editor` and `admin`. No staff area exists, so the app checks only `account:view`, which every role has (`config/navigation.ts`, `requirePermission` in the dashboard pages). Access inside a home (owner, member, viewer) is enforced by FastAPI, not by these roles. The role comes from the token claims `role`, `realm_access.roles` or the client's `resource_access` roles. Any other value becomes `customer`. A role change applies after the token refreshes.
+**Permissions.** `packages/auth/src/permissions.ts` is plain typed data, with no roles in the session. Every signed-in user holds `account:view`. Inside a home the backend names the caller's role (`owner`, `member`, `viewer`) and a member's `detail` (`full`, `daily`); `HOME_PERMISSIONS: Record<MemberKind, HomePermission[]>` copies the backend's matrix (table in `docs/course/web/requirement-map.md`, tested row by row) and `can(member, permission)` reads it. The identity provider's realm roles grant nothing here, so the token's role claims are not read.
+
+Checks come in three layers, each late enough to be trusted: the route (`forbidden()` in the page, for example `/dashboard/settings/members` is the owner's), the data (`requirePermission` for the account; `getMembersToManage` reads the home role again for the owner-only list), and FastAPI, which refuses every write by its own rules. UI and navigation only hide what a role cannot use.
+
+**Guard components.** A `<Can permission>` style wrapper that hides UI by role is a fallback, not a layer: add one only when a new role needs part of a page hidden and the route and data checks above already exist. None exists today because the only role-bound control is the members link, which the server component leaves out for non-owners.
 
 ## 3. FastAPI side
 

@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { DETAILS, HOME_ROLES } from "@workspace/auth/permissions"
+
 /** "" or nothing is "not given". */
 const optionalNumber = (schema: z.ZodNumber) =>
   z.preprocess(
@@ -19,7 +21,9 @@ export const HomeSchema = z.object({
   occupants: z.number().int().nullable(),
   billing_cycle_day: z.number().int(),
   province_code: z.string().nullable(),
-  role: z.enum(["owner", "member", "viewer"]),
+  role: z.enum(HOME_ROLES),
+  // How finely a member sees; the backend always sends it, the default only covers older fixtures.
+  detail: z.enum(DETAILS).default("full"),
 })
 export type Home = z.infer<typeof HomeSchema>
 

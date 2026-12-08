@@ -111,14 +111,12 @@ describe("Keycloak AuthProvider & Proxy", () => {
       cookieName: "nmb-dashboard-auth",
     })
     expect(result.isAuthenticated).toBe(false)
-    expect(result.role).toBeNull()
   })
 
   it("refreshes expiring access token in proxy and preserves refresh_token if not rotated", async () => {
     const jwksModule = await import("../keycloak/jwks")
     vi.spyOn(jwksModule, "verifyKeycloakJwt").mockResolvedValue({
       userId: "u-editor",
-      role: "editor",
       name: "Editor User",
       email: "editor@next-mono-base.local",
       exp: Math.floor(Date.now() / 1000) + 300,
@@ -142,7 +140,6 @@ describe("Keycloak AuthProvider & Proxy", () => {
       cookieName: "nmb-dashboard-auth",
     })
     expect(result.isAuthenticated).toBe(true)
-    expect(result.role).toBe("editor")
     expect(
       result.response.cookies.get("nmb-dashboard-auth.access")?.value
     ).toBe("fresh-access-token")
@@ -155,7 +152,6 @@ describe("Keycloak AuthProvider & Proxy", () => {
     const jwksModule = await import("../keycloak/jwks")
     const verify = vi.spyOn(jwksModule, "verifyKeycloakJwt").mockResolvedValue({
       userId: "u-demo",
-      role: "customer",
       name: "REFIT House 2",
       email: "refit.house2@wattprint.local",
       exp: Math.floor(Date.now() / 1000) + 300,

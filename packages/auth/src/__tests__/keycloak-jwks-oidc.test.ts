@@ -3,7 +3,7 @@ import { createLocalJWKSet } from "jose"
 import { describe, expect, it } from "vitest"
 
 import { getKeycloakCookieNames, parsePkceCookie } from "../keycloak/cookies"
-import { resolveKeycloakRole, verifyKeycloakJwt } from "../keycloak/jwks"
+import { verifyKeycloakJwt } from "../keycloak/jwks"
 import {
   buildAuthorizationUrl,
   createPkceChallenge,
@@ -40,23 +40,7 @@ describe("keycloak cookies & PKCE parsing", () => {
   })
 })
 
-describe("resolveKeycloakRole & verifyKeycloakJwt", () => {
-  it("picks highest privilege when default realm roles coexist with admin/editor", () => {
-    expect(
-      resolveKeycloakRole({
-        realm_access: {
-          roles: ["default-roles-dashboard", "customer", "admin"],
-        },
-      })
-    ).toBe("admin")
-    expect(
-      resolveKeycloakRole({
-        roles: ["customer", "editor"],
-      })
-    ).toBe("editor")
-    expect(resolveKeycloakRole({})).toBe("customer")
-  })
-
+describe("verifyKeycloakJwt", () => {
   it("verifies a signed RS256 token and extracts claims and calendar", async () => {
     const { publicKey, privateKey } = await generateKeyPair("RS256")
     const jwk = await exportJWK(publicKey)
@@ -69,7 +53,6 @@ describe("resolveKeycloakRole & verifyKeycloakJwt", () => {
     const token = await new SignJWT({
       email: "admin@next-mono-base.local",
       name: "Admin User",
-      realm_access: { roles: ["customer", "admin"] },
       timezone: "Asia/Ho_Chi_Minh",
       week_start: 1,
       adopted_on: "2026-01-01",
@@ -84,7 +67,6 @@ describe("resolveKeycloakRole & verifyKeycloakJwt", () => {
     const verified = await verifyKeycloakJwt(token, issuer, jwks)
     expect(verified).toMatchObject({
       userId: "user-123",
-      role: "admin",
       name: "Admin User",
       email: "admin@next-mono-base.local",
       calendar: {
@@ -146,7 +128,6 @@ describe("resolveKeycloakRole & verifyKeycloakJwt", () => {
     const validToken = await new SignJWT({
       azp: "dashboard-app",
       typ: "Bearer",
-      resource_access: { "dashboard-app": { roles: ["editor"] } },
     })
       .setProtectedHeader({ alg: "RS256", kid: "k2" })
       .setSubject("user-456")
@@ -160,7 +141,6 @@ describe("resolveKeycloakRole & verifyKeycloakJwt", () => {
       jwksOverride: jwks,
     })
     expect(verified).not.toBeNull()
-    expect(verified?.role).toBe("editor")
   })
 })
 

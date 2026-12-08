@@ -29,7 +29,7 @@ export async function updateSession(
 
   // Short-circuit: if no tokens exist, avoid any processing
   if (!accessToken && !refreshToken) {
-    return { response, isAuthenticated: false, role: null }
+    return { response, isAuthenticated: false }
   }
 
   const nowSeconds = Math.floor(Date.now() / 1000)
@@ -44,7 +44,6 @@ export async function updateSession(
       return {
         response,
         isAuthenticated: true,
-        role: claims.role,
       }
     }
     stillValid = claims
@@ -52,7 +51,7 @@ export async function updateSession(
 
   // 2. Access token is missing or expiring soon: refresh using refreshToken
   if (!refreshToken) {
-    return { response, isAuthenticated: false, role: null }
+    return { response, isAuthenticated: false }
   }
 
   try {
@@ -100,13 +99,12 @@ export async function updateSession(
     // Verification also fails when the JWKS cannot be fetched. The refresh token was already rotated and
     // the new cookies are set above, so keep them: deleting would lose the only valid refresh token.
     if (!newClaims) {
-      return { response, isAuthenticated: false, role: null }
+      return { response, isAuthenticated: false }
     }
 
     return {
       response,
       isAuthenticated: true,
-      role: newClaims.role,
     }
   } catch (error) {
     // An outage (network, 5xx) must not sign everyone out: keep the cookies so the next request retries, and
@@ -121,12 +119,11 @@ export async function updateSession(
       return {
         response,
         isAuthenticated: stillValid !== null,
-        role: stillValid?.role ?? null,
       }
     }
     response.cookies.delete(cookieNames.access)
     response.cookies.delete(cookieNames.refresh)
     response.cookies.delete(cookieNames.id)
-    return { response, isAuthenticated: false, role: null }
+    return { response, isAuthenticated: false }
   }
 }

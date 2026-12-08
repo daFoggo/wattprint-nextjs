@@ -94,6 +94,7 @@
     "other": "That did not work. Try again in a few minutes."
   },
   "members": {
+    "manage": "Manage members",
     "title": "Who can see",
     "description": "The people in the home and how finely they see it.",
     "invite": "Invite someone",

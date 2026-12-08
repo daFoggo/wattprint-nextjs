@@ -1,6 +1,9 @@
 import "server-only"
 
 import { cache } from "react"
+import { forbidden } from "next/navigation"
+
+import { can } from "@workspace/auth/permissions"
 
 import { requirePermission } from "@/lib/dal"
 import { isNoHome } from "@/lib/errors"
@@ -22,6 +25,17 @@ export async function getConsents() {
 /** Who sees the home. FastAPI enforces membership for this read. */
 export async function getMembers() {
   const { accessToken } = await requirePermission("account:view")
+  return fetchMembers(accessToken)
+}
+
+/**
+ * The household for the owner to manage (invite, set detail, remove): the role is read from the backend again here,
+ * after the route's own check, else 403. FastAPI refuses every write by anyone else (`home_owner_required`).
+ */
+export async function getMembersToManage() {
+  const { accessToken } = await requirePermission("account:view")
+  const home = await fetchAiHome(accessToken).catch(missingHome)
+  if (!home || !can(home, "members:manage")) forbidden()
   return fetchMembers(accessToken)
 }
 

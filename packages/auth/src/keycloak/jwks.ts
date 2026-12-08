@@ -1,11 +1,9 @@
 import { createRemoteJWKSet, jwtVerify } from "jose"
 
-import { parseRole, type Role } from "../permissions"
 import type { Calendar } from "../types"
 
 export type VerifiedKeycloakClaims = {
   userId: string
-  role: Role
   name: string | null
   email: string | null
   calendar?: Calendar
@@ -30,54 +28,6 @@ function getIssuerJwks(issuer: string) {
     jwksCache.set(issuer, jwks)
   }
   return jwks
-}
-
-export function resolveKeycloakRole(
-  claims: Record<string, unknown>,
-  clientId?: string
-): Role {
-  const roleCandidates = new Set<string>()
-
-  if (typeof claims.role === "string") {
-    roleCandidates.add(claims.role)
-  }
-
-  if (Array.isArray(claims.roles)) {
-    for (const r of claims.roles) {
-      if (typeof r === "string") roleCandidates.add(r)
-    }
-  }
-
-  const realmAccess = claims.realm_access as { roles?: unknown } | undefined
-  if (realmAccess && Array.isArray(realmAccess.roles)) {
-    for (const r of realmAccess.roles) {
-      if (typeof r === "string") roleCandidates.add(r)
-    }
-  }
-
-  if (clientId) {
-    const resourceAccess = claims.resource_access as
-      | Record<string, { roles?: unknown }>
-      | undefined
-    const clientRoles = resourceAccess?.[clientId]?.roles
-    if (Array.isArray(clientRoles)) {
-      for (const r of clientRoles) {
-        if (typeof r === "string") roleCandidates.add(r)
-      }
-    }
-  }
-
-  // Privilege hierarchy: admin > editor > customer
-  if (roleCandidates.has("admin")) return "admin"
-  if (roleCandidates.has("editor")) return "editor"
-  if (roleCandidates.has("customer")) return "customer"
-
-  for (const candidate of roleCandidates) {
-    const parsed = parseRole(candidate)
-    if (parsed !== "customer") return parsed
-  }
-
-  return "customer"
 }
 
 function extractCalendar(
@@ -125,10 +75,6 @@ export async function verifyKeycloakJwt(
       return null
     }
 
-    const role = resolveKeycloakRole(
-      payload as Record<string, unknown>,
-      options.clientId
-    )
     const name =
       (typeof payload.name === "string" && payload.name) ||
       (typeof payload.preferred_username === "string" &&
@@ -139,7 +85,6 @@ export async function verifyKeycloakJwt(
 
     return {
       userId: payload.sub,
-      role,
       name,
       email,
       calendar,

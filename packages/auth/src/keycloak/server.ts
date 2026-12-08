@@ -74,7 +74,6 @@ export function createKeycloakProvider(options: AuthOptions): AuthProvider {
       return {
         userId: claims.userId,
         accessToken,
-        role: claims.role,
         name: claims.name,
         email: claims.email,
         calendar: claims.calendar,

@@ -1,61 +1,91 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  hasPermission,
-  isStaff,
-  parseRole,
+  can,
+  HOME_PERMISSIONS,
+  memberKind,
   permissionsOf,
+  type HomePermission,
+  type MemberKind,
 } from "../permissions"
 
-describe("parseRole", () => {
-  it("accepts the three known roles", () => {
-    expect(parseRole("customer")).toBe("customer")
-    expect(parseRole("editor")).toBe("editor")
-    expect(parseRole("admin")).toBe("admin")
-  })
-
-  it("falls back to customer for missing, unknown or differently-cased values", () => {
-    for (const value of [
-      undefined,
-      null,
-      "",
-      "Admin",
-      "member",
-      "owner",
-      1,
-      {},
-    ]) {
-      expect(parseRole(value)).toBe("customer")
-    }
+describe("memberKind", () => {
+  it("splits a member by detail and leaves the other roles alone", () => {
+    expect(memberKind({ role: "owner", detail: "full" })).toBe("owner")
+    expect(memberKind({ role: "member", detail: "full" })).toBe("member-full")
+    expect(memberKind({ role: "member", detail: "daily" })).toBe("member-daily")
+    expect(memberKind({ role: "viewer", detail: "full" })).toBe("viewer")
+    expect(memberKind({ role: "member" })).toBe("member-daily")
   })
 })
 
-describe("isStaff", () => {
-  it("is false for customers and true for editors and admins", () => {
-    expect(isStaff("customer")).toBe(false)
-    expect(isStaff("editor")).toBe(true)
-    expect(isStaff("admin")).toBe(true)
+// The matrix as a table: one row per permission, one column per kind.
+const TABLE: [HomePermission, Record<MemberKind, boolean>][] = [
+  [
+    "home:view",
+    { owner: true, "member-full": true, "member-daily": true, viewer: true },
+  ],
+  [
+    "home:fine-detail",
+    { owner: true, "member-full": true, "member-daily": false, viewer: true },
+  ],
+  [
+    "home:write",
+    { owner: true, "member-full": true, "member-daily": true, viewer: false },
+  ],
+  [
+    "home:manage",
+    { owner: true, "member-full": false, "member-daily": false, viewer: false },
+  ],
+  [
+    "members:manage",
+    { owner: true, "member-full": false, "member-daily": false, viewer: false },
+  ],
+]
+
+describe("home permission matrix", () => {
+  it.each(TABLE)("%s", (permission, expected) => {
+    for (const kind of Object.keys(expected) as MemberKind[]) {
+      expect(HOME_PERMISSIONS[kind].includes(permission), kind).toBe(
+        expected[kind]
+      )
+    }
+  })
+
+  it("lists no permission the table does not cover", () => {
+    const covered = new Set(TABLE.map(([p]) => p))
+    for (const list of Object.values(HOME_PERMISSIONS))
+      for (const p of list) expect(covered.has(p)).toBe(true)
   })
 })
 
-describe("hasPermission", () => {
-  it("gives customers only their account", () => {
-    expect(hasPermission("customer", "account:view")).toBe(true)
-    expect(hasPermission("customer", "admin:access")).toBe(false)
+describe("can", () => {
+  it("gives every signed-in user the account, with or without a home", () => {
+    expect(can(null, "account:view")).toBe(true)
+    expect(can({ role: "viewer", detail: "full" }, "account:view")).toBe(true)
   })
 
-  it("keeps settings and staff management for admins", () => {
-    expect(hasPermission("editor", "content:manage")).toBe(true)
-    expect(hasPermission("editor", "records:manage")).toBe(true)
-    expect(hasPermission("editor", "staff:manage")).toBe(false)
-    expect(hasPermission("editor", "settings:manage")).toBe(false)
-    expect(hasPermission("admin", "staff:manage")).toBe(true)
-    expect(hasPermission("admin", "settings:manage")).toBe(true)
+  it("denies a home permission without a home", () => {
+    expect(can(null, "home:view")).toBe(false)
   })
 
-  it("gives admins everything editors have", () => {
-    for (const permission of permissionsOf("editor")) {
-      expect(hasPermission("admin", permission)).toBe(true)
-    }
+  it("lets only the owner manage members", () => {
+    expect(can({ role: "owner", detail: "full" }, "members:manage")).toBe(true)
+    expect(can({ role: "member", detail: "full" }, "members:manage")).toBe(
+      false
+    )
+    expect(can({ role: "viewer", detail: "full" }, "members:manage")).toBe(
+      false
+    )
+  })
+})
+
+describe("permissionsOf", () => {
+  it("puts the account first, then the kind's home permissions", () => {
+    expect(permissionsOf("viewer")).toEqual([
+      "account:view",
+      "home:view",
+      "home:fine-detail",
+    ])
   })
 })

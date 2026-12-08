@@ -1,4 +1,4 @@
-﻿import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("server-only", () => ({}))
 vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }))
@@ -40,7 +40,7 @@ describe("dal", () => {
   })
 
   it("returns the session the provider reads", async () => {
-    const session = { role: "customer", accessToken: "t" }
+    const session = { accessToken: "t" }
     provider.getSession.mockResolvedValue(session)
     await expect(getSession()).resolves.toBe(session)
     await expect(verifySession()).resolves.toBe(session)
@@ -53,20 +53,29 @@ describe("dal", () => {
     )
   })
 
-  it("lets a role through only the permissions it holds", async () => {
-    provider.getSession.mockResolvedValue({
-      role: "customer",
-      accessToken: "t",
-    })
+  it("lets a signed-in session through for the account permission", async () => {
+    provider.getSession.mockResolvedValue({ accessToken: "t" })
     await expect(requirePermission("account:view")).resolves.toMatchObject({
       accessToken: "t",
     })
-    await expect(requirePermission("staff:manage")).rejects.toThrow("forbidden")
   })
 
+  it("answers a visitor without a session with the expiry route, not a 403", async () => {
+    provider.getSession.mockResolvedValue(null)
+    await expect(requirePermission("account:view")).rejects.toThrow(
+      "redirect:/auth/expired"
+    )
+  })
+
+  it("turns an unknown permission into a 403", async () => {
+    provider.getSession.mockResolvedValue({ accessToken: "t" })
+    await expect(
+      requirePermission("staff:manage" as never)
+    ).rejects.toThrow("forbidden")
+  })
   it("checks a sensitive action with the identity system and redirects a revoked session", async () => {
-    provider.verifySessionFresh.mockResolvedValueOnce({ role: "customer" })
-    await expect(verifySessionFresh()).resolves.toEqual({ role: "customer" })
+    provider.verifySessionFresh.mockResolvedValueOnce({ accessToken: "t" })
+    await expect(verifySessionFresh()).resolves.toEqual({ accessToken: "t" })
     provider.verifySessionFresh.mockResolvedValueOnce(null)
     await expect(verifySessionFresh()).rejects.toThrow("redirect:/auth/expired")
   })

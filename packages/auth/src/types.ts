@@ -1,19 +1,16 @@
 import type { NextResponse } from "next/server"
 
 import type { KeycloakTokenResponse } from "./keycloak/oidc"
-import type { Role } from "./permissions"
 
 /** Per-app settings. Each app has its own cookie so web and admin sessions stay apart (both run on localhost in dev). */
 export type AuthOptions = { cookieName: string }
 
 /**
- * Provider-agnostic session. `accessToken` goes to FastAPI as Bearer. `role` comes
- * from a source the user cannot edit; it drives UI and early checks, and the backend still authorizes every call.
+ * Provider-agnostic session. `accessToken` goes to FastAPI as Bearer. Roles are not in it: see permissions.ts.
  */
 export type Session = {
   userId: string
   accessToken: string
-  role: Role
   name: string | null
   email: string | null
   /** Set when the provider copies the calendar preferences into the token (saves a settings read). */
@@ -83,6 +80,4 @@ export type ProxyAuthResult = {
   response: NextResponse
   /** Optimistic: a session exists. Real authorization is done in the DAL. */
   isAuthenticated: boolean
-  /** Role from the token, `null` when signed out. Optimistic, like `isAuthenticated`. */
-  role: Role | null
 }

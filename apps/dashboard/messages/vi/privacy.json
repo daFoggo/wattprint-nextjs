@@ -94,6 +94,7 @@
     "other": "Chưa làm được. Thử lại sau ít phút."
   },
   "members": {
+    "manage": "Quản lý thành viên",
     "title": "Ai xem được",
     "description": "Những người trong nhà và mức họ xem được.",
     "invite": "Mời người thân",

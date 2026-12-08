@@ -7,7 +7,7 @@ import { getLocale } from "next-intl/server"
 import { forbidden, redirect } from "next/navigation"
 
 import { authConfig } from "@workspace/auth/config"
-import { hasPermission, type Permission } from "@workspace/auth/permissions"
+import { can, type AccountPermission } from "@workspace/auth/permissions"
 
 import { SESSION_EXPIRED_PATH } from "@/config/routes"
 
@@ -44,17 +44,17 @@ export const verifySession = cache(async (): Promise<Session> => {
 })
 
 /**
- * Session that holds `permission`, else the nearest forbidden.tsx (403).
- * Call in the page or action that needs it, not in a layout.
+ * The signed-in session for an account permission, else the nearest forbidden.tsx (403). Every signed-in user holds
+ * `account:view`; permissions inside a home need the home role from the backend: `requireHomePermission`
+ * (features/home/queries.ts). Call in the page or action that needs it, not in a layout.
  */
 export const requirePermission = cache(
-  async (permission: Permission): Promise<Session> => {
+  async (permission: AccountPermission): Promise<Session> => {
     const session = await verifySession()
-    if (!hasPermission(session.role, permission)) forbidden()
+    if (!can(null, permission)) forbidden()
     return session
   }
 )
-
 /**
  * For sensitive actions (change password, delete account, payments): also confirms with
  * the identity system that the session was not revoked. Costs a network round trip.

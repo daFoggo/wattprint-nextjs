@@ -6,7 +6,7 @@ The dashboard supports one stack: `AUTH_PROVIDER=keycloak`. Any other value fail
 | :--- | :--- |
 | Identity | Keycloak realm `wattprint` of the sibling `wattprint-fastapi` project (`docker compose up -d keycloak` there) |
 | Client | `wattprint-web` (confidential; secret = `WATTPRINT_WEB_CLIENT_SECRET` of `wattprint-fastapi/.env`) |
-| Sign-in | Email + password on Keycloak's login page, or Google (`kc_idp_hint=google` skips the page). The page is the WattPrint theme from `apps/keycloak-theme`. `ui_locales` carries the dashboard's language. Sign-up (email as username), email verification and password reset are Keycloak's own flows, also themed; their mail goes through the realm's SMTP (dev: Mailpit in wattprint-backend, inbox http://localhost:21099). New users get the realm role `user` (realm default roles), like Google users. The dashboard has no `user` role and treats it as `customer` |
+| Sign-in | Email + password on Keycloak's login page, or Google (`kc_idp_hint=google` skips the page). The page is the WattPrint theme from `apps/keycloak-theme`. `ui_locales` carries the dashboard's language. Sign-up (email as username), email verification and password reset are Keycloak's own flows, also themed; their mail goes through the realm's SMTP (dev: Mailpit in wattprint-backend, inbox http://localhost:21099). New users get the realm role `user` (realm default roles), like Google users. The dashboard ignores realm roles |
 | Data | FastAPI (`API_BASE_URL`). The Keycloak access token goes to it as `Authorization: Bearer`; the Envoy gateway verifies it against the realm JWKS and the account service checks `typ` and `azp`. FastAPI issues no JWT of its own |
 
 ## Environment (`apps/dashboard/.env.example`)
@@ -24,7 +24,7 @@ API_BASE_URL=http://localhost:21093/api/v1
 ## Seams
 
 - `AuthProvider` (`packages/auth/src/types.ts`): `getSession`, `verifySessionFresh`, `signOut`, `refreshSession`, `isExpectedError` and `oauth.{start, exchangeCode}`. The only implementation is `packages/auth/src/keycloak/`.
-- `Session.role` comes from the verified token (`role`, `realm_access.roles` or the client's `resource_access` roles), never from user-editable data. Unknown or missing means `customer`.
+- The session holds no role: permissions come from the home role the backend reports (`docs/authentication.md`, Permissions).
 - Optional token claims `timezone`, `week_start`, `adopted_on` (a Keycloak mapper) become `Session.calendar`.
 - Feature data: `features/<name>/server.ts` calls `apiFetch(path, { token: session.accessToken })` (`lib/http.ts`). A `4xx` is an `ApiError`; a `401` from FastAPI sends the user to `/auth/expired`, which clears the cookies and returns to sign-in.
 

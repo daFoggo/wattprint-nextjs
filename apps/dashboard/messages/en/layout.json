@@ -11,13 +11,8 @@
     "plan": "Savings plan",
     "history": "Past plans"
   },
-  "roles": {
-    "customer": "Customer",
-    "editor": "Editor",
-    "admin": "Admin"
-  },
   "account": "Account",
-  "accountLabel": "Account: {name} [{role}]",
+  "accountLabel": "Account: {name}",
   "theme": "Theme",
   "toggleSidebar": "Toggle sidebar",
   "breadcrumb": "Breadcrumb",
