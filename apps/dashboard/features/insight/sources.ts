@@ -1,3 +1,4 @@
+import { VN_TIMEZONE } from "@/lib/time"
 import type { ThresholdLineDatum } from "@workspace/ui/components/hairline/threshold-line"
 
 /** VND per kWh of the running cycle, VAT included; null before there is a bill to price by. */
@@ -22,8 +23,6 @@ export type AlertSource = {
   /** The figure now (today so far, this cycle so far, power now), in `unit`; null when unknown. */
   now: number | null
 }
-
-const ICT = "Asia/Ho_Chi_Minh"
 
 /**
  * The builder's three sources: each whole day's cost (or kWh without a price) of the last 30 days, the past
@@ -60,7 +59,7 @@ export function alertSources({
     hours.set(hour, Math.max(hours.get(hour) ?? 0, p.watts))
   }
   const time = (ts: number, o: Intl.DateTimeFormatOptions) =>
-    new Date(ts).toLocaleString(locale, { ...o, timeZone: ICT })
+    new Date(ts).toLocaleString(locale, { ...o, timeZone: VN_TIMEZONE })
   return [
     {
       key: "daily",

@@ -25,7 +25,7 @@ export async function getUserItems() {
 ## 4. Role and Permission Checks
 `Session` is `{ userId, accessToken, role, name, email, calendar? }`. `role` comes from verified claims only (Keycloak roles in the access token); check it with `requirePermission()` from every `queries.ts` and `actions.ts` that touches the protected data (Server Actions are public endpoints, so a page-level check does not cover them). Hiding a nav link is a UI hint, not authorization.
 
-`calendar` (timezone, week start, adoption date) is set only when the provider carries them in the token; read them from `session.calendar`. An action that changes them calls `refreshSessionClaims()` after the write, or other pages keep the old values until the token refreshes.
+`calendar` (week start, adoption date; the timezone is always Vietnam, see `lib/time.ts`) is set only when the provider carries them in the token; read them from `session.calendar`. An action that changes them calls `refreshSessionClaims()` after the write, or other pages keep the old values until the token refreshes.
 
 ## 5. Never Do
 - ❌ **Never treat `proxy.ts` as the authorization boundary**: it is an optimistic redirect for unauthenticated users. The real check is `verifySession()` in the data path.

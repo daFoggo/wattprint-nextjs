@@ -1,3 +1,4 @@
+import { VN_TIMEZONE } from "@/lib/time"
 import { useLocale, useTranslations } from "next-intl"
 
 import { Alert } from "@workspace/ui/components/hairline/alert"
@@ -64,7 +65,7 @@ export function AlertList({
   const t = useTranslations("insight.alerts")
   const locale = useLocale()
   const clock = new Intl.DateTimeFormat(locale, {
-    timeZone: "Asia/Ho_Chi_Minh",
+    timeZone: VN_TIMEZONE,
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",

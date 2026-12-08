@@ -9,6 +9,7 @@ import {
 } from "@workspace/ui/components/hairline/date-picker"
 import { SegmentedControl } from "@workspace/ui/components/hairline/segmented-control"
 import { actionIcons } from "@/components/shared/action-icons"
+import { localDate } from "@/lib/time"
 
 import { eraseHistoryAction } from "../actions"
 import { DeleteRow } from "./delete-row"
@@ -25,9 +26,7 @@ export function EraseHistory() {
   const [picker, setPicker] = useState(0)
   const all = scope === "all"
   // Today in Vietnam. A later date would erase everything while naming a day.
-  const [today] = useState(() =>
-    new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10)
-  )
+  const [today] = useState(() => localDate(Date.now()))
   // The picker keeps its value while the text is retyped, and its error does not say that a later day is refused:
   // forget the day as soon as the text changes, and say what is wrong ourselves.
   const check = (field: EventTarget) => {

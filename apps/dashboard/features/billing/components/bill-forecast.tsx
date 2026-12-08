@@ -1,5 +1,6 @@
 "use client"
 
+import { VN_TIMEZONE } from "@/lib/time"
 import { useLocale, useTranslations } from "next-intl"
 
 import { IconInfoCircle } from "@tabler/icons-react"
@@ -63,7 +64,7 @@ export function BillForecast({
     new Date(ms).toLocaleDateString(locale, {
       day: "numeric",
       month: "numeric",
-      timeZone: "Asia/Ho_Chi_Minh",
+      timeZone: VN_TIMEZONE,
     })
   const context = p.method === "context"
   const why = changeSentence(p)

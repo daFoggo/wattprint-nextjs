@@ -1,8 +1,6 @@
-import type { ExpectedHour } from "./schemas"
+import { HOUR, localMidnight } from "@/lib/time"
 
-const HOUR = 3_600_000
-const DAY = 24 * HOUR
-const ICT = 7 * HOUR // Asia/Ho_Chi_Minh, no summer time
+import type { ExpectedHour } from "./schemas"
 
 /** The usual draw (W) under each chart step: its hour's expected kWh; null when any step's hour is missing. */
 export function usualWatts(
@@ -24,7 +22,7 @@ export function todaySoFar(
   hours: ExpectedHour[],
   now: number
 ): { actual: number; expected: number } | null {
-  const midnight = Math.floor((now + ICT) / DAY) * DAY - ICT
+  const midnight = localMidnight(now)
   const today = hours.filter(
     (h) => h.ts >= midnight && h.ts < now && h.kwh !== null
   )

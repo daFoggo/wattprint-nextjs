@@ -1,16 +1,6 @@
-export const HOUR = 3_600_000
-export const DAY = 24 * HOUR
-// Asia/Ho_Chi_Minh has no DST: the backend cuts its days at the same instant (17:00 UTC).
-const ICT = 7 * HOUR
+import { localDate } from "@/lib/time"
 
-/** The instant (ms) the local day holding `ms` began. */
-export const localMidnight = (ms: number) =>
-  Math.floor((ms + ICT) / DAY) * DAY - ICT
-/** The local date ("YYYY-MM-DD") holding `ms`. */
-export const localDate = (ms: number) =>
-  new Date(ms + ICT).toISOString().slice(0, 10)
-/** The instant (ms) a local date ("YYYY-MM-DD") began. */
-export const dateStart = (date: string) => Date.parse(`${date}T00:00:00Z`) - ICT
+export { DAY, HOUR, dateStart, localDate, localMidnight } from "@/lib/time"
 
 /** The same date a month earlier ("2026-11-01" → "2026-10-01"); a day the month lacks becomes its last ("03-31" → "02-28"). */
 export function monthBefore(date: string) {

@@ -3,6 +3,8 @@ import { getRequestConfig } from "next-intl/server"
 import { notFound } from "next/navigation"
 import * as rootParams from "next/root-params"
 
+import { VN_TIMEZONE } from "@/lib/time"
+
 import { routing } from "./routing"
 
 export default getRequestConfig(async ({ locale, requestLocale }) => {
@@ -21,8 +23,7 @@ export default getRequestConfig(async ({ locale, requestLocale }) => {
   }
   return {
     locale,
-    // Homes are in Vietnam: one zone keeps server and browser dates identical (no hydration mismatch).
-    timeZone: "Asia/Ho_Chi_Minh",
+    timeZone: VN_TIMEZONE,
     // Full catalog for Server Components; NextIntlClientProvider in layouts picks only client namespaces (i18n/client-messages.ts).
     messages: (await import(`../messages/${locale}.ts`)).default,
   }

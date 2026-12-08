@@ -1,3 +1,4 @@
+import { VN_TIMEZONE } from "@/lib/time"
 import { useLocale, useTranslations } from "next-intl"
 
 import { EmptyState } from "@workspace/ui/components/hairline/empty-state"
@@ -71,7 +72,7 @@ export function DeviceTimeline({
         </div>
       }
       defaultValue={lines}
-      timeZone="Asia/Ho_Chi_Minh" // the home's, like the rest of the app
+      timeZone={VN_TIMEZONE} // the home's, like the rest of the app
       height={290}
     />
   )

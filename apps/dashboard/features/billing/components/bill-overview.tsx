@@ -1,3 +1,4 @@
+import { VN_TIMEZONE } from "@/lib/time"
 import { useLocale, useTranslations } from "next-intl"
 
 import { Alert } from "@workspace/ui/components/hairline/alert"
@@ -47,7 +48,7 @@ export function BillOverview({
     new Date(ms).toLocaleDateString(locale, {
       day: "numeric",
       month: "numeric",
-      timeZone: "Asia/Ho_Chi_Minh",
+      timeZone: VN_TIMEZONE,
     })
   const change = lastMonth && p ? p.amount / lastMonth.amount - 1 : null
   const cycle = cycleDay(bill.period_start, bill.period_end, now)

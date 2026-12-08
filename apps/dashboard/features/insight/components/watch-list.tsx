@@ -1,5 +1,6 @@
 "use client"
 
+import { VN_TIMEZONE } from "@/lib/time"
 import { IconX } from "@tabler/icons-react"
 import { useLocale, useTranslations } from "next-intl"
 
@@ -59,7 +60,7 @@ export function WatchList({
   const t = useTranslations("insight.watches")
   const locale = useLocale()
   const when = new Intl.DateTimeFormat(locale, {
-    timeZone: "Asia/Ho_Chi_Minh",
+    timeZone: VN_TIMEZONE,
     day: "numeric",
     month: "numeric",
     hour: "2-digit",

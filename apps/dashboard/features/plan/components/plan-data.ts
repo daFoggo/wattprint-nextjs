@@ -1,3 +1,4 @@
+import { VN_TIMEZONE } from "@/lib/time"
 import type messages from "@/messages/vi/plan.json"
 
 import type { Tier } from "../math"
@@ -64,14 +65,14 @@ export function formats(locale: string) {
     date: new Intl.DateTimeFormat(locale, {
       day: "numeric",
       month: "numeric",
-      timeZone: "Asia/Ho_Chi_Minh",
+      timeZone: VN_TIMEZONE,
     }),
     // A past plan's end carries its year: the history spans cycles of several years.
     dateYear: new Intl.DateTimeFormat(locale, {
       day: "numeric",
       month: "numeric",
       year: "numeric",
-      timeZone: "Asia/Ho_Chi_Minh",
+      timeZone: VN_TIMEZONE,
     }),
   }
 }

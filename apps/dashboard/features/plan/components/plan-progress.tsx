@@ -16,6 +16,7 @@ import { Skeleton } from "@workspace/ui/components/hairline/skeleton"
 import { Tabs } from "@workspace/ui/components/hairline/tabs"
 
 import { DeviceIcon } from "@/components/shared/device-icon"
+import { localDate as localDay } from "@/lib/time"
 import { Tile } from "@/components/shared/tile"
 
 import { stopPlanAction } from "../actions"
@@ -432,9 +433,6 @@ function signedPct(now: number, before: number) {
   const pct = Math.round(((now - before) / (before || 1)) * 100)
   return `${pct > 0 ? "+" : pct < 0 ? "−" : ""}${Math.abs(pct)}%`
 }
-
-const localDay = (ms: number) =>
-  new Date(ms + 7 * 3_600_000).toISOString().slice(0, 10)
 
 /**
  * The saving on a two-sided track: the shaded middle is the day-to-day swing (±2σ√n), a fill toward the right a

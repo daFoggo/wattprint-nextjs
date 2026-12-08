@@ -1,5 +1,6 @@
 "use client"
 
+import { VN_TIMEZONE } from "@/lib/time"
 import { Component, type ReactNode } from "react"
 import { IconArrowRight } from "@tabler/icons-react"
 import { useLocale, useTranslations } from "next-intl"
@@ -92,12 +93,12 @@ function dayLabel(key: string, period: "week" | "cycle", locale: string) {
   return period === "week"
     ? new Intl.DateTimeFormat(locale, {
         weekday: "short",
-        timeZone: "Asia/Ho_Chi_Minh",
+        timeZone: VN_TIMEZONE,
       }).format(day)
     : new Intl.DateTimeFormat(locale, {
         day: "numeric",
         month: "numeric",
-        timeZone: "Asia/Ho_Chi_Minh",
+        timeZone: VN_TIMEZONE,
       }).format(day)
 }
 
@@ -359,7 +360,7 @@ const WIDGETS: WidgetComponents = {
         ? vnd.format(n)
         : `${number.format(n)} ${{ kwh: "kWh", w: "W" }[widget.unit] ?? widget.unit}`.trim()
     const until = new Intl.DateTimeFormat(locale, {
-      timeZone: "Asia/Ho_Chi_Minh",
+      timeZone: VN_TIMEZONE,
       day: "numeric",
       month: "numeric",
       year: "numeric",

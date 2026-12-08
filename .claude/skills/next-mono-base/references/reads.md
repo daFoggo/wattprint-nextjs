@@ -9,7 +9,7 @@ Use when implementing data fetching for a page, layout, or passing server data i
 | :--- | :--- |
 | **Independent reads** | Sibling Server Components behind separate `<Suspense>`, or `Promise.all([getA(), getB()])`. |
 | **Sequential reads** | Render dependent read in a child component behind its own `<Suspense>`. |
-| **Timezone / week start before other reads** | `session.calendar` from the DAL session, set when the token carries it (no round trip). |
+| **Timezone / today** | Vietnam only: `VN_TIMEZONE`, `localDate`, `localMidnight` from `@/lib/time`. Never read a timezone from the session or add `+7` by hand. |
 | **Entity + reads that need it to exist** | Start the reads, `reads.catch(() => {})`, `await` the entity and `notFound()`, then `await reads` (goal page). |
 | **Client Component needs data** | Pass the **un-awaited promise** as a prop, read via `use(promise)`. |
 | **Sync runtime values (`Date.now()`, random)** | Today's date: `getOverview` (`features/energy/queries.ts`, `await io()` then `Date.now()`). Other values: `await io()` inside `<Suspense>`. |

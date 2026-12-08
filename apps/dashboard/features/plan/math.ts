@@ -1,3 +1,5 @@
+import { localDate } from "@/lib/time"
+
 /** A tariff tier as `GET /billing/current` gives it: it prices the kWh in (from_kwh, to_kwh]. */
 export type Tier = {
   from_kwh: number
@@ -115,9 +117,7 @@ export function outcomeOf(p: {
 }) {
   const saved = p.days.reduce((s, d) => s + d.expected - d.actual, 0)
   const stoppedOn = p.stopped_at
-    ? new Date(Date.parse(p.stopped_at) + 7 * 3_600_000)
-        .toISOString()
-        .slice(0, 10)
+    ? localDate(Date.parse(p.stopped_at))
     : null
   return {
     saved,

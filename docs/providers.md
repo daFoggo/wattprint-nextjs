@@ -25,7 +25,7 @@ API_BASE_URL=http://localhost:21093/api/v1
 
 - `AuthProvider` (`packages/auth/src/types.ts`): `getSession`, `verifySessionFresh`, `signOut`, `refreshSession`, `isExpectedError` and `oauth.{start, exchangeCode}`. The only implementation is `packages/auth/src/keycloak/`.
 - The session holds no role: permissions come from the home role the backend reports (`docs/authentication.md`, Permissions).
-- Optional token claims `timezone`, `week_start`, `adopted_on` (a Keycloak mapper) become `Session.calendar`.
+- Optional token claims `week_start`, `adopted_on` (a Keycloak mapper) become `Session.calendar`. The dashboard does not read a timezone claim: every date uses `VN_TIMEZONE` (`lib/time.ts`).
 - Feature data: `features/<name>/server.ts` calls `apiFetch(path, { token: session.accessToken })` (`lib/http.ts`). A `4xx` is an `ApiError`; a `401` from FastAPI sends the user to `/auth/expired`, which clears the cookies and returns to sign-in.
 
 ## Rules

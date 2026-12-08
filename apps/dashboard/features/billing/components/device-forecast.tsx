@@ -1,3 +1,4 @@
+import { VN_TIMEZONE } from "@/lib/time"
 import { useLocale, useTranslations } from "next-intl"
 
 import { IconBulb } from "@tabler/icons-react"
@@ -39,12 +40,12 @@ function formats(locale: string) {
     day: new Intl.DateTimeFormat(locale, {
       weekday: "short",
       day: "numeric",
-      timeZone: "Asia/Ho_Chi_Minh",
+      timeZone: VN_TIMEZONE,
     }),
     date: new Intl.DateTimeFormat(locale, {
       day: "numeric",
       month: "numeric",
-      timeZone: "Asia/Ho_Chi_Minh",
+      timeZone: VN_TIMEZONE,
     }),
   }
 }

@@ -1,3 +1,4 @@
+import { VN_TIMEZONE } from "@/lib/time"
 import type { Widget } from "./schemas"
 
 type Chart = Extract<Widget, { kind: "chart" }>
@@ -47,7 +48,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/
 export function axisLabels(labels: string[], locale: string): string[] {
   if (!labels.every((l) => ISO.test(l))) return labels
   const days = labels.every((l) => l.slice(11, 16) === "00:00")
-  const zone = { timeZone: "Asia/Ho_Chi_Minh" } as const
+  const zone = { timeZone: VN_TIMEZONE } as const
   const day = new Intl.DateTimeFormat(locale, {
     ...zone,
     day: "numeric",
@@ -85,14 +86,14 @@ export function tableCell(
   const midnight = dateOnly || value.slice(11, 16) === "00:00"
   const date = new Date(value)
   const day = new Intl.DateTimeFormat(locale, {
-    timeZone: "Asia/Ho_Chi_Minh",
+    timeZone: VN_TIMEZONE,
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
   }).format(date)
   if (midnight) return day
   const time = new Intl.DateTimeFormat(locale, {
-    timeZone: "Asia/Ho_Chi_Minh",
+    timeZone: VN_TIMEZONE,
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",

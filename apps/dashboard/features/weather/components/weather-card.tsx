@@ -1,5 +1,6 @@
 "use client"
 
+import { VN_TIMEZONE } from "@/lib/time"
 import {
   IconCloud,
   IconCloudRain,
@@ -45,7 +46,7 @@ const clock = (locale: string) => (dt: number) =>
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
-    timeZone: "Asia/Ho_Chi_Minh",
+    timeZone: VN_TIMEZONE,
   })
 
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
