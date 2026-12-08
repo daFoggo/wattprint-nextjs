@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import {
   IconChartLine,
   IconDevices,
@@ -28,6 +28,7 @@ import {
   SETTINGS_PATH,
   STATISTICS_PATH,
 } from "@/config/routes"
+import { useVirtualRows } from "@/hooks/use-virtual-rows"
 import { usePathname } from "@/i18n/navigation"
 
 /** What a suggested question is about: its icon, and its words in copilot.suggestions. */
@@ -40,6 +41,7 @@ import { ThreadSkeleton } from "./copilot-skeleton"
 import { VoiceMode } from "./voice-mode"
 import { MOODS } from "../moods"
 import { WappiAvatar } from "./wappi-avatar"
+import type { Message } from "../schemas"
 
 type Page = "overview" | "statistics" | "devices" | "bill" | "settings"
 
@@ -155,6 +157,60 @@ function EmptyState({ page, wide }: { page?: Page; wide: boolean }) {
 }
 
 /**
+ * The conversation's rows. A long history (a few dozen messages and more) is windowed: only the rows in view are in
+ * the DOM, so 200+ messages cost no more than 20. ChatScroll keeps the bottom while it grows, and the list keeps
+ * the roles and positions a screen reader needs.
+ */
+function MessageList({ messages }: { messages: Message[] }) {
+  const t = useTranslations("copilot")
+  const list = useRef<HTMLDivElement>(null)
+  // ChatScroll owns its scroller (scroller > content column > this list); it cannot be handed one.
+  const scroller = useCallback(
+    () => list.current?.parentElement?.parentElement ?? null,
+    []
+  )
+  const { virtual, items, totalSize, measureElement } = useVirtualRows(
+    messages,
+    {
+      getScrollElement: scroller,
+      estimateSize: 120,
+      gap: 32,
+      getKey: (m) => m.id,
+    }
+  )
+  return (
+    <div
+      ref={list}
+      role="list"
+      aria-label={t("thread")}
+      className={virtual ? "relative" : "flex flex-col gap-8"}
+      style={virtual ? { height: totalSize } : undefined}
+    >
+      {items.map(({ row: m, index, key, start }) => (
+        <div
+          key={key}
+          role="listitem"
+          ref={virtual ? measureElement : undefined}
+          data-index={index}
+          aria-setsize={virtual ? messages.length : undefined}
+          aria-posinset={virtual ? index + 1 : undefined}
+          className={virtual ? "absolute top-0 left-0 w-full" : undefined}
+          style={virtual ? { transform: `translateY(${start}px)` } : undefined}
+        >
+          {m.role === "user" ? (
+            <UserMessage text={m.text} />
+          ) : (
+            <AssistantMessageView
+              message={m}
+              last={index === messages.length - 1}
+            />
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+/**
  * One conversation with Wappi: the messages in Hairline's ChatScroll (follows the stream, lets go when you scroll
  * up), or the opening screen, or voice mode; the composer under them. `variant` is where it sits: the side panel
  * (narrow, knows the page beside it) or the full page (a centred reading column).
@@ -254,17 +310,7 @@ export function CopilotThread({ variant }: { variant: "panel" | "page" }) {
           className="no-scrollbar min-h-0 flex-1"
           contentClassName={cn(column, "flex flex-col gap-8 py-6")}
         >
-          {messages.map((m, i) =>
-            m.role === "user" ? (
-              <UserMessage key={m.id} text={m.text} />
-            ) : (
-              <AssistantMessageView
-                key={m.id}
-                message={m}
-                last={i === messages.length - 1}
-              />
-            )
-          )}
+          <MessageList messages={messages} />
         </ChatScroll>
       ) : (
         <EmptyState page={page} wide={wide} />

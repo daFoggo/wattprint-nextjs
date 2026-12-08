@@ -19,6 +19,7 @@
     "@bible-strong/avatar-core": "1.2.1",
     "@bible-strong/avatar-react": "1.2.1",
     "@tabler/icons-react": "^3.49.0",
+    "@tanstack/react-virtual": "^3.14.32",
     "@workspace/auth": "workspace:*",
     "@workspace/ui": "workspace:*",
     "@workspace/ui-patterns": "workspace:*",
