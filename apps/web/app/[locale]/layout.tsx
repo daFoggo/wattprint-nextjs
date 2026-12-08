@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { NextIntlClientProvider } from "next-intl"
-import { getTranslations } from "next-intl/server"
+import { getMessages, getTranslations } from "next-intl/server"
 import { locale } from "next/root-params"
 
 import "../landing.css"
@@ -39,6 +39,8 @@ export default async function RootLayout({
   children: React.ReactNode
 }>) {
   const lang = await locale()
+  // Client Components use only these two; `legal` (privacy, terms) is read on the server and stays out of the payload.
+  const { common, landing } = await getMessages()
   return (
     <html
       lang={lang}
@@ -47,7 +49,7 @@ export default async function RootLayout({
       className={cn("antialiased", "font-sans", landingFontClassName)}
     >
       <body className="bg-lp-ground text-lp-ink">
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={{ common, landing }}>
           <HairlineTextProvider messages={hairlineMessages[lang] ?? {}}>
             <ThemeProvider>{children}</ThemeProvider>
           </HairlineTextProvider>
