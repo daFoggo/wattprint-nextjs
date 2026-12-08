@@ -1674,6 +1674,26 @@ export const PATCHES = [
     '<TextMorph>{streaming ? t("Writing") : t("New reply")}</TextMorph>'
   ),
 
+  // New content only counts as unread when it lands below the viewport: the distance to the bottom grew. A virtualized list
+  // re-measuring rows changes the total height while the person scrolls up, which used to raise a false "New reply".
+  {
+    file: "chat-scroll.tsx",
+    why: "A virtualized list re-measuring its rows resized the content while scrolled up and showed a false New reply.",
+    from: "  const [unread, setUnread] = React.useState(false);\n",
+    to: "  const [unread, setUnread] = React.useState(false);\n  const lastDistance = React.useRef(0); // patched (hairline/patch.mjs)\n",
+  },
+  {
+    file: "chat-scroll.tsx",
+    why: "Unread only when the distance to the bottom grew since the last look.",
+    from: "      } else if (distance() > threshold) {\n        setUnread(true);\n        setAway(true);\n      }",
+    to: "      } else if (distance() > threshold) {\n        if (distance() > lastDistance.current) setUnread(true); // patched (hairline/patch.mjs)\n        lastDistance.current = distance(); // patched (hairline/patch.mjs)\n        setAway(true);\n      }",
+  },
+  {
+    file: "chat-scroll.tsx",
+    why: "Scrolling by the person moves the distance the resize check compares with.",
+    from: "    lastTop.current = top;\n    if (userUp) {",
+    to: "    lastTop.current = top;\n    lastDistance.current = d; // patched (hairline/patch.mjs)\n    if (userUp) {",
+  },
   imports("streaming-answer.tsx"),
   hook(
     "streaming-answer.tsx",

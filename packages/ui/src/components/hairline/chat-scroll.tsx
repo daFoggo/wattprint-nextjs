@@ -70,6 +70,7 @@ export function ChatScroll({
   const intent = React.useRef(0);
   const [away, setAway] = React.useState(false);
   const [unread, setUnread] = React.useState(false);
+  const lastDistance = React.useRef(0); // patched (hairline/patch.mjs)
 
   const distance = () => {
     const el = scrollerRef.current;
@@ -125,7 +126,8 @@ export function ChatScroll({
       if (stuck.current) {
         if (!gliding.current) el.scrollTop = el.scrollHeight;
       } else if (distance() > threshold) {
-        setUnread(true);
+        if (distance() > lastDistance.current) setUnread(true); // patched (hairline/patch.mjs)
+        lastDistance.current = distance(); // patched (hairline/patch.mjs)
         setAway(true);
       }
     });
@@ -152,6 +154,7 @@ export function ChatScroll({
     // Upward movement counts only if the person caused it, not when content shrinks and the browser clamps.
     const userUp = top < lastTop.current - 1 && !gliding.current && performance.now() - intent.current < 800;
     lastTop.current = top;
+    lastDistance.current = d; // patched (hairline/patch.mjs)
     if (userUp) {
       release();
       setAway(d > threshold);
