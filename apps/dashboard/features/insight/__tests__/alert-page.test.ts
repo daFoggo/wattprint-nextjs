@@ -4,6 +4,7 @@ import {
   ALERT_PAGE_SIZE,
   alertPageCount,
   clampPage,
+  MAX_PAGE,
   parsePage,
   parseTotal,
 } from "../alert-page"
@@ -11,6 +12,9 @@ import {
 describe("parsePage", () => {
   it("reads a positive whole page and falls back to 1", () => {
     expect(parsePage("3")).toBe(3)
+    // Past 2^53 a number is no longer a whole page: it must still be a valid one.
+    expect(parsePage("100000000000000000000")).toBe(MAX_PAGE)
+    expect(parsePage("9007199254740993")).toBe(MAX_PAGE)
     for (const raw of [undefined, "", "0", "-2", "1.5", "abc"])
       expect(parsePage(raw)).toBe(1)
   })

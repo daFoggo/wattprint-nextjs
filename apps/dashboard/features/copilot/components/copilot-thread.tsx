@@ -162,7 +162,6 @@ function EmptyState({ page, wide }: { page?: Page; wide: boolean }) {
  * the roles and positions a screen reader needs.
  */
 function MessageList({ messages }: { messages: Message[] }) {
-  const t = useTranslations("copilot")
   const list = useRef<HTMLDivElement>(null)
   // ChatScroll owns its scroller (scroller > content column > this list); it cannot be handed one.
   const scroller = useCallback(
@@ -182,7 +181,6 @@ function MessageList({ messages }: { messages: Message[] }) {
     <div
       ref={list}
       role="list"
-      aria-label={t("thread")}
       className={virtual ? "relative" : "flex flex-col gap-8"}
       style={virtual ? { height: totalSize } : undefined}
     >
