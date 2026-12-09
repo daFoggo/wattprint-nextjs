@@ -118,10 +118,11 @@ The devices search check (desktop, dark, typing `"zzzz"` to verify the empty row
 `/dashboard/devices`; screenshots for that check were not committed to this folder.
 ## Not done
 
-- 375 px screenshots: the Chrome window is maximized and `resize_window` did not change `innerWidth` (1707); an iframe
-  at 375 px was refused by the page; Lighthouse emulates 412 px, not 375. The visual check at 375 px is still missing.
-  By CSS: `AlertPager` is `flex items-center justify-between gap-3` with two `md` outline buttons and a `text-sm` label, no
-  wrap needed (about 300 px of content in the 343 px left by a 16 px gutter); confirm by eye on a phone.
+- 375 px screenshots: `resize_window` in Claude in Chrome did not shrink the maximized window, so 375 x 812 mobile
+  screenshots for `/vi/dashboard`, `/vi/dashboard/alerts`, `/vi/dashboard/devices`, and `/vi/dashboard/copilot` were
+  captured instead with `docs/course/web/evidence/shot.mjs` (`puppeteer-core`) and saved to
+  `docs/course/web/report/img/h6-{tong-quan,canh-bao,thiet-bi,wappi}-375.png`. A manual visual check on a real phone is
+  still not done.
 - The "history" list on the left of the Wappi page is Hairline `ChatHistory` (vendored, grouped by day); it is not
   virtualized (12 conversations here). The devices list is not virtualized by decision D17.
 - The seeded rows' timestamps interleave when the seed is run twice with different sizes, so the message order in the

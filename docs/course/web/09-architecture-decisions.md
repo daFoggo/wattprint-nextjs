@@ -6,7 +6,7 @@ Tài liệu gom phần yêu cầu ngoài 8 nhóm chính của `docs/course/web/d
 
 | Mục | Thực tế trong repo | Vị trí và bằng chứng |
 |---|---|---|
-| Git theo tính năng | 165 commit trên nhánh `main` theo chuẩn Conventional Commits, kiểm bằng commitlint và husky. Ba tác giả gồm `dafoggo` (114), `hlee1405` (26), `tranglou1003` (25). Chưa dùng nhánh tính năng và pull request theo quyết định D12 | `commitlint.config.mjs`, lệnh `git shortlog -sne HEAD` |
+| Git theo tính năng | `wattprint-nextjs`: 174 commit (`dafoggo` 123, `hlee1405` 26, `tranglou1003` 25); `wattprint-fastapi`: 404 commit (`dafoggo` 236, `tranglou1003` 85, `hlee1405` 83); `wattprint-expo`: 212 commit (`dafoggo` 137, `tranglou1003` 38, `hlee1405` 37) theo chuẩn Conventional Commits, kiểm bằng commitlint và husky. Chưa dùng nhánh tính năng và pull request theo quyết định D12 | `commitlint.config.mjs`, lệnh `git rev-list --count HEAD; git shortlog -sne HEAD` |
 | Tệp `.env.example` | Có đủ cho cả hai ứng dụng web và dashboard, không chứa giá trị bí mật thật | `apps/dashboard/.env.example`, `apps/web/.env.example` |
 | Không commit secret | `.env` và `.env.local` nằm trong `.gitignore`; `git ls-files` không chứa tệp `.env` thật | `.gitignore` |
 | Giao diện di động | Giao diện dashboard và landing dùng lớp responsive Tailwind (`sm:`, `md:`, `lg:`). Có ứng dụng di động riêng ở repo `wattprint-expo`. Chưa có bài kiểm tra tự động trên khung hình 375 px | `apps/dashboard/components/`, `apps/web/components/` |

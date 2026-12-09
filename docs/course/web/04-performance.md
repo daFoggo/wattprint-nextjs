@@ -26,7 +26,7 @@ Mọi bản ghi thử nghiệm đều là dữ liệu mô phỏng sinh bằng sc
 ## Hạn chế đã biết
 
 - Chưa chụp được biểu đồ flame graph của React Profiler qua công cụ tự động; nhóm thay bằng Lighthouse mobile, Chrome Performance API (long task, DOM node, heap) và đếm node DOM trực tiếp.
-- Chưa có ảnh chụp màn hình thật ở bề rộng 375 px cho bộ phân trang cảnh báo (xem mục Not done trong [evidence/evidence.md](evidence/evidence.md)).
+- Ảnh chụp màn hình 375 px cho bốn trang chính (gồm trang cảnh báo) đã được chụp bằng script `docs/course/web/evidence/shot.mjs` (`puppeteer-core`) và lưu tại `docs/course/web/report/img/h6-*-375.png`; việc kiểm bằng mắt trên điện thoại thật vẫn chưa làm (xem mục Not done trong [evidence/evidence.md](evidence/evidence.md)).
 - Danh sách thiết bị không dùng virtualization theo quyết định D17 vì quy chuẩn dữ liệu cấm sinh thiết bị giả; danh sách này dùng `DataTable` có sẵn phân trang 10 dòng và ô tìm kiếm.
 
 ## Tài liệu chính thức

@@ -25,16 +25,16 @@ Nhóm tự viết 2 custom hook generic trong `apps/dashboard/hooks/` và dùng 
 
 ## Compound Component: DetailSheet
 
-Bộ component trong `apps/dashboard/components/shared/detail-sheet.tsx` định nghĩa 8 phần ghép dùng chung `DetailSheetContext` (`detail-sheet.tsx:69-73`):
+Tệp `apps/dashboard/components/shared/detail-sheet.tsx` xuất 8 thành phần ghép cho khung sheet:
 
-- `DetailSheetContent` (`detail-sheet.tsx:82`) cung cấp Context chỉ gồm `storageKey`, `width`, `onWidthCommit` để ghi nhớ độ rộng sheet do người dùng kéo chỉnh vào `localStorage`.
-- Các phần ghép gồm `DetailSheetHeader` (`:193`), `DetailSheetClose` (`:209`), và năm phần bố cục hai cột `DetailSheetSplit` (`:220`), `DetailSheetList` (`:236`), `DetailSheetMain` (`:252`), `DetailSheetPaneHeader` (`:265`), `DetailSheetPaneBody` (`:281`).
+- `DetailSheetContent` (`detail-sheet.tsx:82`) giữ `DetailSheetContext` (`detail-sheet.tsx:69-73`) chỉ chứa `storageKey`, `width`, `onWidthCommit` (độ rộng sheet lưu vào `localStorage`) và tự render thành phần nội bộ `DetailSheetResizeHandle` (`detail-sheet.tsx:117,126`). Chỉ riêng `DetailSheetResizeHandle` gọi `useDetailSheet()`; không có thành phần xuất khẩu nào trong 7 phần còn lại đọc Context này.
+- Bảy thành phần bố cục còn lại là `DetailSheetHeader` (`:193`), `DetailSheetClose` (`:209`), và năm phần hai cột `DetailSheetSplit` (`:220`), `DetailSheetList` (`:236`), `DetailSheetMain` (`:252`), `DetailSheetPaneHeader` (`:265`), `DetailSheetPaneBody` (`:281`).
 - Nơi dùng thực tế duy nhất là biểu mẫu tạo cảnh báo `apps/dashboard/features/insight/components/add-alert.tsx:102-125`, và nơi này chỉ dùng 3 phần (`DetailSheetContent`, `DetailSheetHeader`, `DetailSheetClose`) bọc một thẻ `div` cuộn bình thường. Năm phần hai cột (`DetailSheetSplit`, `DetailSheetList`, `DetailSheetMain`, `DetailSheetPaneHeader`, `DetailSheetPaneBody`) hiện chưa được gọi ở đâu.
 
 Lý do thiết kế theo Compound Component:
 
-- `DetailSheetContent` giữ state độ rộng sheet và lưu `localStorage` qua Context nội bộ, giúp các phần con truy cập chung trạng thái mà không phải truyền prop lặp lại qua nhiều tầng.
-- Tách `Header` và `Close` thành phần ghép riêng cho phép nơi gọi tự đặt `SheetTitle` và nội dung cuộn bên trong mà không thêm prop cấu hình lồng nhau.
+- Ghép khe (slot composition): nơi gọi tự đặt `DetailSheetHeader`, `DetailSheetClose`, `SheetTitle` và phần thân cuộn theo đúng bố cục riêng mà không cần truyền nhiều prop cấu hình lồng nhau vào một component đơn.
+- Phần kéo chỉnh độ rộng (`DetailSheetResizeHandle`) nằm gọn bên trong `DetailSheetContent` qua Context nội bộ, nên nơi gọi chỉ cần truyền `storageKey` một lần.
 - Không dùng HOC vì React 19 ưu tiên hook và composition. Không dùng Render Props vì JSX lồng hàm khó đọc hơn các phần tử ghép cùng cấp.
 
 ## Hạn chế đã biết
