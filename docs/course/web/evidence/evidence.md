@@ -111,14 +111,11 @@ a guest that deletes itself in 24 h.
 
 `DeviceList` and the Wappi `table` widget use Hairline `DataTable`, which already pages (`pageSize` 10) and searches
 (`searchable`, with the "no device matches" row) inside the vendored component, so there is no hand-written paging to
-replace. `usePaginatedList` and `useDebouncedValue` were removed (see status.md, WEB-5a).
+replace. `usePaginatedList` was removed (see status.md, WEB-5a); `useDebouncedValue` was restored in R1 and is used by the
+members search input (`apps/dashboard/features/privacy/components/members.tsx:51`).
 
-| Screen | File |
-| :--- | :--- |
-| Devices list with the search field, desktop, dark | `devices-list-desktop-search.jpg` |
-| After typing "zzzz": no device matches | `devices-list-desktop-search-empty.jpg` |
-
-No console errors on `/dashboard/devices` (Claude in Chrome, errors only).
+The devices search check (desktop, dark, typing `"zzzz"` to verify the empty row) ran with no console errors on
+`/dashboard/devices`; screenshots for that check were not committed to this folder.
 ## Not done
 
 - 375 px screenshots: the Chrome window is maximized and `resize_window` did not change `innerWidth` (1707); an iframe

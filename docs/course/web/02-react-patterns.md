@@ -8,7 +8,7 @@ Tài liệu đối chiếu yêu cầu nhóm 2 của `docs/course/web/de-bai-web.
 
 ## Cấu trúc thư mục theo feature
 
-Dashboard tách nghiệp vụ thành 9 feature độc lập trong `apps/dashboard/features/`: `auth`, `billing`, `copilot`, `energy`, `home`, `insight`, `plan`, `privacy`, `weather`. Mỗi feature giữ đủ `schemas.ts`, `server.ts`, `queries.ts`, `actions.ts`, `components/` và `__tests__/`.
+Dashboard tách nghiệp vụ thành 9 feature độc lập trong `apps/dashboard/features/`: `auth`, `billing`, `copilot`, `energy`, `home`, `insight`, `plan`, `privacy`, `weather`. Mỗi feature chỉ tạo các tệp cần dùng trong bộ `schemas.ts`, `server.ts`, `queries.ts`, `actions.ts`, `components/` và `__tests__/` (ví dụ `billing`, `energy`, `weather` chỉ đọc nên không có `actions.ts`; `copilot` đọc theo yêu cầu qua Route Handler nên không có `queries.ts`).
 
 Luật ESLint cấm feature import từ `app/` và cấm import chéo giữa các feature (`apps/dashboard/eslint.config.js:8-18`). Mọi việc ghép dữ liệu từ nhiều feature chỉ diễn ra trong `apps/dashboard/app/`.
 
@@ -25,22 +25,22 @@ Nhóm tự viết 2 custom hook generic trong `apps/dashboard/hooks/` và dùng 
 
 ## Compound Component: DetailSheet
 
-Nhóm chọn Compound Component qua bộ 8 thành phần trong `apps/dashboard/components/shared/detail-sheet.tsx`:
+Bộ component trong `apps/dashboard/components/shared/detail-sheet.tsx` định nghĩa 8 phần ghép dùng chung `DetailSheetContext` (`detail-sheet.tsx:69-73`):
 
-- `DetailSheetContent` (`detail-sheet.tsx:82`) giữ Context nội bộ điều phối trạng thái đóng mở và bố cục hai cột trên màn hình lớn.
-- Các phần ghép gồm `DetailSheetHeader` (`:193`), `DetailSheetClose` (`:209`), `DetailSheetSplit` (`:220`), `DetailSheetList` (`:236`), `DetailSheetMain` (`:252`), `DetailSheetPaneHeader` (`:265`) và `DetailSheetPaneBody` (`:281`).
-- Nơi dùng thực tế: biểu mẫu tạo cảnh báo `apps/dashboard/features/insight/components/add-alert.tsx:27-29`.
+- `DetailSheetContent` (`detail-sheet.tsx:82`) cung cấp Context chỉ gồm `storageKey`, `width`, `onWidthCommit` để ghi nhớ độ rộng sheet do người dùng kéo chỉnh vào `localStorage`.
+- Các phần ghép gồm `DetailSheetHeader` (`:193`), `DetailSheetClose` (`:209`), và năm phần bố cục hai cột `DetailSheetSplit` (`:220`), `DetailSheetList` (`:236`), `DetailSheetMain` (`:252`), `DetailSheetPaneHeader` (`:265`), `DetailSheetPaneBody` (`:281`).
+- Nơi dùng thực tế duy nhất là biểu mẫu tạo cảnh báo `apps/dashboard/features/insight/components/add-alert.tsx:102-125`, và nơi này chỉ dùng 3 phần (`DetailSheetContent`, `DetailSheetHeader`, `DetailSheetClose`) bọc một thẻ `div` cuộn bình thường. Năm phần hai cột (`DetailSheetSplit`, `DetailSheetList`, `DetailSheetMain`, `DetailSheetPaneHeader`, `DetailSheetPaneBody`) hiện chưa được gọi ở đâu.
 
-Lý do chọn Compound Component thay cho một component nhận nhiều prop cấu hình:
+Lý do thiết kế theo Compound Component:
 
-- Sheet tạo cảnh báo vừa có danh sách chọn nguồn bên trái vừa có phần cấu hình chi tiết bên phải, kèm tiêu đề và nút đóng dùng chung Context.
-- Tách thành các phần ghép giúp nơi gọi tự sắp xếp thứ tự tiêu đề, danh sách và nội dung chính mà không phải truyền cờ điều kiện lồng nhau hay prop render.
+- `DetailSheetContent` giữ state độ rộng sheet và lưu `localStorage` qua Context nội bộ, giúp các phần con truy cập chung trạng thái mà không phải truyền prop lặp lại qua nhiều tầng.
+- Tách `Header` và `Close` thành phần ghép riêng cho phép nơi gọi tự đặt `SheetTitle` và nội dung cuộn bên trong mà không thêm prop cấu hình lồng nhau.
 - Không dùng HOC vì React 19 ưu tiên hook và composition. Không dùng Render Props vì JSX lồng hàm khó đọc hơn các phần tử ghép cùng cấp.
 
 ## Hạn chế đã biết
 
 - Dashboard chỉ có đúng 2 custom hook generic do nhóm viết (`useVirtualRows<T>` và `useDebouncedValue<T>`). Hai hook generic khác trong `packages/ui` (`useShake<T>`, `useInteractionActivity<T>`) thuộc mã Hairline vendored nên không tính là mã nhóm viết.
-- `DetailSheet` hiện chỉ có 1 nơi dùng (`add-alert.tsx`). Các màn hình khác dùng dialog hoặc trang riêng nên nhóm không ép dùng thêm chỗ giả.
+- `DetailSheet` chỉ dùng ở 1 nơi (`add-alert.tsx:102-125`) và chỉ dùng 3 trên 8 phần ghép; 5 phần bố cục hai cột (`Split`, `List`, `Main`, `PaneHeader`, `PaneBody`) hiện chưa có màn hình nào dùng, nên nhóm 2 được đánh dấu **Một phần** trong [requirement-map.md](requirement-map.md).
 
 ## Tài liệu chính thức
 

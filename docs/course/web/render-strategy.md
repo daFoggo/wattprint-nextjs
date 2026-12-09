@@ -113,4 +113,4 @@ pnpm --filter dashboard exec vitest run app/__tests__/boundaries.test.ts
 pnpm check
 ```
 
-Kết quả ngày 2026-12-09: `apps/web` 6 tệp / 21 test qua (gồm test `global-error`, sitemap, robots, SEO); `apps/dashboard/app/__tests__/boundaries.test.ts` 4 test qua.
+Kết quả ngày 2026-12-09: `apps/web` 6 tệp / 21 test qua (`global-error.test.ts`, `seo.test.ts` kiểm `jsonLd` và `sectionHref`, `legal.test.ts`, `rewrites.test.ts`, `multi-zone.test.ts`, `wappi-steps.test.ts`; chưa có unit test riêng cho `sitemap.ts` và `robots.ts`); `apps/dashboard/app/__tests__/boundaries.test.ts` 4 test qua.

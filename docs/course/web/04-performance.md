@@ -20,7 +20,7 @@ Tài liệu đối chiếu yêu cầu nhóm 4 của `docs/course/web/de-bai-web.
 
 Mọi bản ghi thử nghiệm đều là dữ liệu mô phỏng sinh bằng script seed ở backend (quyết định D15 và D17). Xem đầy đủ quy trình, môi trường, ảnh chụp và tệp nhật ký `.jsonl` tại [evidence/evidence.md](evidence/evidence.md).
 
-- Cảnh báo (`/dashboard/alerts`, 240 bản ghi mô phỏng, Lighthouse mobile, trung vị 3 lần): hiệu năng không đổi (99 trước so với 98 sau, LCP 1 856 ms so với 1 861 ms, TBT 102 ms so với 138 ms, CLS 0). Lý do: bản trước đã cắt cứng 20 dòng nên trọng lượng trang giống nhau; phân trang giúp truy cập đủ 220 cảnh báo còn lại trên 13 trang.
+- Cảnh báo (`/dashboard/alerts`, 240 bản ghi mô phỏng cộng các cảnh báo có sẵn của nhà demo, Lighthouse mobile, trung vị 3 lần): hiệu năng không đổi (99 trước so với 98 sau, LCP 1 856 ms so với 1 861 ms, TBT 102 ms so với 138 ms, CLS 0). Lý do: bản trước đã cắt cứng 20 dòng nên trọng lượng trang giống nhau; phân trang theo `X-Total-Count` (13 trang ở bản đo này, mỗi trang 20 dòng) giúp truy cập hết các cảnh báo sau trang đầu.
 - Hội thoại Wappi (1 cuộc hội thoại 240 tin mô phỏng, Chrome Performance API trên khung hình 412 px, CPU chậm 4 lần, trung vị 3 lần): thời gian mở giảm từ 3 916 ms xuống 550 ms, số node DOM giảm từ 11 188 xuống 1 583, long task dài nhất giảm từ 2 082 ms xuống 242 ms, JS heap sau GC giảm từ 11,8 MB xuống 8,7 MB.
 
 ## Hạn chế đã biết

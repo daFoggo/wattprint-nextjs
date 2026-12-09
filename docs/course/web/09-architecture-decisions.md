@@ -17,7 +17,7 @@ Tài liệu gom phần yêu cầu ngoài 8 nhóm chính của `docs/course/web/d
 |---|---|---|
 | Đủ 8 nhóm yêu cầu chung | Xem [requirement-map.md](requirement-map.md) | `docs/course/web/requirement-map.md` |
 | Ít nhất 3 vai trò kể cả khách | 5 vai trò: khách vãng lai, khách demo (`viewer`), thành viên (`member` mức `full` và `daily`), chủ nhà (`owner`), và quản trị realm (`admin`) | `packages/auth/src/permissions.ts:34-49` |
-| Ít nhất 5 thực thể có quan hệ | Hơn 5 bảng quan hệ ở backend: `tb_home`, `tb_home_member`, `tb_meter`, `tb_device`, `tb_bill`, `tb_reading`, `tb_alert`, `tb_plan` | `wattprint-fastapi`: `services/core/app/modules/`, `services/account/account_service/models/` |
+| Ít nhất 5 thực thể có quan hệ | Hơn 5 bảng quan hệ ở backend: `tb_home`, `tb_home_member`, `tb_meter`, `tb_device`, `tb_bill`, `tb_reading`, `tb_alert`, `tb_savings_plan` (`services/core/app/modules/insight/models/model_savings_plan.py:35`) | `wattprint-fastapi`: `services/core/app/modules/`, `services/account/account_service/models/` |
 | Ít nhất 1 nghiệp vụ khó ngoài CRUD | Tính hóa đơn điện bậc thang có VAT và chia tỷ lệ theo ngày khi biểu giá đổi giữa kỳ; phân tách điện từng thiết bị bằng mô hình NILM; trợ lý Wappi gọi 17 công cụ dữ liệu có kiểm tra quyền và đồng ý | `apps/dashboard/features/plan/math.ts:13`, `wattprint-fastapi`: `services/core/app/modules/billing/services/bill.py` |
 | Bằng chứng giảng viên duyệt đề xuất | Chưa lưu tệp biên bản duyệt đề xuất trong repo | Hạn chế cần bổ sung ngoài git |
 
