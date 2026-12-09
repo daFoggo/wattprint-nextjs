@@ -1,0 +1,12 @@
+﻿import puppeteer from "puppeteer-core";
+const base="http://localhost:11095";
+const b = await puppeteer.launch({executablePath:"C:/Program Files/Google/Chrome/Application/chrome.exe",headless:"new",userDataDir:"C:/w/prof"});
+const p = await b.newPage();
+await p.goto(base+"/vi/sign-in",{waitUntil:"networkidle0"});
+const click=(t)=>p.evaluate((t)=>[...document.querySelectorAll("button")].find(e=>e.textContent.includes(t))?.click(),t);
+await click("Xem nhà demo");
+await p.waitForFunction(()=>[...document.querySelectorAll("button")].some(e=>e.textContent.includes("REFIT House 2")));
+await click("REFIT House 2");
+await p.waitForFunction(()=>location.pathname.includes("/dashboard"),{timeout:60000});
+console.log(await p.evaluate(()=>document.body.innerText.match(/guest-[^\s]+/)?.[0]));
+await b.close();

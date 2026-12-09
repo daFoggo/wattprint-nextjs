@@ -1,0 +1,6 @@
+{"label":"before","run":1,"openMs":3916,"nodes":11188,"heapMB":11.8,"longTasks":9,"longTaskTotalMs":4116,"longestMs":2082,"msgRows":0}
+{"label":"after","run":1,"openMs":550,"nodes":1583,"heapMB":9,"longTasks":20,"longTaskTotalMs":2453,"longestMs":205,"msgRows":18}
+{"label":"before","run":1,"openMs":3241,"nodes":11188,"heapMB":11.8,"longTasks":8,"longTaskTotalMs":3413,"longestMs":1545,"msgRows":0}
+{"label":"after","run":1,"openMs":432,"nodes":1583,"heapMB":8.3,"longTasks":21,"longTaskTotalMs":2543,"longestMs":242,"msgRows":18}
+{"label":"before","run":1,"openMs":4706,"nodes":11188,"heapMB":11.8,"longTasks":11,"longTaskTotalMs":5026,"longestMs":2113,"msgRows":0}
+{"label":"after","run":1,"openMs":649,"nodes":1583,"heapMB":8.7,"longTasks":22,"longTaskTotalMs":3184,"longestMs":293,"msgRows":18}

@@ -1,4 +1,4 @@
-# Long lists: evidence (WEB-3)
+﻿# Long lists: evidence (WEB-3)
 
 All rows are simulated data from seed scripts (decision D15). Nothing here is a real home's data.
 
@@ -49,33 +49,76 @@ A real incoming message was not tried (no live reply source here). No console er
 React Profiler flame graphs were not captured (no automated way through the browser tool). The scope was changed to
 Lighthouse mobile (below) plus the node counts above.
 
-## Lighthouse mobile, before and after
+## Performance before and after (WEB-5a)
 
-Production builds (`next build` + `next start`), Lighthouse 12.8.2, Chrome headless, default mobile preset (Moto G Power
-profile, 412 px wide, simulated 4x CPU and slow 4G), performance category only, 3 runs each (alternating), median shown.
-"Before" = commit `69f4342` (worktree, port 11096), "after" = `4e87fee` (worktree, port 11095).
+Production builds (`next build` + `next start`) on one machine, the installed Chrome (headless), Lighthouse 12.8.2 (mobile
+preset: 412 px, simulated 4x CPU and slow 4G, performance only). "Before" = commit `69f4342` (git worktree, port 11096),
+"after" = `39b0d1f` (worktree, port 11095). The two differ by 21 commits, not only by the list work: the table says which
+change each number comes from. Runs alternate before/after; 3 runs each; the median is shown, all runs are in
+`perf/alerts-runs.jsonl` and `perf/chat-runs.jsonl`. Demo guest of "REFIT House 2", signed in through the real
+button flow (`/vi/sign-in`, "Xem nha demo", "REFIT House 2"); the simulated rows are the seeds above.
 
-| `/sign-in` (no login) | Performance | LCP | TBT | CLS |
+### Alerts: `/dashboard/alerts` (240 simulated alerts) vs `?page=1`
+
+| Median of 3 | Performance | LCP | TBT | CLS | DOM nodes (Lighthouse) | Nodes in page | JS heap |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before (no pager, `limit` 20) | 99 | 1 856 ms | 102 ms | 0 | 815 | 1 331 | 6.8 MB |
+| After (`?page=1`, 20 per page) | 98 | 1 861 ms | 138 ms | 0 | 822 | 1 342 | 6.8 MB |
+
+No gain, and none was expected: both pages render 20 alerts, so the page weighs the same. What the pager changes is that
+the other 220 alerts can now be reached (13 pages); it is a correctness feature, not a speed one. One "after" run had CLS
+0.526 and performance 73 (runs: 98 / 73 / 99), which the median drops; it was not reproduced in the other two.
+
+### Wappi chat: one conversation of 240 messages, opened
+
+Lighthouse cannot do this one: the conversation is opened by a click in the history list (state, no URL), and a page load
+shows the empty chat. So this is a Chrome Performance API measurement (Puppeteer, same Chrome, 412 x 823 phone viewport,
+CPU throttled 4x with `Emulation.setCPUThrottlingRate`), the fallback allowed for the case: load `/dashboard/copilot`,
+click the conversation, wait for its messages, scroll up 10 x 1 200 px, force a GC, read the counters. Long tasks come from
+a `PerformanceObserver` on `longtask` started before the click.
+
+| Median of 3 | Open (click to messages) | DOM nodes | JS heap | Long tasks (count / total / longest) |
 | :--- | ---: | ---: | ---: | ---: |
-| Before (69f4342) | 78 | 5 591 ms | 94 ms | 0 |
-| After (4e87fee) | 78 | 5 623 ms | 135 ms | 0 |
+| Before (all 240 rendered) | 3 916 ms | 11 188 | 11.8 MB | 9 / 4 116 ms / 2 082 ms |
+| After (virtualized, 18 rows in the DOM) | 550 ms | 1 583 | 8.7 MB | 21 / 2 543 ms / 242 ms |
 
-Runs (performance / LCP ms / TBT ms): before 80/5006/116, 78/5591/94, 78/5602/76; after 77/5748/160, 79/5562/88,
-78/5623/135. All runs in `lighthouse-sign-in-runs.json`. The two builds are within run-to-run noise (about 3 points):
-the sign-in page is untouched by the list work, so this is a no-regression check, not a gain.
+Opening is about 7x faster and the longest single block of main-thread work drops from 2.1 s to 0.24 s. After has more,
+shorter long tasks (the window re-renders while scrolling). The heap is `JSHeapUsedSize` after GC, much lower than the
+60 MB / 47 MB of the table in the section above, which was the DevTools memory figure on a desktop viewport; do not
+compare the two tables. The earlier desktop counts (8 753 to 1 459 nodes) stand as they were.
 
-Not measured: `/dashboard/alerts?page=2`. The session cookie of the demo guest is `HttpOnly` (not readable from the
-page) and the guest sign-in is a Server Action, so there was no cookie to pass to `--extra-headers`. The alerts page
-and the 240-message chat are therefore covered only by the node counts above.
+### Sign-in (not a gain)
+
+`/sign-in` is untouched by the list work. Earlier runs: 78 vs 78 performance, within noise (`lighthouse-sign-in-runs.json`).
+Kept only as a no-regression line.
+
+### Reproduce
 
 ```bash
 git worktree add --detach C:/w/before 69f4342 && git worktree add --detach C:/w/after HEAD
-# in each: pnpm install --frozen-lockfile; copy apps/dashboard/.env.local;
-KEYCLOAK_CLIENT_SECRET=x pnpm --filter dashboard build
-KEYCLOAK_CLIENT_SECRET=x pnpm --filter dashboard exec next start -p 11096   # before (11095 for after)
-pnpm dlx lighthouse@12.8.2 http://localhost:11096/sign-in --only-categories=performance \
-  --output=json --output-path=before-1.json --chrome-flags="--headless=new --no-sandbox"
+# in each: pnpm install --frozen-lockfile; copy apps/dashboard/.env.local; KEYCLOAK_CLIENT_SECRET=<any> pnpm --filter dashboard build
+# start with the real secret from .env.local (the guest sign-in needs it): pnpm --filter dashboard exec next start -p 11096 (before) / 11095 (after)
+# tools in a folder outside the repo: npm i lighthouse@12.8.2 puppeteer-core   (scripts in perf/)
+node measure.mjs before 11096 /dashboard/alerts 1;  node measure.mjs after 11095 "/dashboard/alerts?page=1" 1   # x3, alternating
+node login.mjs   # signs a guest in to C:/w/prof (edit the port); seed the chat for that guest's user id, give wappi consent
+PROFILE=C:/w/prof node chat.mjs before 11096 1;  PROFILE=C:/w/prof node chat.mjs after 11095 1                  # x3, alternating
 ```
+
+The chat seed needs the guest's user id (`tb_users`) and a `wappi` row in `tb_consent`; both are dev-database rows of
+a guest that deletes itself in 24 h.
+
+## Devices list: search and pages
+
+`DeviceList` and the Wappi `table` widget use Hairline `DataTable`, which already pages (`pageSize` 10) and searches
+(`searchable`, with the "no device matches" row) inside the vendored component, so there is no hand-written paging to
+replace. `usePaginatedList` and `useDebouncedValue` were removed (see status.md, WEB-5a).
+
+| Screen | File |
+| :--- | :--- |
+| Devices list with the search field, desktop, dark | `devices-list-desktop-search.jpg` |
+| After typing "zzzz": no device matches | `devices-list-desktop-search-empty.jpg` |
+
+No console errors on `/dashboard/devices` (Claude in Chrome, errors only).
 ## Not done
 
 - 375 px screenshots: the Chrome window is maximized and `resize_window` did not change `innerWidth` (1707); an iframe
