@@ -27,8 +27,8 @@ Only create files that are needed:
 - `components/`: UI components for this domain. Receives data via props.
 - `server.ts`: `import "server-only"`. The only backend calls; parses DTOs with Zod. FastAPI via `apiFetch`.
   Never call a backend outside these files ([providers.md](../../../../docs/providers.md)).
-- `queries.ts`: Reads for Server Components. Calls `verifySession()` from DAL + `server.ts`. Manages `"use cache"`.
-- `actions.ts`: `"use server"`. Validates with Zod, checks auth via DAL, mutates via `server.ts`, calls `updateTag()`.
+- `queries.ts`: Reads for Server Components. Calls `requirePermission()` from DAL + `server.ts`. Dedupes per-user reads with `React.cache` (`"use cache"` only for shared public data).
+- `actions.ts`: `"use server"`. Checks auth via DAL, validates with Zod, mutates via `server.ts`, calls `refresh()`.
 - `schemas.ts`: Zod schemas & TypeScript types. Safe for client & server.
 - `__tests__/`: Colocated feature tests.
 

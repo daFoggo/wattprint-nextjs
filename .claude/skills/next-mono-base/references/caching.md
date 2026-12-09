@@ -8,7 +8,7 @@ Use when caching data functions or components across requests or sessions.
 | Data Scope | Directive & Profile | Key & Tag Rules |
 | :--- | :--- | :--- |
 | **Shared Data** (categories, articles) | `"use cache"` + `cacheLife("hours")` | Key = arguments. `cacheTag("resource")`. |
-| **Per-User Data** (profile, settings) | `"use cache: private"` + `cacheLife({ stale: 300, revalidate: 300, expire: 3600 })` | Browser-only. `cacheTag("resource:userId")`. |
+| **Per-User Data** (profile, settings, dashboard resources) | `React.cache` (fresh per-request reads; `"use cache: private"` is reserved for `lib/dal.ts` `getSession`) | No resource cache tag; mutations call `refresh()`. |
 | **Distributed Remote** (expensive queries) | `"use cache: remote"` + `cacheLife("hours")` | Shared Redis cache. Key on low-cardinality values only. |
 
 ## 3. Canonical Patterns
@@ -23,13 +23,10 @@ export async function getCategories() {
 }
 
 // Per-user data pattern: features/<domain>/queries.ts
-export async function getUserSettings() {
-  "use cache: private"
-  cacheLife({ stale: 300, revalidate: 300, expire: 3600 })
-  const { accessToken, userId } = await verifySession()
-  cacheTag(`settings:${userId}`)
+export const getUserSettings = cache(async () => {
+  const { accessToken } = await requirePermission("account:view")
   return fetchUserSettings(accessToken)
-}
+})
 ```
 
 ## 4. Never Do

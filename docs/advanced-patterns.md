@@ -149,14 +149,14 @@ Use it for audit logs, analytics, and notification dispatch without delaying the
 'use server'
 import { after } from 'next/server'
 import { verifySession } from '@/lib/dal'
-import { updateTag } from 'next/cache'
+import { refresh } from 'next/cache'
 
 export async function updateItemAction(itemId: string, note: string) {
   const session = await verifySession()
 
   // 1. Critical path: write to DB
   await patchItem(session.accessToken, itemId, { note })
-  updateTag(`items:${session.userId}`)
+  refresh()
 
   // 2. Non-blocking: background telemetry & audit log
   after(async () => {

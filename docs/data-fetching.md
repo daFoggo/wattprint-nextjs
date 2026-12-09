@@ -375,7 +375,7 @@ export async function updateThingAction(_prev: State, formData: FormData): Promi
     if (isExpectedApiError(error)) return { error: error.message }        // expected → value
     throw error                                                // unexpected → error.tsx
   }
-  updateTag(thingTag(session.userId))                          // 4. invalidate
+  refresh()                                                    // 4. refresh fresh per-user reads (use updateTag only for tagged caches)
   return { saved: true }                                       // 5. minimal return value
 }
 ```
@@ -446,7 +446,7 @@ Summary only; tuning is a separate task.
 - [ ] Per-user reads stay fresh unless the resource has a documented freshness budget and verified invalidation path.
 - [ ] Reads throw on failure; `apiFetch` responses are Zod-parsed into DTOs.
 - [ ] Every action: `verifySession`, Zod, ownership check, minimal return, expected errors as values, others rethrown.
-- [ ] Every write invalidates what it changed (`updateTag` for the user's own change).
+- [ ] Every write refreshes what it changed (`refresh()` for the user's own fresh reads; `updateTag` only for tagged caches).
 - [ ] Clock and random values come after `io()` (as in `getOverview`) or inside a cache scope.
 - [ ] Links to pages that read `searchParams` / `params` use `prefetch`.
 - [ ] Filters and pagination live in URL search params and render on the server; no client data library (rule in 7.3).
