@@ -1,72 +1,43 @@
-# Bản đồ yêu cầu Web nâng cao
+# Bản đồ yêu cầu môn Lập trình Web nâng cao
 
-Doc này đối chiếu đề cuối kỳ môn Lập trình Web nâng cao (đề, bản gốc không giữ trong repo) với mã trong repo [wattprint-nextjs](https://github.com/daFoggo/wattprint-nextjs) và backend [wattprint-fastapi](https://github.com/daFoggo/wattprint-backend). Kiểm ngày 2026-12-04. Đường dẫn có tiền tố `web:` nằm trong repo wattprint-nextjs; đường dẫn không tiền tố nằm trong wattprint-fastapi.
+Tài liệu đối chiếu toàn bộ yêu cầu trong đề `docs/course/web/de-bai-web.pdf` với mã nguồn thực tế của [wattprint-nextjs](https://github.com/daFoggo/wattprint-nextjs) và backend [wattprint-fastapi](https://github.com/daFoggo/wattprint-backend). Kiểm ngày 2026-12-09.
 
-Hai chỗ lệch so với đề đã được chấp nhận: backend là FastAPI (không phải NestJS), đăng nhập qua Keycloak (không phải Auth.js). Vì vậy kiến trúc gần nhất là C (Next.js App Router cộng backend REST riêng), và các yêu cầu riêng của NestJS (Interceptor, Exception Filter, DI) không áp dụng.
+Hai điểm khác với khung đề đã được chấp nhận: backend viết bằng FastAPI thay vì NestJS, xác thực dùng Keycloak thay vì Auth.js. Dự án theo kiến trúc C (Next.js App Router cùng backend REST riêng), nên các yêu cầu riêng của NestJS (Module, Controller, Service, DI, Interceptor, Exception Filter) không áp dụng.
 
-Trạng thái: **Có**, **Một phần**, **Chưa**.
+Mức trạng thái: **Có** (đạt đầy đủ tiêu chí tối thiểu), **Một phần** (đạt phần chính nhưng còn giới hạn hoặc lệch có chủ ý), **Chưa** (chưa thực hiện).
 
-## Tám nhóm yêu cầu chung
+## 1. Tám nhóm yêu cầu kỹ thuật chung
 
-| # | Nhóm | Hiện trạng | Trạng thái | Bằng chứng |
-|---|---|---|---|---|
-| 1 | TypeScript | `strict: true` bật trong cấu hình chung; mọi app và package (dashboard, web, keycloak-theme, auth, ui, ui-patterns) kế thừa nó. Chỉ có 1 chỗ dùng `any`, có chú thích tắt lint. Có generic tự viết, utility type (72 dòng dùng `Partial`, `Pick`, `Omit`, `Record` trong dashboard và auth) và type guard. Kiểu dùng chung giữa các tầng: DTO Zod suy ra kiểu cho server và UI | Có | `web:packages/typescript-config/base.json:18`, `web:packages/ui/src/components/hairline/filter-bar.tsx:61-62`, `web:apps/dashboard/lib/http.ts:29` (`apiFetch<T>`), `web:apps/dashboard/features/plan/math.ts:173`, `web:apps/dashboard/lib/errors.ts:17`, `web:apps/dashboard/features/insight/components/watch-list.tsx:30` |
-| 2 | Kiến trúc và pattern React | Thư mục theo feature: `apps/dashboard/features/*`. Hook generic: `useShake<T>` và `useInteractionActivity<T>`, nằm trong `web:packages/ui`, chưa có hook generic trong dashboard. Compound component: `DetailSheet*` (Content, Header, Split, List, Main, Pane) dùng chung một Context. Chưa có giải thích lý do chọn pattern trong báo cáo | Một phần | `web:packages/ui/src/components/hairline/field.tsx:50`, `web:packages/ui/src/components/hairline/ui-interaction-motion.ts:26`, `web:apps/dashboard/components/shared/detail-sheet.tsx:69,82,193,220` |
-| 3 | State toàn cục | Không dùng Redux Toolkit hay Zustand (không có trong `package.json` nào). Có Context cho state ít đổi: Wappi, sidebar, detail sheet. Dữ liệu server lấy qua Server Component và Server Action, không đẩy vào store | Chưa | `web:apps/dashboard/features/copilot/components/copilot-provider.tsx:93-94`, `web:apps/dashboard/components/layout/sidebar/sidebar.tsx:22` |
-| 4 | Hiệu năng | Code-splitting: có `dynamic()` cho nhân vật Wappi ở dashboard và landing, `lazy()` ở theme Keycloak. `useMemo` và `useCallback` có trong provider Wappi. Chưa tìm thấy virtualization hoặc phân trang (grep `virtual`, `tanstack`, `react-window` trả 0 kết quả). Chưa chứng minh có danh sách ≥200 dòng. Lighthouse mobile đo từ 74 đến 77, chưa có số trước và sau tối ưu (nguồn số đo không còn trong repo) | Một phần | `web:apps/dashboard/features/copilot/components/wappi-avatar.tsx:15`, `web:apps/web/components/landing/wappi-band.tsx:26`, `web:apps/keycloak-theme/src/kc.gen.tsx:37`, `web:apps/dashboard/features/copilot/components/copilot-provider.tsx:146,333` |
-| 5 | Kiểm thử | 310 test trong 58 file Vitest, đều xanh (`pnpm -r test`): dashboard 248, auth 34, web 19, ui 9. Gồm unit test hàm, schema, server action và route handler với mock API. Chưa có test component với React Testing Library: không có `@testing-library` trong repo, môi trường test là `node`. Coverage chưa đo được: `pnpm test --coverage` báo thiếu `@vitest/coverage-v8`. Có 2 spec Playwright (smoke, lịch sử chat) | Một phần | `web:apps/dashboard/vitest.config.ts`, `web:apps/dashboard/e2e/smoke.spec.ts` |
-| 6 | Xác thực và phân quyền | Đăng ký và đăng nhập do Keycloak (`registrationAllowed: true`, Google hoặc email). Vai trò thật nằm ở backend: owner, member, viewer, cộng mức chi tiết `full` hoặc `daily`; ma trận ở bảng dưới. Phía web chép ma trận này thành mã thuần có kiểu (`HOME_PERMISSIONS` trong `packages/auth/src/permissions.ts`, kiểm bằng bảng giá trị trong test) và chỉ dùng nó để báo sớm; vai trò realm của Keycloak không cấp quyền nào. Trang quản lý thành viên `/dashboard/settings/members` chỉ chủ nhà mở được: trang gọi `forbidden()` (403), `getMembersToManage` kiểm lại vai trò ở tầng dữ liệu. Bảo vệ nhiều lớp: `proxy.ts` chặn route, `requirePermission` kiểm lại trong trang và route handler, backend kiểm lần cuối | Một phần | `keycloak/realm/wattprint-realm.json:14`, `web:apps/dashboard/proxy.ts`, `web:apps/dashboard/lib/dal.ts:47-53`, `web:packages/auth/src/permissions.ts` |
-| 7 | Backend và API | Kiểm đầu vào bằng Zod ở Server Action và route handler; Pydantic ở FastAPI. Mã 401, 403, 404, 409, 422, 429, 503 đều có, nhưng định dạng lỗi chưa thống nhất hoàn toàn (xem bảng lỗi bên dưới). Web gói mọi lỗi 4xx thành `ApiError` | Một phần | `web:apps/dashboard/features/home/actions.ts:36-37`, `web:apps/dashboard/app/api/copilot/chat/route.ts:23`, `web:apps/dashboard/lib/errors.ts:2`, `libs/wattprint_common/wattprint_common/exceptions.py` |
-| 8 | Render và SEO | Cache Components bật ở cả hai app. Landing có Metadata API, sitemap có hreflang vi và en, robots, JSON-LD. Có `error.tsx` ở dashboard (2 file) và `not-found.tsx` ở cả hai app. Không có `loading.tsx` nào; thay bằng `<Suspense>` trong trang. Landing chưa có `error.tsx`. Bảng render theo trang ở dưới | Một phần | `web:apps/dashboard/next.config.ts:43`, `web:apps/web/next.config.ts:40`, `web:apps/web/app/sitemap.ts`, `web:apps/web/components/landing/structured-data.tsx:51` |
-| + | Git, `.env.example`, secret, mobile | Có `.env.example` cho dashboard và web. Không tìm thấy secret trong lịch sử (tìm `sk-or-` và file `.env`: không có). `.mcp.json` và `opencode.json` được commit nhưng chỉ chứa URL và lệnh, không có khóa. Lịch sử web: 106 commit, 2 tác giả (102 và 4). Có app mobile riêng (Expo) | Một phần | `web:apps/dashboard/.env.example`, `web:.mcp.json` |
-
-## Ma trận phân quyền (nhóm 6)
-
-Quyền do backend quyết định. Cột là vai trò trong nhà, hàng là nhóm thao tác. "Daily" là thành viên bị giới hạn số liệu theo ngày.
-
-| Thao tác | owner | member (full) | member (daily) | viewer (khách demo) | Nguồn |
+| # | Nhóm yêu cầu | Trạng thái | Tóm tắt hiện trạng và giới hạn trung thực | Vị trí mã nguồn | Tài liệu chi tiết và lệnh tái lập |
 |---|---|---|---|---|---|
-| Xem tổng quan, thiết bị, hóa đơn, cảnh báo, kế hoạch | có | có | có, chuỗi số liệu chỉ theo ngày | có | `services/core/app/modules/energy/routes/dashboard.py:25` |
-| Số liệu mịn hơn ngày: `/energy/stream`, `/energy/activity`, `/expected` | có | có | 403 `detail_restricted` | có | `services/core/app/modules/home/dependencies.py:57`, `services/core/app/modules/energy/routes/devices.py:79` |
-| Sửa cảnh báo, gửi phản hồi, tạo và xóa watch | có | có | có | 403 `home_read_only` | `services/core/app/modules/insight/routes/alerts.py:61,74`, `services/core/app/modules/insight/routes/watches.py:29,57` |
-| Tạo và dừng kế hoạch tiết kiệm | có | có | có | có (kế hoạch là của riêng người dùng) | `services/core/app/modules/insight/routes/plans.py:33-35` |
-| Chat Wappi | có | có | có, số liệu chỉ theo ngày | có, công cụ ghi (watch) bị từ chối | `services/copilot/copilot_service/routes/copilot.py:44`, `services/copilot/copilot_service/services/tool_client.py:49` |
-| Sửa thông tin nhà | có | 403 `home_owner_required` | 403 | 403 `home_read_only` | `services/core/app/modules/home/services/home.py:41` |
-| Mời, đổi mức chi tiết, xóa thành viên; xóa lịch sử | có | 403 | 403 | 403 | `services/account/account_service/services/members.py:43`, `services/core/app/modules/home/services/home.py:88` |
-| Rời nhà | không (xóa tài khoản) | có | có | không | `services/account/account_service/services/members.py:177` |
-| Xóa tài khoản | chỉ khi không còn thành viên (409 `home_has_members`) | có | có | có | `services/account/account_service/services/account.py:76` |
-| `GET /users` (danh sách người dùng) | vai trò realm `admin` | không | không | không | `services/account/account_service/dependencies.py:81` |
+| 1 | TypeScript | **Có** | `strict: true` bật ở cấu hình nền cho mọi app và package. Không có `any` trong mã nhóm viết; còn 1 chỗ trong tệp Hairline vendored (`filter-bar.tsx:61-62`) chỉ có `eslint-disable`, không sửa tay. Có generic tự viết (`apiFetch<T>`, `ActionResult<T>`, `plannedDevices<A>`, 2 hook generic), utility type (`Record`, `Pick`, `Omit`, `Partial`, `ReturnType`), 6 type guard cùng `errorCode`, và kiểu Zod dùng chung giữa `server.ts`, `actions.ts`, UI | `packages/typescript-config/base.json:18`, `apps/dashboard/lib/http.ts:29`, `apps/dashboard/lib/action-result.ts:7`, `apps/dashboard/lib/errors.ts:17,35`, `packages/ui/src/components/hairline/filter-bar.tsx:61-62` | [01-typescript.md](01-typescript.md). Lệnh: `pnpm turbo run typecheck` |
+| 2 | Kiến trúc và pattern React | **Có** | Chia 9 feature trong `apps/dashboard/features/`, ESLint chặn import chéo feature. Có đúng 2 custom hook generic do nhóm viết và dùng thật (`useVirtualRows<T>` ở chat Wappi, `useDebouncedValue<T>` ở tìm thành viên). Compound Component `DetailSheet*` (8 phần chung Context) giải thích lý do chọn; giới hạn: chỉ dùng ở 1 nơi (`add-alert.tsx`) | `apps/dashboard/eslint.config.js:8-18`, `apps/dashboard/hooks/use-virtual-rows.ts:16`, `apps/dashboard/hooks/use-debounced-value.ts:6`, `apps/dashboard/components/shared/detail-sheet.tsx:82-281`, `apps/dashboard/features/insight/components/add-alert.tsx:27-29` | [02-react-patterns.md](02-react-patterns.md). Lệnh: `pnpm --filter dashboard exec vitest run hooks/use-virtual-rows.test.tsx hooks/use-debounced-value.test.tsx` |
+| 3 | Quản lý state | **Có** | Zustand store factory `createCopilotStore()` cho state chat Wappi đổi liên tục theo luồng SSE, có test cô lập hai store SSR và test `adoptUser(userId)` dọn state khi đổi người dùng (D23). Context dùng cho state ít đổi: panel Wappi (`useMemo`), theme (`next-themes`), ngôn ngữ (`NextIntlClientProvider`), sidebar, `DetailSheet` | `apps/dashboard/features/copilot/store.ts:64-80`, `apps/dashboard/features/copilot/components/copilot-provider.tsx:99-100,150,397`, `packages/ui-patterns/src/theme-provider.tsx`, `apps/dashboard/components/layout/sidebar/sidebar.tsx:22` | [03-state-management.md](03-state-management.md). Lệnh: `pnpm --filter dashboard exec vitest run features/copilot/__tests__/store.test.ts features/copilot/__tests__/copilot-provider.test.tsx` |
+| 4 | Hiệu năng | **Một phần** | Có code-splitting (`next/dynamic` 3 chỗ, `React.lazy` 1 chỗ), `useMemo` và `useCallback` có lý do ở `copilot-provider.tsx`. Hai danh sách 240 dòng mô phỏng: cảnh báo phân trang server `?page=N` (hiệu năng Lighthouse không đổi 99 so với 98 vì bản trước đã cắt 20 dòng; phân trang mở quyền xem 220 dòng còn lại); chat Wappi virtualization giảm mở trang từ 3 916 ms xuống 550 ms và DOM từ 11 188 xuống 1 583 node. Giới hạn: chưa có flame graph React Profiler, chưa chụp ảnh 375 px | `apps/dashboard/features/copilot/components/copilot-panel.tsx:16`, `apps/dashboard/features/copilot/components/copilot-thread.tsx:171`, `apps/dashboard/features/insight/server.ts:19-27`, `apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/alerts/page.tsx:96-117` | [04-performance.md](04-performance.md), [evidence/evidence.md](evidence/evidence.md). Lệnh tái lập đo ở `docs/course/web/evidence/evidence.md` |
+| 5 | Kiểm thử | **Có** | 97 tệp / 468 test toàn repo (`dashboard` 80/399, `auth` 7/38, `web` 6/21, `ui` 4/10). Có 12 tệp chạy `jsdom` với React Testing Library và `user-event`, unit test hàm và store, test bất đồng bộ mock API. Coverage logic chính dashboard đạt 91,76% lines (635/692), vượt ngưỡng 50% của đề (ngưỡng cấu hình 60%) | `apps/dashboard/vitest.config.ts:15-24`, `apps/dashboard/test/setup-jsdom.ts`, `apps/dashboard/features/insight/components/__tests__/watch-list.test.tsx`, `apps/dashboard/features/copilot/__tests__/copilot-thread.interaction.test.tsx` | [05-testing.md](05-testing.md). Lệnh: `pnpm -r test` và `pnpm --filter dashboard test:coverage` |
+| 6 | Xác thực và phân quyền | **Có** | Đăng ký và đăng nhập qua Keycloak OIDC + PKCE (cookie `httpOnly`). Ma trận 4 nhóm vai trò nhà (`owner`, `member-full`, `member-daily`, `viewer`) trong `HOME_PERMISSIONS`. Bảo vệ 3 lớp: `proxy.ts` chặn người chưa đăng nhập, trang `/dashboard/settings/members` gọi `forbidden()`, `getMembersToManage` cùng `requirePermission` và `requireApiPermission` (401 JSON) kiểm lại ở DAL, backend kiểm lần cuối. Giới hạn: `proxy.ts` không gọi kiểm vai trò nhà; `forbidden()` trong `<Suspense>` trả HTTP 200 (W4) | `packages/auth/src/permissions.ts:34-66`, `apps/dashboard/proxy.ts:35-74`, `apps/dashboard/lib/dal.ts:40-66`, `apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/settings/members/page.tsx:22-26`, `apps/dashboard/features/privacy/queries.ts:35-38` | [06-auth-rbac.md](06-auth-rbac.md). Lệnh: `pnpm --filter @workspace/auth test` và `pnpm --filter dashboard exec vitest run lib/__tests__/dal.test.ts features/privacy/__tests__/queries.test.ts` |
+| 7 | Backend và API | **Có** | Zod kiểm đầu vào Server Action và Route Handler, parse mọi phản hồi backend trong `features/*/server.ts`; Pydantic kiểm tại FastAPI. Lỗi Route Handler thống nhất `{ code, detail }` với 401/413/422 và chuyển tiếp mã backend; Server Action thống nhất `ActionResult<T>`. Backend thêm `code` cho 404 và 422. Giới hạn: lỗi dữ liệu sai trả 422 theo chuẩn FastAPI thay vì 400; chú thích cũ tại `lib/http.ts:79` còn nhắc RFC 7807 | `apps/dashboard/lib/action-result.ts:7`, `apps/dashboard/lib/http.ts:68-92`, `apps/dashboard/app/api/copilot/respond.ts:6`, `apps/dashboard/app/api/copilot/chat/route.ts:25`, `apps/dashboard/features/plan/actions.ts:15-29` | [07-backend-api.md](07-backend-api.md). Lệnh: `pnpm --filter dashboard exec vitest run lib/__tests__/http.test.ts app/api/copilot/__tests__/read-routes.test.ts features/plan/__tests__/actions.test.ts` |
+| 8 | Render và SEO | **Một phần** | Chiến lược render ghi rõ từng trang: landing SSG, dashboard PPR, Wappi PPR cộng CSR, giải thích vì sao chưa dùng ISR theo URL. Đủ `generateMetadata`, `sitemap.ts` (hreflang vi/en), `robots.ts` ở hai app, JSON-LD, `error.tsx`, `global-error.tsx` ở cả hai app, `not-found.tsx`, `forbidden.tsx`. Giới hạn có chủ ý: không dùng `loading.tsx` (quyết định D24), thay bằng `<Suspense>` có skeleton đúng kích thước quanh từng ô | `apps/web/next.config.ts:39-41`, `apps/dashboard/next.config.ts:43-51`, `apps/web/app/sitemap.ts:9`, `apps/web/app/robots.ts:9`, `apps/web/components/landing/structured-data.tsx:51`, `apps/web/app/global-error.tsx` | [render-strategy.md](render-strategy.md). Lệnh: `pnpm --filter web test` và `pnpm --filter dashboard exec vitest run app/__tests__/boundaries.test.ts` |
 
-## Bảng lỗi (nhóm 7)
+## 2. Yêu cầu ngoài 8 nhóm chính, đề tự chọn và nộp bài
 
-| Nguồn | Ví dụ | Dạng thân |
-|---|---|---|
-| `AppError` (`wattprint_common`, mọi service) | 403 `home_read_only` | `{"detail": "...", "code": "home_read_only"}` (có thể thêm trường, ví dụ `purpose`) |
-| Envoy, thiếu hoặc sai token | 401 | `{"code":"invalid_credentials","detail":"Could not validate credentials"}` |
-| FastAPI, không có route | 404 | `{"detail":"Not Found"}` |
-| FastAPI, đầu vào sai | 422 | `{"detail":[{...}]}` (mảng, mô tả trong `HTTPValidationError`) |
+| Mục | Trạng thái | Hiện trạng và giới hạn | Vị trí | Lệnh tái lập |
+|---|---|---|---|---|
+| Git theo tính năng, `.env.example`, không secret | **Một phần** | 165 commit Conventional Commits của 3 tác giả (114, 26, 25); có đủ `.env.example` và không commit secret. Giới hạn: commit thẳng `main` không nhánh/PR theo quyết định D12 | `apps/dashboard/.env.example`, `apps/web/.env.example`, `.gitignore` | `git rev-list --count HEAD; git shortlog -sne HEAD` |
+| Giao diện dùng được trên điện thoại | **Một phần** | Có bố cục responsive Tailwind trên dashboard và landing, cùng repo di động riêng `wattprint-expo`. Giới hạn: chưa có test tự động hay ảnh chụp 375 px cho toàn bộ màn hình | `apps/dashboard/components/`, `apps/web/components/` | Kiểm thủ công trên trình duyệt ở 375 px |
+| Đề tự chọn: ≥3 vai trò, ≥5 thực thể, ≥1 nghiệp vụ khó | **Có** | 5 vai trò (khách vãng lai, khách demo `viewer`, `member` full/daily, `owner`, realm `admin`), hơn 5 bảng quan hệ ở backend, nghiệp vụ tính hóa đơn bậc thang có VAT đổi giữa kỳ và NILM + Wappi | `packages/auth/src/permissions.ts:34-49`, `apps/dashboard/features/plan/math.ts:13` | [09-architecture-decisions.md](09-architecture-decisions.md) |
+| Giảng viên duyệt đề xuất đề tự chọn | **Chưa** | Chưa lưu tệp xác nhận duyệt đề trong repo | Không có trong repo | Bổ sung khi nộp bài |
+| README cài đặt, tài khoản demo từng vai trò, lệnh seed | **Có** | Đã liệt kê đầy đủ tài khoản demo 5 vai trò, lệnh seed từ `wattprint-fastapi`, hướng dẫn chạy dev và Docker, và ghi chú tên repo nộp `<MãNhóm>_LTWNC_CuoiKy` | `README.md` | Đọc và chạy theo `README.md` |
+| Báo cáo PDF ≤20 trang, video 5–10 phút, mã nhóm | **Chưa** | Chờ hoàn thiện gói DOC và video do trưởng nhóm quay; mã nhóm để placeholder `<MãNhóm>_LTWNC_CuoiKy` | `docs/course/template/bao-cao-ptit.docx` | Xem `wattprint-fastapi/docs/work/2026-12-09-course-docs/status.md` |
 
-Envoy cũng tự trả 503 `gateway_unavailable` và 429 `gateway_busy` (`envoy/envoy.yaml`). Các file `docs/course/soa/api/openapi-*.json` khai 4xx nghiệp vụ (401, 403, 404, 409, 413, 429, 422) với schema `ErrorBody`, tên mã nằm trong mô tả.
+## 3. Kiểm tra tổng thể repo
 
-## Render theo trang (nhóm 8)
+Chạy tại thư mục gốc `wattprint-nextjs`:
 
-Cả hai app bật `cacheComponents`, nên trang tĩnh phần vỏ và phần theo người dùng nằm trong `<Suspense>`. Dữ liệu theo người dùng dùng `"use cache: private"` (`web:apps/dashboard/lib/dal.ts:27`).
+```powershell
+pnpm check
+pnpm -r test
+pnpm --filter dashboard test:coverage
+```
 
-| Trang | Kiểu | Lý do | Nguồn |
-|---|---|---|---|
-| Landing `/`, `/privacy`, `/terms` (web) | tĩnh theo ngôn ngữ (`generateStaticParams`) | nội dung không đổi theo người dùng, cần SEO | `web:apps/web/app/[locale]/layout.tsx:16` |
-| `/sign-in` | động nhẹ, có metadata | chuyển hướng nếu đã đăng nhập | `web:apps/dashboard/proxy.ts` |
-| `/dashboard/*` (14 trang: tổng quan, thiết bị, hóa đơn, thống kê, cảnh báo, kế hoạch, cài đặt, tài khoản, thông báo, riêng tư, Wappi) | động theo người dùng | dữ liệu riêng, không cần SEO | `web:apps/dashboard/app/[locale]/(dashboard)` |
-| `/api/copilot/chat` | route handler, luồng SSE | chuyển tiếp chat tới backend | `web:apps/dashboard/app/api/copilot/chat/route.ts` |
-
-## Đề tự chọn và nộp bài
-
-| Mục | Hiện trạng | Trạng thái | Bằng chứng |
-|---|---|---|---|
-| ≥3 vai trò kể cả khách | Khách vãng lai, khách demo (viewer), owner, member, viewer | Có | `services/account/account_service/models/model_home_member.py:16` |
-| ≥5 thực thể có quan hệ | `tb_home`, `tb_home_member`, `tb_meter`, `tb_device`, `tb_bill` (và nhiều bảng khác) | Có | `services/core/app/modules/home/models/`, `services/core/app/modules/billing/models/model_bill.py`, `services/account/account_service/models/` |
-| ≥1 nghiệp vụ khó | Hóa đơn điện bậc thang có VAT, chia theo ngày khi biểu giá đổi giữa kỳ | Có | `services/core/app/modules/billing/services/bill.py` |
-| Giảng viên duyệt đề xuất | Chưa có bằng chứng trong repo | Chưa | không có |
-| README có tài khoản demo từng vai trò, seed | README hướng dẫn bấm "Xem nhà demo"; không liệt kê tài khoản theo vai trò. Có script seed | Một phần | `web:README.md:31,68`, `services/core/scripts/seed_demo_homes.py` |
-| Báo cáo ≤20 trang, video demo | Chưa kiểm trong repo này | Chưa kiểm | không có |
-| Commit từng thành viên | 2 tác giả trong 106 commit của repo web | Một phần | `git shortlog -sne` |
+Kết quả ngày 2026-12-09: `pnpm check` xanh 17/17 task, `pnpm -r test` qua 97 tệp / 468 test, `test:coverage` đạt 91,76% lines (635/692).

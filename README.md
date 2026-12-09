@@ -2,7 +2,9 @@
 
 Dashboard và trang giới thiệu của WattPrint: Next.js 16 và React 19 trong monorepo pnpm + Turborepo, giao diện shadcn/ui và Hairline UI, đăng nhập bằng Keycloak, dữ liệu từ backend WattPrint (năm service sau cổng Envoy).
 
-- Backend: repo GitHub `wattprint-backend` (https://github.com/daFoggo/wattprint-backend), thư mục local `wattprint-fastapi`. Web cần backend đang chạy (cổng Envoy `:21093` chuyển tới account, energy, copilot, notification; Keycloak `:21095`).
+- Backend: repo GitHub [`wattprint-backend`](https://github.com/daFoggo/wattprint-backend), thư mục local `wattprint-fastapi`. Web cần backend đang chạy (cổng Envoy `:21093` chuyển tới account, energy, copilot, notification; Keycloak `:21095`).
+- Tên repo bản nộp môn Lập trình Web nâng cao: `<MãNhóm>_LTWNC_CuoiKy` (điền mã nhóm thật khi nộp).
+- Tài liệu đối chiếu đề môn Web: [docs/course/web/requirement-map.md](docs/course/web/requirement-map.md).
 - [Bàn giao WattPrint](docs/handoff.md): các repo và thứ tự khởi động.
 - Quy ước dự án nằm ở [docs/](docs/); mục lục ở [AGENTS.md](AGENTS.md).
 
@@ -66,6 +68,38 @@ pnpm turbo run dev --filter=dashboard   # chỉ dashboard
 ```
 
 Mở http://localhost:11092, bấm **Xem nhà demo** hoặc đăng nhập bằng tài khoản đã nạp ở backend.
+
+### Tài khoản demo theo vai trò và nạp dữ liệu mẫu
+
+Dữ liệu mẫu và tài khoản demo do backend [`wattprint-backend`](https://github.com/daFoggo/wattprint-backend) (`wattprint-fastapi`) quản lý. Khi chạy `docker compose up -d --wait` trong `wattprint-fastapi`, container `seed` tự giải nén bộ REFIT House 2, nạp một năm dữ liệu đo và tạo đủ tài khoản cho nhà demo này.
+
+Mật khẩu demo mặc định trong `wattprint-fastapi/.env.example`: `DEMO_PASSWORD=Demo-Wattprint-2026!`, `WATTPRINT_ADMIN_PASSWORD=Demo-Admin-2026!`, `KEYCLOAK_ADMIN_PASSWORD=demo-keycloak-admin-pw`. Nguồn cấu hình tài khoản: `wattprint-fastapi/services/core/scripts/demo_homes.toml` và `wattprint-fastapi/keycloak/realm/wattprint-realm.json`.
+
+| Vai trò | Tài khoản / Cách vào | Phạm vi quyền |
+|---|---|---|
+| Chủ nhà (`owner`) | `refit.house2@wattprint.local` / `DEMO_PASSWORD` | Xem đủ số liệu, chỉnh thông tin nhà, quản lý thành viên (`/dashboard/settings/members`), xóa lịch sử |
+| Thành viên đủ giờ (`member`, `detail=full`) | `refit.house2.member@wattprint.local` / `DEMO_PASSWORD` | Xem đủ số liệu theo giờ, tạo và sửa cảnh báo, không quản lý thành viên hay thông tin nhà |
+| Thành viên theo ngày (`member`, `detail=daily`) | `refit.house2.daily@wattprint.local` / `DEMO_PASSWORD` | Chỉ xem chuỗi số liệu theo ngày (API chi tiết hơn ngày trả 403 `detail_restricted`) |
+| Khách xem (`viewer`, khách demo) | Bấm **Xem nhà demo** tại `/sign-in` (không cần mật khẩu) | Tạo tài khoản khách tạm sống một ngày qua `POST /api/v1/demo/homes/2/guest`, chỉ xem và chat Wappi không ghi |
+| Quản trị ứng dụng (realm `wattprint`, role `admin`) | `admin` (`admin@wattprint.local`) / `WATTPRINT_ADMIN_PASSWORD` | Quyền `admin` cho API `GET /api/v1/users` ở backend |
+| Quản trị Keycloak (realm `master`) | `admin` / `KEYCLOAK_ADMIN_PASSWORD` | Đăng nhập console quản trị tại http://localhost:21095 |
+
+Lệnh nạp dữ liệu thủ công (chạy trong thư mục `wattprint-fastapi`):
+
+```bash
+# 1. Khởi động backend và tự chạy container seed cho REFIT House 2
+docker compose up -d --wait
+
+# 2. Hoặc chạy lại script seed nhà demo thủ công
+(cd services/core && uv run python -m scripts.seed_demo_homes)
+
+# 3. Nạp dữ liệu mô phỏng (240 cảnh báo, 240 tin nhắn Wappi) để kiểm tra phân trang và virtualization
+docker compose exec -T api sh -c 'cd services/core && python -m scripts.seed_alerts_demo --home <home-uuid> --count 240'
+docker compose cp services/copilot/scripts/seed_chat_demo.py copilot:/code/services/copilot/scripts/
+docker compose exec -T copilot python -m scripts.seed_chat_demo --home <home-uuid> --user <user-uuid>
+```
+
+Dữ liệu sinh bởi `seed_alerts_demo` và `seed_chat_demo` là dữ liệu mô phỏng dùng cho kiểm thử danh sách dài, xóa lại bằng cờ `--purge`.
 
 ### Chạy bản production bằng Docker
 
