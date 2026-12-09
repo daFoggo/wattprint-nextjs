@@ -30,7 +30,7 @@ Chưa có route nào dùng ISR theo URL. Không có `revalidate`, không có `ge
 | `/robots.txt` | SSG | Quy tắc cố định theo biến môi trường lúc build | `app/robots.ts:9` |
 | `error.tsx`, `global-error.tsx`, `not-found.tsx` | CSR | Error boundary phải là Client Component vì cần nút thử lại. `not-found` là Server Component | `app/[locale]/error.tsx`, `app/global-error.tsx`, `app/[locale]/not-found.tsx` |
 
-Nhóm Metadata API của landing dùng `generateMetadata` ở layout và từng trang, gồm `alternates` hai ngôn ngữ và Open Graph. Chúng chạy lúc build cùng trang, nên thẻ SEO có sẵn trong HTML đầu tiên.
+Nhóm Metadata API của landing dùng `generateMetadata` ở layout và từng trang, gồm `alternates` hai ngôn ngữ và Open Graph. Chúng chạy lúc build cùng trang, nên thẻ SEO có sẵn trong HTML đầu tiên. Trang chủ landing còn nhúng dữ liệu có cấu trúc JSON-LD (`apps/web/components/landing/structured-data.tsx:51`).
 
 ## Dashboard (apps/dashboard)
 
@@ -102,3 +102,15 @@ Landing không có gì để chờ vì mọi trang là SSG.
 - [ISR with Cache Components](https://nextjs.org/docs/app/guides/incremental-static-regeneration-cache-components), `generateStaticParams`, App Shell.
 - [sitemap.xml](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap), sitemap sinh bằng mã và điều kiện được dựng lúc build.
 - Bản cùng phiên bản nằm trong `node_modules/next/dist/docs/01-app/`: `error.md`, `01-metadata/robots.md`, `02-guides/public-static-pages.md`.
+
+## Bằng chứng và lệnh tái lập
+
+Chạy tại thư mục gốc `wattprint-nextjs`:
+
+```powershell
+pnpm --filter web test
+pnpm --filter dashboard exec vitest run app/__tests__/boundaries.test.ts
+pnpm check
+```
+
+Kết quả ngày 2026-12-09: `apps/web` 6 tệp / 21 test qua (gồm test `global-error`, sitemap, robots, SEO); `apps/dashboard/app/__tests__/boundaries.test.ts` 4 test qua.
