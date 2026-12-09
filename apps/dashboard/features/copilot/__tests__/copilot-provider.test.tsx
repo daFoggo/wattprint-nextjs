@@ -71,6 +71,49 @@ describe("CopilotProvider on the store", () => {
     expect(state()).toBe("false:")
   })
 
+  it("reports an expired session when the chat answers 401", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url.includes("consents")
+          ? Response.json([{ purpose: "wappi", granted: true }])
+          : Response.json({ code: "unauthorized" }, { status: 401 })
+      )
+    )
+    function Asker() {
+      const { active, consents, loadConsents, send } = useCopilot()
+      const last = active?.messages?.at(-1)
+      return (
+        <>
+          <p data-testid="err">
+            {last?.role === "assistant" ? last.error : ""}
+          </p>
+          <button data-testid="consents" onClick={loadConsents} />
+          <button
+            data-testid="ask"
+            disabled={!consents?.wappi}
+            onClick={() => send("hi")}
+          />
+        </>
+      )
+    }
+    render(
+      <CopilotProvider>
+        <Asker />
+      </CopilotProvider>
+    )
+    await userEvent.click(screen.getByTestId("consents"))
+    await waitFor(() => 
+      expect(
+        (screen.getByTestId("ask") as HTMLButtonElement).disabled
+      ).toBe(false)
+    )
+    await userEvent.click(screen.getByTestId("ask"))
+    await waitFor(() =>
+      expect(screen.getByTestId("err").textContent).toBe("session")
+    )
+  })
+
   it("drops a late answer of the previous user and aborts its request", async () => {
     let late!: (r: Response) => void
     let signal: AbortSignal | undefined | null

@@ -8,6 +8,8 @@ import { Alert } from "@workspace/ui/components/hairline/alert"
 import { Avatar } from "@workspace/ui/components/hairline/avatar"
 import { ConfirmAction } from "@workspace/ui/components/hairline/confirm-action"
 import { CopyButton } from "@workspace/ui/components/hairline/copy-button"
+import { EmptyState } from "@workspace/ui/components/hairline/empty-state"
+import { SearchInput } from "@workspace/ui/components/hairline/search-input"
 import { SegmentedControl } from "@workspace/ui/components/hairline/segmented-control"
 import { actionIcons } from "@/components/shared/action-icons"
 import { IntentButton } from "@/components/shared/intent-button"
@@ -20,7 +22,12 @@ import {
   removeMemberAction,
   setMemberDetailAction,
 } from "../actions"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
+
 import type { Member } from "../schemas"
+
+/** A household is a few people: a search field under this many would only be in the way. */
+const SEARCH_FROM = 8
 
 /**
  * Who sees the home: the owner invites, sets how finely each member sees and removes them; a member can leave.
@@ -40,6 +47,13 @@ export function Members({
   const [code, setCode] = useState<string>()
   const [error, setError] = useState<string>()
   const owner = role === "owner"
+  const [query, setQuery] = useState("")
+  const needle = useDebouncedValue(query, 200).trim().toLowerCase()
+  const shown = (members ?? []).filter(
+    (m) =>
+      !needle ||
+      `${m.name ?? ""} ${m.email ?? ""}`.toLowerCase().includes(needle)
+  )
 
   /** Shows a refusal's words; true when it went through. */
   const run = async <T extends { ok: boolean; error?: string }>(
@@ -101,9 +115,24 @@ export function Members({
           <span className="text-xs text-muted-foreground">{t("codeHint")}</span>
         </div>
       ) : null}
-      {members ? (
+      {members && members.length >= SEARCH_FROM ? (
+        <SearchInput
+          aria-label={t("search")}
+          placeholder={t("search")}
+          shortcut={null}
+          value={query}
+          onValueChange={setQuery}
+        />
+      ) : null}
+      {members && shown.length === 0 ? (
+        <EmptyState
+          scene="inbox"
+          title={t("noMatchTitle")}
+          description={t("noMatchDescription")}
+        />
+      ) : members ? (
         <ul className="flex flex-col divide-y">
-          {members.map((m) => {
+          {shown.map((m) => {
             const name = m.name || m.email || t("unnamed")
             return (
               <li

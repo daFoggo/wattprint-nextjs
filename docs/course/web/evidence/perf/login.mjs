@@ -1,4 +1,4 @@
-﻿import puppeteer from "puppeteer-core";
+import puppeteer from "puppeteer-core";
 const base="http://localhost:11095";
 const b = await puppeteer.launch({executablePath:"C:/Program Files/Google/Chrome/Application/chrome.exe",headless:"new",userDataDir:"C:/w/prof"});
 const p = await b.newPage();

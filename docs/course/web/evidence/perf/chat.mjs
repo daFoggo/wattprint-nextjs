@@ -1,4 +1,4 @@
-﻿// usage: node chat.mjs <label> <port> [runs]; Chrome profile C:/w/prof (guest already signed in, 240-message conversation seeded)
+// usage: node chat.mjs <label> <port> [runs]; Chrome profile C:/w/prof (guest already signed in, 240-message conversation seeded)
 import puppeteer from "puppeteer-core"; import fs from "node:fs";
 const [label, port, runs = "3"] = process.argv.slice(2); const base = `http://localhost:${port}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

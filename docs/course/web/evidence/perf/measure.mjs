@@ -1,4 +1,4 @@
-﻿// usage: node measure.mjs <label> <port> <path> [runs]  -> appends JSON lines to runs.jsonl
+// usage: node measure.mjs <label> <port> <path> [runs]  -> appends JSON lines to alerts-runs.jsonl
 import puppeteer from "puppeteer-core";
 import lighthouse from "lighthouse";
 import fs from "node:fs"; import os from "node:os"; import path from "node:path";
@@ -34,7 +34,7 @@ for (let i = 1; i <= Number(runs); i++) {
       lcp: Math.round(a["largest-contentful-paint"].numericValue), tbt: Math.round(a["total-blocking-time"].numericValue),
       cls: +a["cumulative-layout-shift"].numericValue.toFixed(3), domNodes: a["dom-size"].numericValue,
       pageNodes: m.Nodes, heapMB: +(m.JSHeapUsedSize / 1048576).toFixed(1) };
-    console.log(JSON.stringify(row)); fs.appendFileSync("runs.jsonl", JSON.stringify(row) + "\n");
-  } catch (e) { console.log("ERR", e.message); } finally { await b.close(); if (!process.env.PROFILE) if (!process.env.PROFILE) fs.rmSync(dir, { recursive: true, force: true }); }
+    console.log(JSON.stringify(row)); fs.appendFileSync("alerts-runs.jsonl", JSON.stringify(row) + "\n");
+  } catch (e) { console.log("ERR", e.message); } finally { await b.close(); if (!process.env.PROFILE) fs.rmSync(dir, { recursive: true, force: true }); }
 }
 

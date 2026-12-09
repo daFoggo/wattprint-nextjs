@@ -339,13 +339,13 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
         signal: controller.signal,
         redirect: "manual", // an ended session redirects to /auth/expired: say so, never POST there
       })
-      // A session that expired is redirected to an HTML page: not a stream either.
+      // An expired session is a 401 from the route handler or a redirect to an HTML page: neither is a stream.
       const stream = res.headers
         .get("content-type")
         ?.startsWith("text/event-stream")
       if (!res.ok || !res.body || !stream) {
         const code =
-          res.ok || res.type === "opaqueredirect"
+          res.ok || res.status === 401 || res.type === "opaqueredirect"
             ? "session"
             : await codeOf(res)
         change((m) => ({ ...m, phase: "error", error: code }))

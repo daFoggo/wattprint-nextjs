@@ -1,4 +1,4 @@
-﻿{"label":"before","path":"/dashboard/alerts","run":1,"final":"http://localhost:11096/dashboard/alerts","perf":99,"lcp":1810,"tbt":82,"cls":0,"domNodes":816,"pageNodes":1331,"heapMB":6.8}
+{"label":"before","path":"/dashboard/alerts","run":1,"final":"http://localhost:11096/dashboard/alerts","perf":99,"lcp":1810,"tbt":82,"cls":0,"domNodes":816,"pageNodes":1331,"heapMB":6.8}
 {"label":"after","path":"/dashboard/alerts?page=1","run":1,"final":"http://localhost:11095/dashboard/alerts?page=1","perf":98,"lcp":1861,"tbt":138,"cls":0,"domNodes":822,"pageNodes":1342,"heapMB":6.8}
 {"label":"before","path":"/dashboard/alerts","run":1,"final":"http://localhost:11096/dashboard/alerts","perf":99,"lcp":1856,"tbt":102,"cls":0,"domNodes":815,"pageNodes":1331,"heapMB":6.8}
 {"label":"after","path":"/dashboard/alerts?page=1","run":1,"final":"http://localhost:11095/dashboard/alerts?page=1","perf":73,"lcp":2617,"tbt":163,"cls":0.526,"domNodes":822,"pageNodes":1342,"heapMB":6.8}

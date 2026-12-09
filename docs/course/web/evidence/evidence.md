@@ -1,4 +1,4 @@
-﻿# Long lists: evidence (WEB-3)
+# Long lists: evidence (WEB-3)
 
 All rows are simulated data from seed scripts (decision D15). Nothing here is a real home's data.
 
