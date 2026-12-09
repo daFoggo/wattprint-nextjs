@@ -556,8 +556,16 @@ It has two views over one conversation, both from `CopilotProvider`, which wraps
   dashboard's own charts (`DonutChart`, `CompareBars`, `BalanceMeter`, `UsageMeter`, `Sparkline`, `Plan`, `AreaChart`, `ComboChart`, `DataTable`)
   → `AnswerActions` (+ read aloud) → `FollowUps`. A tier `Badge` says how the figures were obtained: measured, from a stored
   document (laws, tariff decisions: quoted, not measured), NILM estimate or inferred (hồ sơ §4.2, data tiering).
-- Input: `PromptComposer` with `VoiceInput` dictation (recorded with `MediaRecorder`, transcribed by the backend) and a voice mode on `VoiceTalk`
-  (the fluid voice orb). Answers can be read aloud with the backend's MP3 stream (`/api/copilot/voice/speech`).
+- Input: `PromptComposer` with `VoiceInput` dictation (recorded with `MediaRecorder`, converted to 16 kHz mono WAV in `features/copilot/voice.ts`
+  because the backend rejects WebM, then transcribed through `/api/copilot/voice/transcribe`) and a voice mode on `VoiceTalk`
+  (the fluid voice orb). One consent, `wappi`, covers chat and voice: the page shows a single dialog. A stored answer is read aloud
+  from the backend's MP3 stream (`/api/copilot/voice/speech`).
+- Voice mode is hands-free: tap to start, Wappi listens (700 ms of silence ends a turn, 15 s without speech ends the session),
+  answers, and listens again; a tap interrupts or ends it. It reads the answer sentence by sentence while it is being written
+  (`features/copilot/live-speech.ts`: `cutSpeech`, `createSpeechQueue`, a `MediaSource` audio element fed by
+  `/api/copilot/voice/speak`), and falls back to reading the stored answer when `MediaSource` is missing (Safari) or no sound came.
+- Smaller rules: the chat bubble has a maximum width, a failed microphone shows an error panel, the plan history is one link
+  away, and alerts list 5 per page.
 
 ### Detail sheets
 

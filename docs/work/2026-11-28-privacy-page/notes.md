@@ -21,4 +21,4 @@ without horizontal scroll; English. Not tried: owner view (history erase, level 
 
 ## Open, outside this change
 - Backend `consent_enforced` is False: a switch off is not yet refused server-side (email is sent regardless).
-- `copilot_llm_order` falls back to AstralX for chat; the Wappi consent wording names only OpenRouter.
+- `copilot_llm_order` falls back to the former provider for chat; the Wappi consent wording names only OpenRouter.
