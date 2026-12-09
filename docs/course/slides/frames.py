@@ -1,8 +1,8 @@
-"""Product screenshots in device frames, rendered to transparent PNGs in assets/frames/.
+"""Product screenshots in device frames, rendered to transparent PNGs in frames/ beside the screenshots.
 
 Phone: iPhone 14 Pro from devices.css (MIT, wattprint-expo/docs/design-system/vendor/devices-css).
 Desktop: a plain browser window drawn in CSS, clipped so the screenshot follows the rounded corners.
-Run: uv run frames.py (needs Microsoft Edge). Rerun only when a screenshot changes.
+Run: uv run frames.py [screenshot dir] (needs Microsoft Edge; default dir web/report/img). Rerun only when a screenshot changes.
 """
 # /// script
 # requires-python = ">=3.12"
@@ -10,14 +10,15 @@ Run: uv run frames.py (needs Microsoft Edge). Rerun only when a screenshot chang
 # ///
 
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 from PIL import Image
 
 HERE = Path(__file__).parent
-IMG = HERE.parent / "web" / "report" / "img"
-OUT = HERE / "assets" / "frames"
+IMG = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE.parent / "web" / "report" / "img"
+OUT = IMG / "frames"  # beside its screenshots, so a deck never reads another deck's frames
 CSS = HERE.parents[2].parent / "wattprint-expo" / "docs" / "design-system" / "vendor" / "devices-css" / "devices.min.css"
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
@@ -56,5 +57,7 @@ if __name__ == "__main__":
     for f in IMG.glob("h6-*-375.png"):
         render(PHONE.format(src=f.as_uri()), OUT / f"phone-{f.stem[3:-4]}.png", 428, 868)
     for f in IMG.glob("h6-*-desktop.png"):
-        render(BROWSER.format(src=f.as_uri()), OUT / f"browser-{f.stem[3:-8]}.png", 1440, 1044)
+        with Image.open(f) as im:  # window height follows the screenshot: 44 px bar + the image at 1440 wide
+            h = 44 + round(1440 * im.height / im.width)
+        render(BROWSER.format(src=f.as_uri()), OUT / f"browser-{f.stem[3:-8]}.png", 1440, h)
     print(*sorted(p.name for p in OUT.iterdir()))

@@ -13,7 +13,7 @@ import ds
 from ds import *  # noqa: F403
 from lib import HERE, Deck, P, R
 
-IMG = HERE.parent / "web" / "report" / "img"  # sample screenshots
+IMG = HERE.parent / "web" / "slides" / "img"  # sample screenshots and the demo QR code
 ASSET = HERE / "assets"
 MINH_HOA = "Số liệu minh họa cách trình bày, thay bằng số thật của môn trước khi dùng."
 
@@ -22,24 +22,23 @@ MINH_HOA = "Số liệu minh họa cách trình bày, thay bằng số thật c�
 def cover(d):
     d.slide()
     logos(d, M)
-    d.text(M, 216, 820, 28, P(mono("Lập trình Web nâng cao · Nhóm 05", 14, BRAND_T)), inset=False)
+    # Tên đề tài đầy đủ như đăng ký, chữ serif; desktop và điện thoại chụp hai màn khác nhau.
+    d.text(M, 216, 820, 28, P(mono("Đề tài tự chọn · Lập trình Web nâng cao", 14, BRAND_T)), inset=False)
     d.text(M - 6, 256, 860, 170, P(R("WattPrint", 128, INK, font=SEMI, spacing=-6)), inset=False)
-    d.text(M, 432, 860, 60, P(R("Thấy điện đi đâu, biết nên làm gì.", 36, BRAND_T, font=SERIF),
-                               line=46), inset=False)
-    d.text(M, 520, 860, 40, P(R("Theo dõi điện từng thiết bị, kèm trợ lý Wappi.", 22, INK2),
-                              line=32), inset=False)
-    rows = [("Giảng viên", ["ThS. Ngô Văn Nhận"]),
-            ("Thành viên", ["Nguyễn Trường Giang", "Lê Thị Hà", "Nguyễn Thị Quỳnh Trang"])]
-    y = 712
-    for k, names in rows:
-        d.text(M, y + 6, 200, 28, P(mono(k)), inset=False)
-        for n in names:
-            d.text(M + 216, y, 600, 36, P(R(n, 20, INK)), inset=False)
-            y += 40
-        y += 24
-    d.text(M, 1020, 800, 24, P(mono("Học kỳ 1 · 2026–2027")), inset=False)
+    d.text(M, 436, 840, 100, P(R("Hệ thống theo dõi tiêu thụ thiết bị và Trợ lý năng lượng cá nhân hóa cho gia đình",
+                                 30, BRAND_T, font=SERIF), line=40), inset=False)
+    d.text(M, 712 + 6, 200, 28, P(mono("Giảng viên")), inset=False)
+    d.text(M + 216, 712, 600, 36, P(R("ThS. Ngô Văn Nhận", 20, INK)), inset=False)
+    people = [("Nguyễn Trường Giang", "B23DCCC055"), ("Lê Thị Hà", "B23DCCC056"),
+              ("Nguyễn Thị Quỳnh Trang", "B23DCCC160")]
+    d.text(M, 776 + 6, 200, 28, P(mono("Thành viên")), inset=False)
+    for i, (n, sid) in enumerate(people):
+        y = 776 + i * 40
+        d.text(M + 216, y, 480, 36, P(R(n, 20, INK)), inset=False)
+        d.text(M + 560, y + 6, 240, 28, P(mono(sid, 12, MUTED)), inset=False)
+    d.text(M, 1020, 860, 24, P(mono("RIPT1411-20261-02 · Nhóm 05 · Học kỳ 1 · 2026–2027")), inset=False)
     browser(d, IMG / "h6-tong-quan-desktop.png", 976, 208, 820, alt="Tổng quan trên desktop")
-    phone(d, IMG / "h6-wappi-375.png", 1588, 400, 248, alt="Wappi trên điện thoại")
+    phone(d, IMG / "h6-voice-375.png", 1588, 400, 248, alt="Wappi đang nghe trên điện thoại")
 
 def problem(d):
     frame(d, "01 / Bài toán", "Hộ gia đình chỉ thấy điện tổng, nên khó biết nên tiết kiệm ở đâu",
@@ -369,22 +368,48 @@ def timeline(d):
            inset=False)
 
 
+def flow_rules(d):
+    # Slide nghiệp vụ: luồng xử lý trên, quy tắc dưới; mỗi số lấy từ tài liệu nghiệp vụ và nêu nguồn.
+    frame(d, "Nghiệp vụ / Luồng và quy tắc", "Cảnh báo và theo dõi ngưỡng",
+          "Insight worker; wattprint-fastapi/docs/business/05 (05-NV-04 đến 05-NV-07, 05-NV-10).")
+    chain(d, 248, [("Detector 5 phút", "Sắp vượt bậc, điện chờ, tải lạ, bất thường thiết bị"),
+                   ("Watch", "Ngưỡng do người hoặc Wappi đặt, đo mỗi 1–60 phút"),
+                   ("Cảnh báo", "Cùng khóa thì cập nhật, hết điều kiện thì tự đóng"),
+                   ("Sự kiện", "energy.alert.opened tới service notification"),
+                   ("Gửi", "Đọc lại trạng thái, đã qua thì không gửi")], h=168)
+    ledger(d, M, 464, [520, 1208], ["Quy tắc", "Cách làm"], [
+        ["Phản hồi người dùng", "Mỗi phiếu “không bất thường” trong 90 ngày nới ngưỡng 0,5 dải chuẩn, trần 3 lần"],
+        ["Giới hạn watch", "Tối đa 10 watch chạy; đặt ngưỡng đã vượt trả 409 already_crossed"],
+        ["Vòng đời watch", "active → fired, expired; 3 lần đo lỗi liên tiếp thành broken và báo lỗi"],
+        ["Chống trùng", "Watch lặp chỉ báo một lần mỗi giờ, ngày, kỳ hoặc lượt chạy"],
+        ["Quyền", "Khách demo chỉ xem; đánh dấu, phản hồi và đặt watch trả 403 home_read_only"],
+    ], row_h=72, size=17)
+
+
 def team(d):
-    frame(d, "Nhóm / Vai trò", "Ba người, mỗi người sở hữu một phần của hệ thống",
-          "Phân vai minh họa: sửa theo bảng phân công của nhóm trước khi dùng.")
-    people = [("Nguyễn Trường Giang", "Trưởng nhóm", ["Kiến trúc và service", "Wappi, Text2SQL", "Triển khai"]),
-              ("Lê Thị Hà", "Frontend", ["Dashboard Next.js", "Thiết kế giao diện", "Hiệu năng"]),
-              ("Nguyễn Thị Quỳnh Trang", "Kiểm thử và tài liệu", ["Test plan, test case", "Báo cáo", "Video demo"])]
-    for i, (n, r, jobs) in enumerate(people):
+    # Mỗi người hai phần như bảng phân công gốc: sản phẩm làm ra và tài liệu, quản lý dự án.
+    frame(d, "Nhóm / Vai trò", "Nhóm và phân công",
+          "Theo wattprint-fastapi/docs/course/phan-cong.md.")
+    people = [("Nguyễn Trường Giang", "B23DCCC055 · trưởng nhóm · AI/Data",
+               "Wappi, Tổng quan, Thống kê, Thiết bị; service energy, copilot, text2sql",
+               "Quản lý dự án, soát toàn bộ tài liệu, cung cấp số liệu kỹ thuật", "59,6"),
+              ("Lê Thị Hà", "B23DCCC056 · full-stack · tester",
+               "Hóa đơn, Cài đặt; service account",
+               "Báo cáo Web, slide, bài toán và nghiệp vụ, thiết kế kiến trúc", "19,9"),
+              ("Nguyễn Thị Quỳnh Trang", "B23DCCC160 · trưởng kiểm thử",
+               "Cảnh báo, Kế hoạch tiết kiệm; service notification",
+               "Thiết kế API, kiểm thử, triển khai, README, hướng dẫn sử dụng", "20,5")]
+    for i, (n, sid, product, docs, pct) in enumerate(people):
         x = M + i * 584
         card(d, x, 248, 560, 600, fill=PAPER2, line=None)
-        d.shape(x + 40, 288, 96, 96, fill=TINT if i else BRAND, geom="ellipse", anchor="ctr",
-                paras=[P(R(n.split()[-1][0], 36, PAPER if not i else BRAND_T, font=SEMI), align="ctr")], inset=False)
-        d.text(x + 40, 416, 480, 24, P(mono(f"Thành viên 0{i + 1} · {r}", 11, BRAND_T)), inset=False)
-        d.text(x + 40, 448, 480, 40, P(R(n, 26, INK, font=SEMI)), inset=False)
-        for j, t in enumerate(jobs):
-            y = 528 + j * 88
-            d.text(x + 40, y + 24, 480, 40, P(R(t, 20, INK2)), inset=False)
+        d.text(x + 40, 280, 480, 40, P(R(n, 26, INK, font=SEMI)), inset=False)
+        d.text(x + 40, 324, 480, 24, P(mono(sid, 11, BRAND_T)), inset=False)
+        for j, (head, body) in enumerate([("Sản phẩm", product), ("Tài liệu, quản lý", docs)]):
+            y = 380 + j * 140
+            d.text(x + 40, y, 480, 24, P(mono(head, 11)), inset=False)
+            d.text(x + 40, y + 28, 480, 72, P(R(body, 18, INK2), line=26), inset=False)
+        d.text(x + 40, 768, 300, 48, P(R(pct, 32, BRAND_T, font=MONO_M), R(" % commit", 14, MUTED, font=MED)),
+               inset=False)
 
 
 def quote(d):
@@ -433,24 +458,38 @@ def code_walk(d):
 def demo(d):
     frame(d, "Demo", "Chạy trên bản triển khai thật",
           "Tài khoản demo do nhóm cung cấp lúc vấn đáp, không in trên slide.")
-    d.text(M, 264, 900, 24, P(mono("Đường dẫn", 11, BRAND_T)), inset=False)
-    d.text(M, 304, 900, 80, P(R("wattprint-dashboard", 44, INK, font=MONO_M, spacing=-1)), inset=False)
-    d.text(M, 368, 900, 60, P(R(".vercel.app", 44, MUTED, font=MONO_M, spacing=-1)), inset=False)
+    # QR và đường dẫn chung một khối, ngang mép trên ảnh; ảnh chọn màn chưa dùng ở slide khác.
+    card(d, M, 248, 816, 176, fill=PAPER2, line=None)
+    d.pic(str(IMG / "qr-demo.png"), M + 16, 264, 144, 144, alt="Mã QR tới wattprint-dashboard.vercel.app")
+    d.text(M + 192, 276, 600, 24, P(mono("Đường dẫn", 11, BRAND_T)), inset=False)
+    d.text(M + 192, 310, 616, 48, P(R("wattprint-dashboard", 24, INK, font=MONO_M, spacing=-1),
+                                    R(".vercel.app", 24, MUTED, font=MONO_M, spacing=-1)), inset=False)
+    d.text(M + 192, 364, 600, 32, P(R("Quét mã để mở trên điện thoại.", 17, INK2)), inset=False)
     steps = ["Đăng nhập qua Keycloak", "Xem tổng quan và tiền dự kiến", "Mở một cảnh báo điện nền",
              "Hỏi Wappi vì sao, chọn một việc"]
     for i, t in enumerate(steps):
-        y = 520 + i * 96
+        y = 464 + i * 80
         disc(d, M + 24, y + 20, i + 1, BRAND if i == 3 else PAPER, PAPER if i == 3 else INK, 20)
-        d.text(M + 72, y + 4, 700, 36, P(R(t, 22, INK)), inset=False)
-    browser(d, IMG / "h6-wappi-desktop.png", 1008, 248, 816, alt="Wappi trên desktop")
+        d.text(M + 72, y + 2, 800, 36, P(R(t, 20, INK)), inset=False)
+    browser(d, IMG / "h6-thiet-bi-desktop.png", 1008, 248, 816, alt="Trang thiết bị trên desktop")
 
 
 def qa_end(d):
     d.slide(bg=INK)
-    d.pic("wappi-celebrate-t-avatar-g-c-c.png", M, 220, 160, 170, alt="Wappi")
-    d.text(M, 440, 1400, 140, P(R("Cảm ơn thầy và các bạn.", 80, PAPER, font=SERIF)), inset=False)
-    d.text(M, 600, 1200, 60, P(R("Nhóm sẵn sàng nhận câu hỏi.", 28, TINT3)), inset=False)
-    d.text(M, 784, 1000, 32, P(mono("wattprint-dashboard.vercel.app", 14, BRAND)), inset=False)
+    d.pic("wappi-celebrate-t-avatar-g-c-c.png", M, 136, 112, 119, alt="Wappi")
+    d.text(M, 320, 1060, 100, P(R("Cảm ơn thầy và các bạn.", 60, PAPER, font=SERIF)), inset=False)
+    d.text(M, 456, 1000, 48, P(R("Nhóm sẵn sàng nhận câu hỏi.", 28, TINT3)), inset=False)
+    # QR trên nền trắng để máy quét đọc được trên slide tối
+    card(d, M, 616, 232, 232, fill=PAPER, line=None)
+    d.pic(str(IMG / "qr-demo.png"), M + 16, 632, 200, 200, alt="Mã QR tới wattprint-dashboard.vercel.app")
+    for j, (head, body) in enumerate([("Demo", "wattprint-dashboard.vercel.app"),
+                                      ("Frontend", "github.com/daFoggo/wattprint-nextjs"),
+                                      ("Backend", "github.com/daFoggo/wattprint-backend")]):
+        y = 624 + j * 76
+        d.text(M + 280, y, 700, 24, P(mono(head, 11, BRAND)), inset=False)
+        d.text(M + 280, y + 26, 700, 36, P(R(body, 20, PAPER, font=MONO_M)), inset=False)
+    phone(d, IMG / "h6-tong-quan-375.png", 1176, 160, 300, alt="Tổng quan trên điện thoại")
+    phone(d, IMG / "h6-canh-bao-375.png", 1524, 240, 300, alt="Cảnh báo trên điện thoại")
     footer(d, color="8E9893")
 
 
@@ -1054,7 +1093,7 @@ def release_gate(d):
 
 BUILD = [cover, problem, solution,
          colours, type_scale, grid, components, grammar,
-         agenda, divider, statement, big_number, stat_row, text_image, compare, table_slide, chart_rail, timeline,
+         agenda, divider, statement, big_number, stat_row, text_image, compare, table_slide, chart_rail, timeline, flow_rules,
          team, quote, code_walk, demo, references,
          lambda d: divider(d, "D", "Lập trình Web", "Từ App Router đến điểm Lighthouse.",
                            ("Kiến trúc tầng", "Chiến lược render", "Phân quyền", "Hiệu năng")),

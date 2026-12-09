@@ -84,6 +84,18 @@ def card(d, x, y, w, h, fill=PAPER, line=RULE, r=8, width=1.5, dash=None):
             geom="roundRect", adj=radius(w, h, r))
 
 
+def chain(d, y, items, h=136, gap=56):
+    """Steps joined by arrows across the content width: mono head and one short sentence per box."""
+    w = (RIGHT - M - gap * (len(items) - 1)) / len(items)
+    for i, (head, body) in enumerate(items):
+        x = M + i * (w + gap)
+        card(d, x, y, w, h, fill=PAPER2, line=None)
+        d.text(x + 24, y + 20, w - 48, 24, P(mono(head, 11, BRAND_T)), inset=False)
+        d.text(x + 24, y + 52, w - 48, h - 60, P(R(body, 17, INK), line=24), inset=False)
+        if i:
+            d.text(x - gap, y + h / 2 - 20, gap, 40, P(R("→", 24, MUTED), align="ctr"), inset=False)
+
+
 def focus_edge(d, x, y, h, color=BRAND):
     """The one module per slide that is read first gets a solid edge on its left."""
     d.shape(x, y, 6, h, fill=color)
@@ -151,13 +163,24 @@ NODE = {
 }
 
 
-def node(d, x, y, w, h, name, sub="", kind="service", size=17):
+def node(d, x, y, w, h, name, sub="", kind="service", size=17, logo=None):
+    """logo: a slug from logos.py; the mark sits left and the text aligns left beside it."""
     fill, line, ink, sub_ink = NODE[kind]
     d.shape(x, y, w, h, fill=fill, line=line, geom="roundRect", adj=radius(w, h, 8))
-    paras = [P(R(name, size, ink, font=SEMI), align="ctr")]
+    al = "l" if logo else "ctr"
+    paras = [P(R(name, size, ink, font=SEMI), align=al)]
     if sub:
-        paras.append(P(mono(sub, 10, sub_ink, 1), align="ctr", line=18))
-    d.text(x + 8, y, w - 16, h, *paras, inset=False, anchor="ctr")
+        paras.append(P(mono(sub, 10, sub_ink, 1), align=al, line=18))
+    if logo:
+        tech(d, logo + ("-w" if kind == "focal" else ""), x + 20, y + h / 2 - 16, 32)
+        d.text(x + 64, y, w - 68, h, *paras, inset=False, anchor="ctr")
+    else:
+        d.text(x + 8, y, w - 16, h, *paras, inset=False, anchor="ctr")
+
+
+def tech(d, slug, x, y, size):
+    """Tech-stack mark from assets/tech (logos.py renders them)."""
+    d.pic(f"tech/{slug}.png", x, y, size, size, alt=slug)
 
 
 def edge(d, pts, color=MUTED, width=1.5, arrow=True, dash=None, label=None, label_at=0):
@@ -179,9 +202,11 @@ def tag(d, cx, cy, text, color=MUTED, bg=PAPER):
             paras=[P(mono(text, 10, color, 1), align="ctr")], inset=False)
 
 
-def boundary(d, x, y, w, h, label):
+def boundary(d, x, y, w, h, label, logo=None):
     d.shape(x, y, w, h, line=(MUTED, 1.25, "dash"), geom="roundRect", adj=radius(w, h, 8))
-    d.text(x + 16, y + 12, w - 32, 24, P(mono(label, 10, MUTED)), inset=False)
+    if logo:
+        tech(d, logo, x + 16, y + 13, 22)
+    d.text(x + (48 if logo else 16), y + 12, w - 64, 24, P(mono(label, 10, MUTED)), inset=False)
 
 
 # --- product imagery
@@ -191,9 +216,9 @@ def size_of(path):
 
 
 def framed(path, kind):
-    """The device-frame render of a report screenshot (frames.py writes them)."""
+    """The device-frame render of a screenshot, kept in frames/ beside it (frames.py writes them)."""
     stem = Path(path).stem[3:].removesuffix("-375").removesuffix("-desktop")
-    return LOGOS / "frames" / f"{kind}-{stem}.png"
+    return Path(path).parent / "frames" / f"{kind}-{stem}.png"
 
 
 def phone(d, path, x, y, w, alt=""):
