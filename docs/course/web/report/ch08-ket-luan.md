@@ -23,7 +23,7 @@ Ghi theo mức độ ảnh hưởng tới điểm và tới người dùng.
 - **Render.** Không có `loading.tsx` và không có route ISR theo URL, có chủ ý (4.3). `forbidden()` trong `<Suspense>` có thể trả HTTP 200 với giao diện 403 (W4).
 - **Phân quyền.** Dashboard mới có một route chặn theo vai trò nhà; chưa có trang quản trị cho vai trò `admin`; `proxy.ts` không đọc vai trò nhà.
 - **Giao diện điện thoại.** Ảnh 375 px là giả lập viewport, chưa thử trên máy thật, chưa có test tự động cho điện thoại, chưa chụp chủ đề sáng.
-- **Thủ tục nộp bài.** Chưa lưu biên bản giảng viên duyệt đề tự chọn; mã nhóm còn là chỗ trống `<MãNhóm>_LTWNC_CuoiKy` trong README; video và liên kết triển khai do trưởng nhóm làm ở bước sau; git commit thẳng `main`, không nhánh và pull request (D12).
+- **Thủ tục nộp bài.** Chưa lưu biên bản giảng viên duyệt đề tự chọn; video và liên kết triển khai do trưởng nhóm làm ở bước sau; git commit thẳng `main`, không nhánh và pull request (D12).
 - **Kiểm thử.** `apps/keycloak-theme` và `packages/ui-patterns` chưa có test; độ phủ chỉ tính logic chính. Hai phiên bản `vitest` và `@vitest/coverage-v8` lệch bản phụ nên in cảnh báo khi chạy độ phủ.
 - **Ứng dụng di động.** Là một phần của hệ thống nhưng ngoài phạm vi đề Web; chưa chạy trên điện thoại, và nhiều màn hình còn dữ liệu giả.
 
