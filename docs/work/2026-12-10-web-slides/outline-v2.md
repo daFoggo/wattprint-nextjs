@@ -38,3 +38,7 @@ Sản phẩm không có (không nhắc): tạo nhà, quản lý thiết bị, lu
 - api, insight, nilm, replay dùng chung core `db`. Copilot đọc core qua role chỉ đọc.
 - account-db: tb_users → tb_home_member (FK), tb_home_invite, tb_consent, tb_guest_provision… Nối với core bằng home_id, không FK chéo.
 - copilot-db (pgvector), notification-db, text2sql-db + Qdrant, keycloak-db riêng.
+
+## Bản cuối
+
+Deck nộp có 39 slide: 23 slide chính (slide 23 là lời cảm ơn và hỏi đáp) và 16 slide dự phòng (24 đến 39). Danh sách và thứ tự đúng nằm trong `BUILD` của `docs/course/web/slides/web.py`; bảng trên là outline đã duyệt, không cập nhật theo từng lần sửa.

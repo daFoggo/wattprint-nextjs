@@ -537,13 +537,13 @@ def s20_tests(d):
                 adj=radius(w, 112), anchor="ctr",
                 paras=[P(R(n, 24, ink if fill != BRAND else PAPER, font=SEMI), align="ctr"),
                        P(mono(s, 10, ink if fill != BRAND else TINT, 1), align="ctr", line=20)], inset=False)
-    rail(d, 1136, 248, 688, [("470 test xanh", "Dashboard 410 test trong 82 file, auth 38, landing 22."),
+    rail(d, 1136, 248, 688, [("480 test xanh", "Dashboard 410 test trong 82 file, auth 38, landing 22, ui 10."),
                              ("Độ phủ logic 91,76 %", "Statements 89,97 %, branches 83,17 %, functions 90,54 %. "
                                                       "Phạm vi: math, schemas, actions, store, queries, lib."),
                              ("Backend", "174 file test pytest, chạy với TimescaleDB và RabbitMQ thật trong CI.")])
     d.text(M, 664, 800, 24, P(mono("Bốn cổng CI mỗi lần đẩy code", 11, BRAND_T)), inset=False)
     gates = [("Lint", "eslint --max-warnings 0", "eslint"), ("Typecheck", "tsc --noEmit", "typescript"),
-             ("Test", "vitest · 470 test", "vitest"), ("Build", "next build", "nextdotjs")]
+             ("Test", "vitest · 480 test", "vitest"), ("Build", "next build", "nextdotjs")]
     span = (RIGHT - M - 48) / 4
     d.shape(M + 24, 728, span * 3, 2, fill=BRAND)
     for i, (n, s, lg) in enumerate(gates):
@@ -635,7 +635,7 @@ def b0_coverage(d):
         ["2 · Kiến trúc React", "feature-based, ESLint chặn import chéo, hook generic, compound", "13 · 14 · 27"],
         ["3 · State", "Zustand factory cho Wappi, Context cho thứ ít đổi", "17"],
         ["4 · Hiệu năng", "Virtualization, code-splitting, phân trang server", "19 · 30"],
-        ["5 · Kiểm thử", "470 test, độ phủ logic 91,76 %", "20"],
+        ["5 · Kiểm thử", "480 test, độ phủ logic 91,76 %", "20"],
         ["6 · Xác thực, phân quyền", "Keycloak OIDC + PKCE, ma trận quyền, ba lớp kiểm", "18"],
         ["7 · Backend, API", "Zod ở Next.js, Pydantic ở FastAPI, lỗi {detail, code}", "15 · 28 · 29"],
         ["8 · Render, SEO", "SSG, PPR, cache, metadata, sitemap, trang lỗi", "17 · 31"],

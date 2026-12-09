@@ -32,7 +32,7 @@ Chức năng đã làm: tổng quan, thiết bị (ước tính NILM), hóa đơ
 | 2 | Kiến trúc và pattern React | Có | 2.2, 4.2 | Thư mục theo 9 feature, ESLint ép ranh giới; 2 hook generic; component ghép phần (Compound) ở 7 tệp, trong đó `DetailSheet` 8 phần do nhóm viết |
 | 3 | Quản lý state | Có | 4.1 | Zustand cho hội thoại Wappi, Context cho theme và sidebar; thí nghiệm rò state khi SSR |
 | 4 | Hiệu năng | Có | 5.1 đến 5.3 | Code-splitting, phân trang, virtualization; Lighthouse hiệu năng 98–100 ở cả 9 trang; chat Wappi mở 3 916 → 550 ms |
-| 5 | Kiểm thử | Có | 5.4 | 468 test, độ phủ logic chính 91,76% (đề: 50%) |
+| 5 | Kiểm thử | Có | 5.4 | 480 test, độ phủ logic chính 91,76% (đề: 50%) |
 | 6 | Xác thực và phân quyền | Có | 3 | Keycloak OIDC; ma trận 4 cột quyền; 3 lớp bảo vệ |
 | 7 | Backend và API | Có | 2.3 | Zod ở web, Pydantic ở FastAPI; mã 401, 403, 404, 409, 422; lỗi `{code, detail}` |
 | 8 | Render và SEO | Có | 4.3 | SSG, PPR, CSR theo từng trang; Metadata API, sitemap, robots, JSON-LD |

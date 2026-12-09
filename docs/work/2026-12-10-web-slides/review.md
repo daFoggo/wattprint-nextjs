@@ -24,3 +24,7 @@ All three findings are addressed. Minors: the slides README still named `assets/
 - The "Vì sao FastAPI" note was removed from slide 7, and the code-path source lines were removed from every slide.
 - Tech logos (Simple Icons, CC0, pinned 16.40.0) were added through `logos.py`, `ds.tech`, and `node`/`boundary(logo=)`. They are on slides 7 and 26.
 - Slide 4 now covers NILM research on the new-home problem, with figures from the `nilm-self-discovery` and `nilm-limit` dev reports (5 dev homes, not validation). Later page references moved up by one. The deck has 26 slides.
+
+## Sau R2
+
+Sửa theo góp ý của người dùng, không qua vòng review: khối QR ở slide demo, phân công có phần tài liệu và quản lý, slide cảm ơn có QR và link repo, năm slide dự phòng nghiệp vụ (35 đến 39). Kiểm bằng render toàn deck. Số test sửa thành 480 (99 tệp) theo lần chạy `pnpm -r test` ngày 2026-12-10.

@@ -61,8 +61,8 @@ Mở hội thoại nhanh hơn khoảng 7 lần; khối xử lý dài nhất gi�
 
 ## 5.4 Kiểm thử
 
-Vitest chạy ở bốn gói; lần chạy cuối cho **468 test qua trong 97 tệp** (`apps/dashboard` 399, `packages/auth` 38, `apps/web` 21, `packages/ui` 10). 12 tệp test component dùng `jsdom`, React Testing Library và `user-event`. Mỗi loại test của đề có đại diện thật (từ `apps/dashboard/`): unit hàm và store (hóa đơn bậc thang 33 test, `features/plan/__tests__/math.test.ts`; store Wappi 6 test), component có tương tác (`watch-list.test.tsx`, `copilot-thread.interaction.test.tsx`), bất đồng bộ có mock API (`features/plan/__tests__/actions.test.ts`, `lib/__tests__/dal.test.ts` có ca hết phiên 401).
+Vitest chạy ở bốn gói; lần chạy cuối cho **480 test qua trong 99 tệp** (`apps/dashboard` 410, `packages/auth` 38, `apps/web` 22, `packages/ui` 10). 12 tệp test component dùng `jsdom`, React Testing Library và `user-event`. Mỗi loại test của đề có đại diện thật (từ `apps/dashboard/`): unit hàm và store (hóa đơn bậc thang 33 test, `features/plan/__tests__/math.test.ts`; store Wappi 6 test), component có tương tác (`watch-list.test.tsx`, `copilot-thread.interaction.test.tsx`), bất đồng bộ có mock API (`features/plan/__tests__/actions.test.ts`, `lib/__tests__/dal.test.ts` có ca hết phiên 401).
 
-**Độ phủ.** Phạm vi đo là logic chính: `features/**/{math,schemas,actions,store,queries}.ts` và `lib/**/*.{ts,tsx}` (`vitest.config.ts:15-24`), ngưỡng cứng 60% lines, cao hơn mức 50% của đề. Kết quả `pnpm --filter dashboard test:coverage`: **91,76% lines (635/692)**, 80 tệp, 399 test qua (trước đợt bổ sung test là 73,73%).
+**Độ phủ.** Phạm vi đo là logic chính: `features/**/{math,schemas,actions,store,queries}.ts` và `lib/**/*.{ts,tsx}` (`vitest.config.ts:15-24`), ngưỡng cứng 60% lines, cao hơn mức 50% của đề. Kết quả `pnpm --filter dashboard test:coverage`: **91,76% lines (635/692)**, 82 tệp, 410 test qua (trước đợt bổ sung test là 73,73%).
 
 Giới hạn: độ phủ không tính component; `apps/keycloak-theme`, `packages/ui-patterns` chưa có test; e2e Playwright chỉ có hai spec desktop. Công cụ: Vitest [13], React Testing Library [14].
