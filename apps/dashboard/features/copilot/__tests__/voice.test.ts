@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import en from "@/messages/en/copilot.json"
 import vi_ from "@/messages/vi/copilot.json"
 
-import { MAX_AUDIO, transcribeAudio, VOICE_SUSPENDED } from "../voice"
+import { encodeWav, MAX_AUDIO, transcribeAudio } from "../voice"
 
 describe("a recording over the limit", () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -20,22 +20,31 @@ describe("a recording over the limit", () => {
   })
 })
 
-describe("voice while suspended", () => {
-  it("is off, and says so in both languages", () => {
-    expect(VOICE_SUSPENDED).toBe(true)
-    for (const m of [vi_, en]) expect(m.voice.suspended).toBeTruthy()
+describe("a recording sent as WAV", () => {
+  it("has a 16 kHz mono 16-bit PCM header and clips the samples", async () => {
+    const wav = encodeWav(new Float32Array([0, 1, -1, 2]))
+    const view = new DataView(await wav.arrayBuffer())
+    expect(wav.type).toBe("audio/wav")
+    expect(wav.size).toBe(44 + 4 * 2)
+    expect(String.fromCharCode(...new Uint8Array(view.buffer, 0, 4))).toBe(
+      "RIFF"
+    )
+    expect(view.getUint32(24, true)).toBe(16000)
+    expect(view.getUint16(22, true)).toBe(1)
+    expect(view.getInt16(46, true)).toBe(0x7fff)
+    expect(view.getInt16(48, true)).toBe(-0x8000)
+    expect(view.getInt16(50, true)).toBe(0x7fff) // 2 clipped to 1
   })
+})
 
-  it("names AstralX as a recipient only in the past", () => {
+describe("the wappi consent", () => {
+  it("names OpenRouter and Microsoft and does not say voice is suspended", () => {
     for (const m of [vi_, en]) {
-      const current = [
-        m.consent.wappi.to,
-        m.consent.wappi.where,
-        m.consent.voice.to,
-        m.consent.voice.where,
-        m.notice,
-      ]
-      for (const text of current) expect(text).not.toMatch(/astralx/i)
+      const { title, description, what, to, where, note } = m.consent.wappi
+      expect(to).toMatch(/OpenRouter/)
+      expect(to).toMatch(/Microsoft/)
+      for (const text of [title, description, what, to, where, note])
+        expect(text).not.toMatch(/suspended|tạm ngưng/i)
     }
   })
 })

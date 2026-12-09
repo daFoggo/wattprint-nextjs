@@ -140,7 +140,7 @@
     "count": "{n, plural, other {# kế hoạch}}",
     "recordTitle": "Kế hoạch {span}",
     "neighbours": "Kế hoạch cũ hơn và mới hơn",
-    "link": "Kế hoạch trước đây ({n})",
+    "link": "{n, plural, =0 {Kế hoạch trước đây} other {Kế hoạch trước đây (#)}}",
     "result": {
       "early": "Chênh {kwh} kWh, không đủ để kết luận kế hoạch có hiệu quả",
       "saving": "Đã dùng ít hơn dự kiến {kwh} kWh, khoảng {amount}",

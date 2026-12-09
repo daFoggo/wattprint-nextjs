@@ -12,12 +12,8 @@ import {
 } from "@workspace/ui/components/hairline/voice-session"
 import { VoiceTalk } from "@workspace/ui/components/hairline/voice-talk"
 
-import {
-  speechUrl,
-  transcribeAudio,
-  VOICE_SUSPENDED,
-  VoiceError,
-} from "../voice"
+import { canPlayLive, liveSpeech } from "../live-speech"
+import { speechUrl, transcribeAudio, VoiceError } from "../voice"
 import { useCopilot } from "./copilot-provider"
 import { MOODS } from "../moods"
 import { WappiAvatar, useWappiState } from "./wappi-avatar"
@@ -49,15 +45,23 @@ export function VoiceMode({
       const question = await transcribeAudio(audio, locale, signal).catch(
         (error: unknown) => {
           if (error instanceof VoiceError && error.code === "consent_required")
-            askConsent("voice")
+            askConsent("wappi")
           throw error
         }
       )
       if (!question || signal.aborted) return
-      const answer = await send(question)
-      if (!answer || signal.aborted) return
-      return speechUrl(answer, locale) // played as it streams in
+      // Wappi's voice starts while the answer is still being written (sentence by sentence); where the browser
+      // cannot play that, or no sound came, the stored answer is read once it is complete.
+      const live = canPlayLive() ? liveSpeech(locale, signal) : null
+      const answer = send(question, live?.feed).finally(() => live?.end())
+      if (live && (await live.heard)) return live.element
+      const id = await answer
+      if (!id || signal.aborted) return
+      return speechUrl(id, locale) // played as it streams in
     },
+    silence: 700, // the quiet that ends a turn: 900 ms is a long wait before every answer
+    continuous: true, // after Wappi finishes, listen again: a conversation, not one press per question
+    waitForSpeech: 15000, // hands-free: a longer pause before it gives up and waits for a press
   })
   const faces: Record<VoicePhase, string> = {
     idle: chat,
@@ -112,48 +116,36 @@ export function VoiceMode({
     <div className="flex flex-1 flex-col items-center justify-center gap-8 px-4 py-8 text-center">
       <div className="flex max-w-sm flex-col items-center gap-2">
         <h2 className="text-lg font-medium">{t("voice.title")}</h2>
-        <p className="text-sm text-muted-foreground">
-          {t(VOICE_SUSPENDED ? "voice.suspended" : "voice.hint")}
-        </p>
+        <p className="text-sm text-muted-foreground">{t("voice.hint")}</p>
       </div>
-      {/* Suspended: Wappi shows, but neither its button nor Wappi itself starts the microphone. */}
-      <div
-        inert={VOICE_SUSPENDED}
-        className={
-          VOICE_SUSPENDED
-            ? "flex flex-col items-center gap-8 opacity-50"
-            : "contents"
-        }
-      >
-        <VoiceTalk
-          visual={
-            <div
-              role="img"
-              aria-label={t("name")}
-              className="relative flex items-center justify-center"
-              style={{ width: size, height: size }}
-            >
-              <DitherHorizon
-                state={session.state}
-                getLevel={session.getLevel}
-                getSpectrum={session.getSpectrum}
-                shape="card"
-                colors={FIELD}
+      <VoiceTalk
+        visual={
+          <div
+            role="img"
+            aria-label={t("name")}
+            className="relative flex items-center justify-center"
+            style={{ width: size, height: size }}
+          >
+            <DitherHorizon
+              state={session.state}
+              getLevel={session.getLevel}
+              getSpectrum={session.getSpectrum}
+              shape="card"
+              colors={FIELD}
+            />
+            <span ref={body} className="relative">
+              <WappiAvatar
+                size={Math.round(size * 0.56)}
+                state={faces[session.phase]}
+                live
               />
-              <span ref={body} className="relative">
-                <WappiAvatar
-                  size={Math.round(size * 0.56)}
-                  state={faces[session.phase]}
-                  live
-                />
-              </span>
-            </div>
-          }
-          label={t("name")}
-          labels={labels}
-          session={session}
-        />
-      </div>
+            </span>
+          </div>
+        }
+        label={t("name")}
+        labels={labels}
+        session={session}
+      />
       <IntentButton intent="back" onClick={onBack}>
         {t("voice.back")}
       </IntentButton>

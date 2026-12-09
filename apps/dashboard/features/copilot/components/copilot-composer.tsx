@@ -15,7 +15,7 @@ import {
 } from "@workspace/ui/components/hairline/voice-input"
 
 import { redact, type PersonalKind } from "../privacy"
-import { record, transcribeAudio, VOICE_SUSPENDED, VoiceError } from "../voice"
+import { record, transcribeAudio, VoiceError } from "../voice"
 import { NEW, useCopilot } from "./copilot-provider"
 
 /** Dictation: the recording goes to the backend's speech to text, and its words land in the field. */
@@ -30,10 +30,7 @@ function useDictation(onText: (text: string) => void, onRefused: () => void) {
 
   const start = async () => {
     setFailed(undefined)
-    if (VOICE_SUSPENDED) {
-      setFailed("voice_suspended")
-      return setStatus("error")
-    }
+    setStatus("idle")
     try {
       recorder.current = await record()
     } catch (error) {
@@ -52,6 +49,7 @@ function useDictation(onText: (text: string) => void, onRefused: () => void) {
     stop: async () => {
       const r = recorder.current
       if (!r) return
+      recorder.current = null
       setStatus("transcribing")
       try {
         const text = await transcribeAudio(await r.stop(), locale)
@@ -69,6 +67,7 @@ function useDictation(onText: (text: string) => void, onRefused: () => void) {
     },
     cancel: () => {
       recorder.current?.cancel()
+      recorder.current = null
       setStatus("idle")
     },
   }
@@ -89,9 +88,9 @@ export function CopilotComposer({
   const locale = useLocale()
   const { send, stop, status, active, threads, consents, askConsent } =
     useCopilot()
-  /** The microphone only after the voice invite is agreed (suspended: nothing is sent, so nothing to agree to). */
+  /** The microphone only after Wappi's invite is agreed: one yes covers chat and voice. */
   const withVoice = (run: () => void) =>
-    VOICE_SUSPENDED || consents?.voice ? run() : askConsent("voice", run)
+    consents?.wappi ? run() : askConsent("wappi", run)
   // Each conversation keeps its own draft ("" is a new one): switching never carries text across.
   const thread = active?.id ?? ""
   const [drafts, setDrafts] = useState<Record<string, string>>({})
@@ -126,11 +125,34 @@ export function CopilotComposer({
   const dictation = useDictation(
     (heard) =>
       setText((prev) => (prev.trim() ? `${prev.trim()} ${heard}` : heard)),
-    () => askConsent("voice")
+    () => askConsent("wappi")
   )
+
+  // Hairline would open the error inside the 12 rem dictation box (a word per line); it shows here, full width.
+  const problem =
+    dictation.status === "blocked"
+      ? t("voice.blocked")
+      : dictation.status === "error"
+        ? dictation.failed === "voice_unavailable"
+          ? t("voice.unavailable")
+          : dictation.failed === "too_large"
+            ? t("voice.tooLong")
+            : t("voice.failed")
+        : undefined
 
   return (
     <>
+      {problem ? (
+        <Alert
+          tone="warning"
+          title={problem}
+          action={
+            <Button variant="ghost" size="sm" onClick={dictation.cancel}>
+              {t("voice.close")}
+            </Button>
+          }
+        />
+      ) : null}
       {held ? (
         <Alert
           tone="warning"
@@ -206,22 +228,11 @@ export function CopilotComposer({
             <VoiceInput
               aria-label={t("voice.dictate")}
               className="w-48"
-              status={dictation.status}
+              status={problem ? "idle" : dictation.status}
               startedAt={dictation.startedAt}
               onStart={() => withVoice(dictation.start)}
               onStop={dictation.stop}
               onCancel={dictation.cancel}
-              errorText={
-                dictation.failed === "voice_suspended"
-                  ? t("voice.suspended")
-                  : dictation.failed === "voice_unavailable"
-                    ? t("voice.unavailable")
-                    : dictation.failed === "too_large"
-                      ? t("voice.tooLong")
-                      : dictation.failed
-                        ? t("voice.failed")
-                        : undefined
-              }
             />
           </div>
         }

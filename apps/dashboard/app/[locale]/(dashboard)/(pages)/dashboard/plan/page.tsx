@@ -133,10 +133,9 @@ async function HistoryLink() {
     getPlanHistory(),
     getTranslations("plan.history"),
   ])
-  if (!history?.length) return null
   return (
     <PillLink href={PLAN_HISTORY_PATH}>
-      {t("link", { n: history.length })}
+      {t("link", { n: history?.length ?? 0 })}
     </PillLink>
   )
 }

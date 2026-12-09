@@ -26,7 +26,7 @@ import { answerState } from "../moods"
 import type { DataTier } from "../schemas"
 import { citedSegments, plainText } from "../text"
 import type { AssistantMessage } from "../threads"
-import { speechUrl, VOICE_SUSPENDED } from "../voice"
+import { speechUrl } from "../voice"
 import { useCopilot } from "./copilot-provider"
 import { SentOutside } from "./sent-outside"
 import { WappiAvatar } from "./wappi-avatar"
@@ -56,9 +56,12 @@ const errorKey = (code: string): ErrorKey =>
 
 export function UserMessage({ text }: { text: string }) {
   return (
-    <p className="ml-12 self-end rounded-3xl bg-muted px-4 py-2.5 text-base whitespace-pre-wrap">
-      {text}
-    </p>
+    // The thread's row is a plain block, so `self-end` did nothing and the bubble spanned the column.
+    <div className="flex justify-end pl-12">
+      <p className="rounded-3xl bg-muted px-4 py-2.5 text-base whitespace-pre-wrap">
+        {text}
+      </p>
+    </div>
   )
 }
 
@@ -68,7 +71,6 @@ function SpeakButton({ messageId }: { messageId: string }) {
   const locale = useLocale()
   const { consents, askConsent } = useCopilot()
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle")
-  const [suspended, setSuspended] = useState(false)
   const audio = useRef<HTMLAudioElement>(null)
   const release = () => {
     const player = audio.current
@@ -80,11 +82,6 @@ function SpeakButton({ messageId }: { messageId: string }) {
     player.load()
   }
   useEffect(() => release, [])
-  useEffect(() => {
-    if (!suspended) return
-    const timer = setTimeout(() => setSuspended(false), 4000)
-    return () => clearTimeout(timer)
-  }, [suspended])
   const stop = () => {
     release()
     setState("idle")
@@ -107,15 +104,9 @@ function SpeakButton({ messageId }: { messageId: string }) {
           size="icon"
           aria-label={label}
           aria-pressed={busy}
-          // Reading aloud sends the answer's text to the voice provider: the voice yes comes first.
+          // Reading aloud is covered by Wappi's one consent.
           onClick={() =>
-            VOICE_SUSPENDED
-              ? setSuspended(true)
-              : busy
-                ? stop()
-                : consents?.voice
-                  ? play()
-                  : askConsent("voice", play)
+            busy ? stop() : consents?.wappi ? play() : askConsent("wappi", play)
           }
         >
           {busy ? (
@@ -125,11 +116,6 @@ function SpeakButton({ messageId }: { messageId: string }) {
           )}
         </Button>
       </Tooltip>
-      {suspended ? (
-        <span role="status" className="text-xs text-muted-foreground">
-          {t("voice.suspended")}
-        </span>
-      ) : null}
     </>
   )
 }
@@ -264,7 +250,10 @@ export function AssistantMessageView({
                 className={link}
               >
                 {label}
-                <actionIcons.external aria-hidden className="ml-1 inline size-3" />
+                <actionIcons.external
+                  aria-hidden
+                  className="ml-1 inline size-3"
+                />
               </a>
             )
           })}

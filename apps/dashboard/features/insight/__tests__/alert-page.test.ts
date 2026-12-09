@@ -32,7 +32,7 @@ describe("alertPageCount", () => {
     expect(alertPageCount(0)).toBe(1)
     expect(alertPageCount(ALERT_PAGE_SIZE)).toBe(1)
     expect(alertPageCount(ALERT_PAGE_SIZE + 1)).toBe(2)
-    expect(alertPageCount(205)).toBe(11)
+    expect(alertPageCount(ALERT_PAGE_SIZE * 10 + 5)).toBe(11)
   })
 })
 

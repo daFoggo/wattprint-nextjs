@@ -12,7 +12,7 @@ import { Switch } from "@workspace/ui/components/hairline/switch"
 import { ResponsiveDialog } from "@/components/shared/responsive-dialog"
 import { Tile } from "@/components/shared/tile"
 import { useCopilot } from "@/features/copilot/components/copilot-provider"
-import { sentKey } from "@/features/copilot/sent"
+import { sentLabelKey } from "@/features/copilot/sent"
 import { setAiDetailAction } from "@/features/privacy/actions"
 import {
   groupOutbound,
@@ -20,7 +20,8 @@ import {
   type Outbound,
 } from "@/features/privacy/schemas"
 
-const PURPOSES = ["wappi", "voice"] as const
+// One consent covers Wappi's chat and voice.
+const PURPOSES = ["wappi"] as const
 type Purpose = (typeof PURPOSES)[number]
 
 /**
@@ -35,7 +36,7 @@ export function SentOutside({
   outbound,
   footer,
 }: {
-  consents: { purpose: Purpose | "email"; granted: boolean }[]
+  consents: { purpose: Purpose | "email" | "voice"; granted: boolean }[]
   /** Null: no home, so no level to set. */
   detail: AiDetail | null
   owner: boolean
@@ -160,10 +161,9 @@ function OutboundLog({ rows }: { rows: Outbound }) {
   const format = useFormatter()
   const [open, setOpen] = useState(false)
   type Key = Parameters<typeof tSent>[0]
-  // An id this build has no words for is shown as it is: never hidden.
   const word = (group: "parties" | "kinds", id: string) => {
-    const key = `${group}.${sentKey(id)}` as Key
-    return tSent.has(key) ? tSent(key) : id
+    const key = sentLabelKey(group, id, (k) => tSent.has(k as Key))
+    return key ? tSent(key as Key) : id
   }
   const groups = groupOutbound(rows)
   return (

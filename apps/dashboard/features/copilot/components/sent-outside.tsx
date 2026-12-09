@@ -5,19 +5,18 @@ import { useLocale, useTranslations } from "next-intl"
 import { Collapsible } from "@workspace/ui/components/hairline/collapsible"
 
 import type { Sent } from "../schemas"
-import { sentKey } from "../sent"
+import { sentLabelKey } from "../sent"
 
 /** What left WattPrint for this answer, folded until asked for. */
 export function SentOutside({ sent }: { sent: Sent }) {
   const t = useTranslations("copilot.sent")
   const locale = useLocale()
   type Key = Parameters<typeof t>[0]
-  // An id this build has no words for is shown as it is: never hidden.
   const list = (group: "parties" | "kinds", ids: string[]) =>
     new Intl.ListFormat(locale, { type: "unit" }).format(
       ids.map((id) => {
-        const key = `${group}.${sentKey(id)}` as Key
-        return t.has(key) ? t(key) : id
+        const key = sentLabelKey(group, id, (k) => t.has(k as Key))
+        return key ? t(key as Key) : id
       })
     )
   const rows = [

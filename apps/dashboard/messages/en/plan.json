@@ -140,7 +140,7 @@
     "count": "{n, plural, one {# plan} other {# plans}}",
     "recordTitle": "Plan {span}",
     "neighbours": "Older and newer plans",
-    "link": "Past plans ({n})",
+    "link": "{n, plural, =0 {Past plans} other {Past plans (#)}}",
     "result": {
       "early": "{kwh} kWh apart, too little to say the plan worked",
       "saving": "Used {kwh} kWh less than expected, about {amount}",

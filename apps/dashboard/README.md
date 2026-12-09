@@ -21,7 +21,7 @@ Chạy và cấu hình môi trường: xem [README gốc](../../README.md#cài-�
 | `/dashboard/settings/privacy` | Quyền riêng tư |
 | `/dashboard/copilot` | Trò chuyện với Wappi (nhóm route `(chat)`) |
 | `/auth/callback`, `/auth/expired` | Đổi mã OIDC lấy token; xóa phiên khi API trả 401 |
-| `/api/copilot/chat`, `/api/copilot/conversations/[id]`, `/api/copilot/voice/speech`, `/api/copilot/voice/transcribe` | Cầu nối tới backend cho chat (SSE), lịch sử và giọng nói; kiểm quyền `account:view`, token không ra trình duyệt |
+| `/api/copilot/chat`, `/api/copilot/conversations/[id]`, `/api/copilot/voice/speech`, `/api/copilot/voice/speak`, `/api/copilot/voice/transcribe` | Cầu nối tới backend cho chat (SSE), lịch sử và giọng nói; kiểm quyền `account:view`, token không ra trình duyệt |
 
 ## Cấu trúc
 

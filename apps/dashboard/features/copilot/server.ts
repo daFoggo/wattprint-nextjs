@@ -122,6 +122,20 @@ export async function transcribe(
   )
 }
 
+/** Some text of an answer being written, read aloud: an MP3 stream, stopped when `signal` aborts. */
+export async function speak(
+  token: string,
+  body: { text: string; lang: "vi" | "en" },
+  signal: AbortSignal
+) {
+  return apiResponse("/copilot/voice/speak", {
+    token,
+    method: "POST",
+    ...json(body),
+    signal,
+  })
+}
+
 /** One of Wappi's answers read aloud: an MP3 stream, stopped when `signal` aborts. */
 export async function speech(
   token: string,

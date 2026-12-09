@@ -136,7 +136,7 @@
     "start": "Talk by voice",
     "back": "Back to the chat",
     "title": "Talk to Wappi",
-    "hint": "Tap to talk; Wappi sends when you stop and answers out loud.",
+    "hint": "Tap once to start; Wappi sends when you stop, answers out loud, then listens again. Tap to interrupt or end.",
     "dictate": "Dictate",
     "labels": {
       "idle": "Talk",
@@ -155,8 +155,9 @@
     },
     "unavailable": "Voice is not available (the service is not set up).",
     "tooLong": "The recording is too long. Try a shorter one.",
-    "suspended": "Voice is suspended until a new provider is added. You can still type to ask Wappi.",
-    "failed": "Didn't catch that; try again."
+    "failed": "Didn't catch that; try again.",
+    "blocked": "The microphone is blocked. Allow it in your browser's site settings, then try again.",
+    "close": "Close"
   },
   "suggestions": {
     "devices": "Which device uses the most power?",
@@ -206,24 +207,14 @@
       "off": "Where to turn it off"
     },
     "wappi": {
-      "title": "Let Wappi use an outside AI?",
-      "description": "To answer, Wappi asks an outside AI service. Here is what gets sent.",
-      "what": "Your question, the open conversation and the figures about your home's electricity needed to answer, at your home's level of detail (daily or hourly).",
-      "to": "OpenRouter, a service that passes the question to an AI model.",
-      "where": "OpenRouter is outside Vietnam.",
-      "note": "WattPrint asks OpenRouter to use only processors that keep nothing and do not train on the data. Before 2 December 2026, when OpenRouter was down, the provider AstralX answered instead, without this request; where AstralX processed it, and whether it passed it on to anyone else, is not confirmed.",
+      "title": "Let Wappi chat and talk with you?",
+      "description": "To answer, Wappi asks an outside AI service. When you speak or listen, your voice is sent too. Here is what gets sent.",
+      "what": "The questions you type (personal details are masked first), the open conversation and the figures about your home's electricity needed to answer. When you speak to Wappi, the recording is sent as it is and cannot be masked. When you listen to Wappi, the text of the answer is sent.",
+      "to": "OpenRouter, a service that passes the request to an AI model. From there, your recording goes to a Microsoft speech model, and the text of answers read aloud goes to a Microsoft voice model.",
+      "where": "All of them are outside Vietnam.",
+      "note": "A recording cannot hide a phone number or address you say out loud. WattPrint asks OpenRouter to use only processors that keep nothing and do not train on the data. Before 2 December 2026, when OpenRouter was down, a former provider answered instead, without this request; where it processed the data, and whether it passed it on to anyone else, is not confirmed.",
       "who": "The WattPrint team.",
-      "off": "In Settings > Privacy. Once off, Wappi stops answering until you agree again."
-    },
-    "voice": {
-      "title": "Let Wappi listen and read aloud?",
-      "description": "Your voice is sent to an outside service to turn it into text and read answers aloud.",
-      "what": "A recording of your voice, and the text of the answer to be read aloud. What you said, once turned into text and sent to Wappi, is handled like a typed question.",
-      "to": "No one for now: voice is suspended until a new provider is added, and you will be asked again before anything is sent.",
-      "where": "Nothing is sent while voice is suspended.",
-      "note": "Personal details cannot be hidden in a recording: whatever you say, such as a phone number or address, is sent as it is. Before 2 December 2026, voice went through the provider AstralX; where they processed it, and whether they passed it on to anyone else, is not confirmed.",
-      "who": "The WattPrint team.",
-      "off": "In Settings > Privacy. Once off, the microphone and voice mode stop working."
+      "off": "In Settings > Privacy. Once off, Wappi stops answering, listening and speaking until you agree again."
     },
     "required": {
       "title": "Wappi needs your agreement first",
@@ -247,10 +238,10 @@
     },
     "parties": {
       "openrouter": "OpenRouter (outside Vietnam)",
-      "astralx": "AstralX",
       "openweather": "OpenWeather",
       "telegram": "Telegram",
-      "smtp": "Email server"
+      "smtp": "Email server",
+      "former": "Former provider"
     },
     "kinds": {
       "question": "question",

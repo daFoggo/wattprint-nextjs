@@ -31,11 +31,8 @@ export function ConsentDialog({
   onClose: () => void
 }) {
   const t = useTranslations("copilot.consent")
-  // The words stay while the dialog eases out.
-  const [shown, setShown] = useState<"wappi" | "voice">("wappi")
   const [state, setState] = useState<"idle" | "saving" | "failed">("idle")
-  const next = purpose === "voice" || purpose === "wappi" ? purpose : undefined
-  if (next && next !== shown) setShown(next)
+  const next = purpose === "wappi"
   const close = () => {
     setState("idle")
     onClose()
@@ -52,10 +49,10 @@ export function ConsentDialog({
   }
   return (
     <ResponsiveDialog
-      open={!!next}
+      open={next}
       onOpenChange={(open) => !open && close()}
-      title={t(`${shown}.title`)}
-      description={t(`${shown}.description`)}
+      title={t("wappi.title")}
+      description={t("wappi.description")}
     >
       <div className="flex flex-col gap-4">
         <dl className="flex flex-col gap-3">
@@ -64,7 +61,7 @@ export function ConsentDialog({
               <dt className="text-xs text-muted-foreground">
                 {t(`labels.${row}`)}
               </dt>
-              <dd className="text-sm">{t(`${shown}.${row}`)}</dd>
+              <dd className="text-sm">{t(`wappi.${row}`)}</dd>
             </div>
           ))}
         </dl>

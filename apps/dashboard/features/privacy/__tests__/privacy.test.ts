@@ -109,12 +109,12 @@ describe("groupOutbound", () => {
       row("2026-11-27T17:30:00Z"),
       row("2026-11-27T17:10:00Z"),
       row("2026-11-27T16:00:00Z"),
-      row("2026-11-27T15:00:00Z", "astralx"),
+      row("2026-11-27T15:00:00Z", "former"),
     ])
     expect(groups.map((g) => [g.day, g.party, g.count])).toEqual([
       ["2026-11-28", "openrouter", 2],
       ["2026-11-27", "openrouter", 1],
-      ["2026-11-27", "astralx", 1],
+      ["2026-11-27", "former", 1],
     ])
   })
 })

@@ -136,7 +136,7 @@
     "start": "Nói chuyện bằng giọng nói",
     "back": "Quay lại khung chat",
     "title": "Nói chuyện với Wappi",
-    "hint": "Chạm để nói, Wappi tự gửi khi bạn ngừng và trả lời bằng giọng nói.",
+    "hint": "Chạm một lần để bắt đầu: Wappi tự gửi khi bạn ngừng, trả lời bằng giọng nói rồi tiếp tục nghe. Chạm để ngắt lời hoặc kết thúc.",
     "dictate": "Đọc để nhập",
     "labels": {
       "idle": "Nói",
@@ -155,8 +155,9 @@
     },
     "unavailable": "Giọng nói chưa sẵn sàng (chưa cấu hình dịch vụ).",
     "tooLong": "Bản ghi dài quá, hãy nói ngắn hơn.",
-    "suspended": "Giọng nói đang tạm ngưng cho tới khi có nhà cung cấp mới. Bạn vẫn gõ để hỏi Wappi được.",
-    "failed": "Chưa nghe rõ, thử lại nhé."
+    "failed": "Chưa nghe rõ, thử lại nhé.",
+    "blocked": "Micro đang bị chặn. Cho phép micro trong cài đặt trang của trình duyệt rồi thử lại.",
+    "close": "Đóng"
   },
   "suggestions": {
     "devices": "Thiết bị nào tốn điện nhất?",
@@ -206,24 +207,14 @@
       "off": "Tắt ở đâu"
     },
     "wappi": {
-      "title": "Cho Wappi dùng AI bên ngoài?",
-      "description": "Để trả lời, Wappi nhờ một dịch vụ AI bên ngoài. Xem trước những gì được gửi đi.",
-      "what": "Câu hỏi của bạn, cuộc trò chuyện đang mở và những con số về điện của nhà cần để trả lời, ở mức chi tiết của nhà (theo ngày hoặc theo giờ).",
-      "to": "OpenRouter, dịch vụ chuyển câu hỏi tới mô hình AI.",
-      "where": "OpenRouter ở ngoài Việt Nam.",
-      "note": "WattPrint yêu cầu OpenRouter chỉ dùng nơi xử lý không lưu lại gì và không lấy dữ liệu để huấn luyện AI. Trước 02/12/2026, khi OpenRouter lỗi, nhà cung cấp AstralX trả lời thay mà không kèm yêu cầu này; AstralX xử lý ở đâu, có chuyển tiếp cho bên nào khác không thì chưa xác nhận được.",
+      "title": "Cho Wappi trò chuyện và nói chuyện với bạn?",
+      "description": "Để trả lời, Wappi nhờ dịch vụ AI bên ngoài. Khi bạn nói hoặc nghe câu trả lời, giọng nói cũng được gửi đi. Xem trước những gì được gửi.",
+      "what": "Câu hỏi bạn gõ (thông tin cá nhân được che trước khi gửi), cuộc trò chuyện đang mở và những con số về điện của nhà cần để trả lời. Khi bạn nói với Wappi, bản ghi âm được gửi nguyên như vậy, không che được. Khi bạn nghe Wappi đọc, chữ của câu trả lời được gửi đi.",
+      "to": "OpenRouter, dịch vụ chuyển yêu cầu tới mô hình AI. Từ đó, bản ghi âm của bạn tới một mô hình nhận dạng giọng nói của Microsoft, và chữ của câu trả lời tới một mô hình giọng đọc của Microsoft.",
+      "where": "Tất cả ở ngoài Việt Nam.",
+      "note": "Bản ghi âm không che được số điện thoại hay địa chỉ bạn nói ra. WattPrint yêu cầu OpenRouter chỉ dùng nơi xử lý không lưu lại gì và không lấy dữ liệu để huấn luyện AI. Trước 02/12/2026, khi OpenRouter lỗi, một nhà cung cấp cũ trả lời thay mà không kèm yêu cầu này; họ xử lý dữ liệu ở đâu, có chuyển tiếp cho bên nào khác không thì chưa xác nhận được.",
       "who": "Nhóm WattPrint.",
-      "off": "Trong Cài đặt > Quyền riêng tư. Khi tắt, Wappi ngừng trả lời cho tới khi bạn đồng ý lại."
-    },
-    "voice": {
-      "title": "Cho Wappi nghe và đọc thành tiếng?",
-      "description": "Giọng nói được gửi tới một dịch vụ bên ngoài để chuyển thành chữ và đọc câu trả lời.",
-      "what": "Bản ghi âm giọng bạn, và chữ của câu trả lời cần đọc thành tiếng. Lời bạn nói, sau khi thành chữ và gửi cho Wappi, được xử lý như câu bạn gõ.",
-      "to": "Hiện chưa có: giọng nói tạm ngưng cho tới khi có nhà cung cấp mới, và bạn sẽ được hỏi lại trước khi gửi gì đi.",
-      "where": "Không gửi đi đâu khi giọng nói tạm ngưng.",
-      "note": "Bản ghi âm không che được thông tin cá nhân: bạn nói gì, như số điện thoại hay địa chỉ, nó được gửi đi nguyên như vậy. Trước 02/12/2026, giọng nói đi qua nhà cung cấp AstralX; họ xử lý ở đâu, có chuyển tiếp cho bên nào khác không thì chưa xác nhận được.",
-      "who": "Nhóm WattPrint.",
-      "off": "Trong Cài đặt > Quyền riêng tư. Khi tắt, micro và chế độ nói chuyện ngừng dùng được."
+      "off": "Trong Cài đặt > Quyền riêng tư. Khi tắt, Wappi ngừng trả lời và ngừng nghe, nói cho tới khi bạn đồng ý lại."
     },
     "required": {
       "title": "Wappi cần bạn đồng ý trước",
@@ -247,10 +238,10 @@
     },
     "parties": {
       "openrouter": "OpenRouter (ngoài Việt Nam)",
-      "astralx": "AstralX",
       "openweather": "OpenWeather",
       "telegram": "Telegram",
-      "smtp": "Máy chủ email"
+      "smtp": "Máy chủ email",
+      "former": "Nhà cung cấp cũ"
     },
     "kinds": {
       "question": "câu hỏi",

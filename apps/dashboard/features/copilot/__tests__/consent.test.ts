@@ -7,7 +7,7 @@ vi.mock("@/lib/http", () => ({ apiFetch, apiResponse: vi.fn() }))
 import en from "@/messages/en/copilot.json"
 import vi_ from "@/messages/vi/copilot.json"
 
-import { sentKey } from "../sent"
+import { sentKey, sentLabelKey } from "../sent"
 import { fetchConsents, putConsent, putFeedback } from "../server"
 
 const body = () => JSON.parse(apiFetch.mock.calls.at(-1)![1].body)
@@ -24,7 +24,7 @@ describe("consents and feedback", () => {
 
   it("reads and writes consents by purpose", async () => {
     const row = {
-      purpose: "voice",
+      purpose: "wappi",
       granted: true,
       version: "1",
       at: null,
@@ -32,24 +32,28 @@ describe("consents and feedback", () => {
     }
     apiFetch.mockResolvedValueOnce([row])
     expect(await fetchConsents("t")).toEqual([
-      { purpose: "voice", granted: true },
+      { purpose: "wappi", granted: true },
     ])
     apiFetch.mockResolvedValueOnce({ ...row, granted: false })
-    await putConsent("t", "voice", false)
-    expect(apiFetch.mock.calls.at(-1)![0]).toBe("/users/me/consents/voice")
+    await putConsent("t", "wappi", false)
+    expect(apiFetch.mock.calls.at(-1)![0]).toBe("/users/me/consents/wappi")
     expect(body()).toEqual({ granted: false })
   })
 })
 
 describe("what was sent", () => {
+  it("words an unknown party as the former provider, an unknown kind as it is", () => {
+    const has = (key: string) => key === "parties.openrouter"
+    expect(sentLabelKey("parties", "openrouter", has)).toBe(
+      "parties.openrouter"
+    )
+    expect(sentLabelKey("parties", "gone", has)).toBe("parties.former")
+    expect(sentLabelKey("kinds", "gone", has)).toBeUndefined()
+    for (const { sent } of [vi_, en]) expect(sent.parties.former).toBeTruthy()
+  })
+
   it("has words in both languages for every id the backend sends", () => {
-    const parties = [
-      "openrouter",
-      "astralx",
-      "openweather",
-      "telegram",
-      "smtp",
-    ]
+    const parties = ["openrouter", "openweather", "telegram", "smtp"]
     const kinds = [
       "question",
       "conversation",

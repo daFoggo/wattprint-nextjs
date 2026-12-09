@@ -1,5 +1,5 @@
 /** Alerts per page of the alerts page (`?page=` in the URL, docs/data-fetching.md section 7.2). */
-export const ALERT_PAGE_SIZE = 20
+export const ALERT_PAGE_SIZE = 5
 
 /** `?page=` as a page number: anything but a positive whole number is the first page. */
 /** No real list has this many pages; a larger `?page=` is capped, not trusted. */

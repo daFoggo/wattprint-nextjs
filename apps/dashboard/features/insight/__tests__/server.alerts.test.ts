@@ -21,7 +21,7 @@ describe("fetchAlerts", () => {
       total: 205,
     })
     expect(http.apiResponse.mock.calls[0]![0]).toBe(
-      "/insights/alerts?limit=20&offset=40"
+      "/insights/alerts?limit=5&offset=10"
     )
   })
 

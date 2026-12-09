@@ -50,7 +50,11 @@ type CopilotState = {
   status: Status
   reaction?: Reaction
   /** Ask; resolves with the stored answer's id once it is done (null if it failed or was stopped). */
-  send: (text: string) => Promise<string | null>
+  /** `onText` gets the answer so far on each token: voice mode reads it aloud as it is written. */
+  send: (
+    text: string,
+    onText?: (answerSoFar: string) => void
+  ) => Promise<string | null>
   stop: () => void
   select: (id?: string) => void
   loadThreads: () => void
@@ -294,7 +298,10 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
     [setReaction]
   )
 
-  const send = async (text: string): Promise<string | null> => {
+  const send = async (
+    text: string,
+    onText?: (answerSoFar: string) => void
+  ): Promise<string | null> => {
     // Every way of asking (composer, suggestion, follow-up, voice) passes here: nothing leaves before the yes.
     if (!consents?.wappi) return null
     // A question while an answer comes (a follow-up, a voice turn) stops that answer rather than being dropped.
@@ -357,7 +364,9 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
       }
       let final: string | null = null
       let ended = false
+      let written = ""
       for await (const event of chatEvents(res.body)) {
+        if (event.event === "token") onText?.((written += event.data.text))
         if (event.event === "meta") {
           // The backend names the conversation and the answer: follow its ids from here on.
           const was = threadId
