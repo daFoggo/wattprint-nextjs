@@ -61,3 +61,6 @@ apps/admin/e2e/.auth/
 
 # sdlc plugin: machine-only overrides
 .claude/sdlc.local.json
+
+# Office lock files (hold the Windows user name)
+~$*
