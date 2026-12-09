@@ -6,7 +6,7 @@
 |---|---|---|
 | Code-splitting | `next/dynamic` với `ssr: false` cho panel Wappi và avatar; `React.lazy` cho form hồ sơ trong theme Keycloak | `features/copilot/components/copilot-panel.tsx:16`, `apps/keycloak-theme/src/login/KcPage.tsx:15` |
 | `useMemo`, `useCallback` | Giữ ổn định giá trị Context của panel và các hàm dùng trong dependency của effect | `copilot-provider.tsx:191-397` |
-| Phân trang phía server | `/dashboard/alerts?page=N`, 20 dòng mỗi trang, tổng từ header `X-Total-Count`, bộ chuyển trang là hai thẻ `<Link>` | `features/insight/server.ts:19-27` |
+| Phân trang phía server | `/dashboard/alerts?page=N`, 5 dòng mỗi trang, tổng từ header `X-Total-Count`, bộ chuyển trang là hai thẻ `<Link>` | `features/insight/server.ts:19-27`, `alert-page.ts:2` |
 | Virtualization | `useVirtualRows` (`@tanstack/react-virtual`) cho thread chat Wappi, bật từ 30 tin | `hooks/use-virtual-rows.ts:16`, `copilot-thread.tsx:171` |
 
 Bảng 5.1. Kỹ thuật tối ưu đã áp dụng [10][11][12].
@@ -46,7 +46,7 @@ Các điểm chưa tối đa và lý do:
 
 Hai thay đổi được đo trên bản production, Lighthouse mobile như trên (412 px), 3 lần xen kẽ giữa hai commit "trước" và "sau" (cách nhau 21 commit); bảng ghi trung vị.
 
-**Cảnh báo (240 dòng mô phỏng): điểm giữ nguyên.** Trung vị 3 lần trước và sau phân trang: hiệu năng 99 và 98, LCP 1 856 và 1 861 ms, TBT 102 và 138 ms, CLS 0. Số đo không đổi, đúng dự kiến: bản "trước" đã cắt cứng 20 dòng nên hai trang nặng như nhau. Phân trang làm 13 trang cảnh báo còn lại xem được; đó là sửa chức năng, không phải tối ưu tốc độ. Một lần đo "sau" bất thường (CLS 0,526) bị trung vị loại.
+**Cảnh báo (240 dòng mô phỏng): điểm giữ nguyên.** Trung vị 3 lần trước và sau phân trang: hiệu năng 99 và 98, LCP 1 856 và 1 861 ms, TBT 102 và 138 ms, CLS 0. Số đo không đổi, đúng dự kiến: bản "trước" đã cắt cứng 20 dòng nên hai trang nặng như nhau. Phân trang làm 13 trang cảnh báo còn lại xem được; đó là sửa chức năng, không phải tối ưu tốc độ. Một lần đo "sau" bất thường (CLS 0,526) bị trung vị loại. Số đo này lấy khi mỗi trang còn 20 dòng; sau đó nhóm giảm xuống 5 dòng nên mỗi trang còn nhẹ hơn, chưa đo lại.
 
 **Chat Wappi (một hội thoại 240 tin mô phỏng): cải thiện rõ.** Hội thoại mở bằng một cú bấm, không có URL nên Lighthouse không đo được; nhóm dùng Performance API của Chrome qua Puppeteer (khung 412 × 823, CPU chậm 4 lần, mở hội thoại, cuộn, GC rồi đọc bộ đếm).
 
