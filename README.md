@@ -3,7 +3,7 @@
 Dashboard và trang giới thiệu của WattPrint: Next.js 16 và React 19 trong monorepo pnpm + Turborepo, giao diện shadcn/ui và Hairline UI, đăng nhập bằng Keycloak, dữ liệu từ backend WattPrint (năm service sau cổng Envoy).
 
 - Backend: repo GitHub [`wattprint-backend`](https://github.com/daFoggo/wattprint-backend), thư mục local `wattprint-fastapi`. Web cần backend đang chạy (cổng Envoy `:21093` chuyển tới account, energy, copilot, notification; Keycloak `:21095`).
-- Tên repo bản nộp môn Lập trình Web nâng cao: `<MãNhóm>_LTWNC_CuoiKy` (điền mã nhóm thật khi nộp).
+- Tên repo bản nộp môn Lập trình Web nâng cao: `RIPT1411-20261-02_LTWNC_CuoiKy` (lớp `RIPT1411-20261-02`, nhóm 05).
 - Tài liệu đối chiếu đề môn Web: [docs/course/web/requirement-map.md](docs/course/web/requirement-map.md).
 - [Bàn giao WattPrint](docs/handoff.md): các repo và thứ tự khởi động.
 - Quy ước dự án nằm ở [docs/](docs/); mục lục ở [AGENTS.md](AGENTS.md).
