@@ -25,7 +25,7 @@ Browser ─cookie─▶ proxy.ts ─▶ updateSession: verify access token (JWKS
 Principles:
 
 1. **No network call to learn who the user is**: the access token is verified locally against cached JWKS (`iss`, `exp`, `typ=Bearer`, `azp` = client id). It does not check `aud`; the backend gateway does.
-2. **Tokens are refreshed in `proxy.ts` only**: Server Components cannot write cookies.
+2. **Tokens are refreshed in `proxy.ts` only**: Server Components cannot write cookies. Next.js `16-proxy.md` warns against slow data fetching or full session management in proxy; WattPrint keeps authorization in the DAL and only calls Keycloak from proxy when an access token is within 60 s of expiry.
 3. **Authorize next to the data** (DAL, Server Actions), not in layouts; `proxy.ts` only redirects optimistically.
 4. **Server Actions are public endpoints**: each authenticates and validates its own input.
 5. **Dashboard resource reads use the current request.** Use `React.cache` to share a result during a render. Actions

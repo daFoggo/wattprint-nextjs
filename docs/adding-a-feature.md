@@ -13,8 +13,8 @@ Read first: [project-structure.md](project-structure.md) §3 (anatomy, component
 | :-: | :--- | :--- |
 | 1 | `features/invoices/schemas.ts` | Zod DTOs (what the UI reads) and form input. Usable on client and server. No `server-only`. |
 | 2 | `features/invoices/server.ts` | `"server-only"`. The **only** backend calls (`apiFetch` for FastAPI). Parse every response with the DTO schema; a failed request throws, it never becomes `[]`. |
-| 3 | `features/invoices/queries.ts` | `"server-only"`. Reads for Server Components. Authorizes next to the data with `requirePermission`; caches with `"use cache: private"` + `cacheTag`. |
-| 4 | `features/invoices/actions.ts` | `"use server"`. Mutations: authorize, validate with Zod, write, `updateTag`, then `redirect`. |
+| 3 | `features/invoices/queries.ts` | `"server-only"`. Reads for Server Components. Authorizes next to the data with `requirePermission`; dedupes per-user reads with `React.cache` (only shared public reads use `"use cache"`). |
+| 4 | `features/invoices/actions.ts` | `"use server"`. Mutations: authorize, validate with Zod, write, `refresh()`, then `redirect`. |
 | 5 | `features/invoices/components/*` | UI around the feature. No logic: forms receive the Server Action as an `action` prop. Never import `server.ts`, `queries.ts`, `lib/dal`, `lib/http`. |
 | 6 | `config/routes.ts`, `config/navigation.ts` | Route constants, `PROTECTED_PREFIXES`, sidebar entry (and a scope if the area has its own menu). |
 | 7 | `app/(dashboard)/…/page.tsx` | Compose: page calls `queries.ts`, wraps every read in `<Suspense>` with a sized skeleton. |
@@ -59,27 +59,22 @@ export async function fetchInvoices(token: string) {
 The backend contract comes from its OpenAPI
 (the OpenAPI export (`wattprint-fastapi/services/core/scripts/export_openapi.py`; the gateway does not serve `/openapi.json`)), never from guessing endpoints.
 
-## 3. Queries: cache, authorize, tag
+## 3. Queries: authorize and dedupe
 
 ```ts
 // features/invoices/queries.ts
 import "server-only"
-import { cacheLife, cacheTag } from "next/cache"
+import { cache } from "react"
 
 import { requirePermission } from "@/lib/dal"
 
 import { fetchInvoices } from "./server"
 
-/** One tag per user: an action expires it with `updateTag`. */
-export const invoicesTag = (userId: string) => `invoices:${userId}`
-
-export async function getInvoices() {
-  "use cache: private" // per-user and token-bound: browser only, never stored on the server
-  cacheLife({ stale: 300, revalidate: 300, expire: 3600 })
+/** Per-user reads stay fresh and dedupe within one render via React.cache. */
+export const getInvoices = cache(async () => {
   const session = await requirePermission("account:view")
-  cacheTag(invoicesTag(session.userId))
   return fetchInvoices(session.accessToken)
-}
+})
 ```
 
 Layouts never authorize (they would block streaming). Authorization lives in the query, next to the data, so every route that
@@ -91,13 +86,12 @@ page share a single fill. See [data-fetching.md](data-fetching.md).
 ```ts
 // features/invoices/actions.ts
 "use server"
-import { updateTag } from "next/cache"
+import { refresh } from "next/cache"
 import { redirect } from "next/navigation"
 
 import { isExpectedDataError } from "@/lib/errors"
 import { requirePermission } from "@/lib/dal"
 
-import { invoicesTag } from "./queries"
 import { CreateInvoiceSchema } from "./schemas"
 import { insertInvoice } from "./server"
 
@@ -121,7 +115,7 @@ export async function createInvoiceAction(
     if (isExpectedDataError(error)) return { error: error.message, values }
     throw error
   }
-  updateTag(invoicesTag(session.userId))
+  refresh()
   redirect(`/dashboard/invoices/${id}`) // outside try/catch: redirect throws
 }
 ```
@@ -192,5 +186,5 @@ Look and spacing: [design-system.md](design-system.md); use Hairline UI componen
 - [ ] Files follow the order above; no feature imports `app/` or another feature (ESLint enforces it).
 - [ ] No arbitrary Tailwind values; sizes come from component props ([design-system.md](design-system.md)).
 - [ ] Every runtime read is inside `<Suspense>` with a sized skeleton.
-- [ ] Mutations: authorize → Zod → write → `updateTag` → `redirect`.
+- [ ] Mutations: authorize → Zod → write → `refresh()` → `redirect`.
 - [ ] `pnpm check` and `pnpm build` pass; the page was opened in a running app (sign in through the local Keycloak).

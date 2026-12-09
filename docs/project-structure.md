@@ -73,8 +73,8 @@ features/<name>/
 │   ├── <name>-table.tsx
 │   └── <name>-filters.tsx
 ├── server.ts           # [server-only] The only backend I/O (FastAPI via lib/http); DTOs via Zod
-├── queries.ts          # Reads for Server Components; verifies session via DAL; "use cache"
-├── actions.ts          # [use server] Mutations; validates input; checks auth; calls updateTag()
+├── queries.ts          # [server-only] Reads for Server Components; requirePermission + React.cache ("use cache" only for shared public data)
+├── actions.ts          # [use server] Mutations; checks auth; validates input; calls refresh()
 ├── schemas.ts          # Zod schemas & TypeScript types; safe for both client and server
 └── __tests__/          # Colocated unit and integration tests
 ```
@@ -88,8 +88,8 @@ features/<name>/
 | File | Directive | Allowed Imports | Forbidden Imports | Primary Responsibility |
 | :--- | :--- | :--- | :--- | :--- |
 | `server.ts` | `import "server-only"` | `lib/http`, `lib/env`, DB clients, Zod | `lib/dal`, `next/headers`, `cookies()`, `app/` | Pure I/O. Does not know about user sessions or request caches. Returns typed DTOs. |
-| `queries.ts` | None / `"use cache"` | `lib/dal`, `./server`, `./schemas` | `app/`, other features | Data reader for Server Components. Calls `verifySession()`, invokes `server.ts`, manages cache lifetimes. |
-| `actions.ts` | `"use server"` | `lib/dal`, `./server`, `./schemas`, `next/cache` | `app/`, other features | Form/action mutations. Calls `verifySession()`, validates with Zod, writes via `server.ts`, calls `updateTag()`. |
+| `queries.ts` | `import "server-only"` | `lib/dal`, `./server`, `./schemas` | `app/`, other features | Data reader for Server Components. Calls `requirePermission()`, invokes `server.ts`, dedupes with `React.cache` (uses `"use cache"` only for shared public data). |
+| `actions.ts` | `"use server"` | `lib/dal`, `./server`, `./schemas`, `next/cache` | `app/`, other features | Form/action mutations. Calls `requirePermission()`, validates with Zod, writes via `server.ts`, calls `refresh()`. |
 | `schemas.ts` | None | `zod` | Any server-only module | Single Source of Truth for domain models, form input schemas, and inferred TypeScript types. |
 | `components/` | None or `"use client"`| `@workspace/ui`, `./schemas`, `actions.ts` | `server.ts`, `queries.ts`, `lib/dal`, `lib/http` | Presentational and interactive UI. Receives query data via props or un-awaited promises. |
 

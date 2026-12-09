@@ -62,7 +62,7 @@ For complete project structure conventions, feature anatomy, and package extract
 | Filters, search, pagination | URL search params: `<Form>` / `<Link>`, the Server Component re-reads | [7.2](#72-interactive-lists-and-forms-without-a-client-data-library) |
 | Instant feedback while a write runs | `useOptimistic` + `useTransition`, `useActionState` | [7.2](#72-interactive-lists-and-forms-without-a-client-data-library), [8.3](#83-pending-and-optimistic-ui) |
 | Live data (polling, focus refetch) | Not needed so far; see the rule in [7.3](#73-when-a-client-data-library-would-be-justified) | [7.3](#73-when-a-client-data-library-would-be-justified) |
-| Webhooks, OAuth callbacks, non-UI responses | Route Handler (never for this app's own UI reads) | [7.4](#74-route-handlers) |
+| Webhooks, OAuth callbacks, non-UI responses, on-demand Wappi reads | Route Handler (never for standard page UI reads; Wappi is the explicit exception in [7.4](#74-route-handlers)) | [7.4](#74-route-handlers) |
 | Writing data | Server Action in `actions.ts` | [8](#8-mutations) |
 
 **Server-first is the only default.** The app ships no client data library (no TanStack Query, no SWR): reads happen in Server
@@ -351,8 +351,8 @@ components** with background revalidation (polling, focus or reconnect refetch, 
 
 `app/**/route.ts` are public HTTP endpoints: authenticate, validate, rate-limit, and never forward incoming headers to the
 response. Use them for webhooks (`revalidateTag(tag, "max")` or `{ expire: 0 }`), OAuth callbacks and non-UI responses, not
-for this app's own UI reads (Server Components call `queries.ts` directly). With Cache Components a `GET` handler prerenders
-like a page unless it reads the request, uncached data or `Math.random()`; `"use cache"` must go on a helper.
+for standard page UI reads (Server Components call `queries.ts` directly). The explicit exception is Wappi (`/api/copilot/*`), which reads on demand when the user opens the chat panel (see `docs/performance-optimization.md` §1.1) and calls `connection()` so each request runs dynamically with the caller's session. With Cache Components a `GET` handler prerenders
+like a page unless it reads the request, uncached data, `connection()`, or `Math.random()`; `"use cache"` must go on a helper.
 
 `proxy.ts` also runs on `/api/` so that a handler reading the session gets the same token refresh as page requests (it skips
 locale routing there); each handler still authorizes with the DAL.
