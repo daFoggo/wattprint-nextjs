@@ -9,7 +9,7 @@ section 10 lists what was and was not verified. For data fetching see [data-fetc
 folder layout see [project-structure.md](project-structure.md), for navigation and layouts see
 [routing-and-layouts.md](routing-and-layouts.md).
 
-Zustand is **not installed by default**. Add it only when a feature needs it: `pnpm --filter dashboard add zustand`
+Zustand is installed in `apps/dashboard` and used by one feature, Wappi (`features/copilot/store.ts`, one store per provider). Add it to another feature only when that feature needs shared client-only state.
 (plus `immer` if you use the `immer` middleware).
 
 ---

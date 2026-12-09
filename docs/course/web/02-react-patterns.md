@@ -40,7 +40,7 @@ Lý do thiết kế theo Compound Component:
 ## Hạn chế đã biết
 
 - Dashboard chỉ có đúng 2 custom hook generic do nhóm viết (`useVirtualRows<T>` và `useDebouncedValue<T>`). Hai hook generic khác trong `packages/ui` (`useShake<T>`, `useInteractionActivity<T>`) thuộc mã Hairline vendored nên không tính là mã nhóm viết.
-- `DetailSheet` chỉ dùng ở 1 nơi (`add-alert.tsx:102-125`) và chỉ dùng 3 trên 8 phần ghép; 5 phần bố cục hai cột (`Split`, `List`, `Main`, `PaneHeader`, `PaneBody`) hiện chưa có màn hình nào dùng, nên nhóm 2 được đánh dấu **Một phần** trong [requirement-map.md](requirement-map.md).
+- `DetailSheet` do nhóm viết hiện dùng ở 1 nơi (`add-alert.tsx:102-125`) và chỉ dùng 3 trên 8 phần ghép; 5 phần bố cục hai cột (`Split`, `List`, `Main`, `PaneHeader`, `PaneBody`) hiện chưa có màn hình nào dùng, nên nhóm làm rõ giới hạn này ở [requirement-map.md](requirement-map.md).
 
 ## Tài liệu chính thức
 

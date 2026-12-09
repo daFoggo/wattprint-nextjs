@@ -1,0 +1,27 @@
+{"page":"Landing","url":"http://localhost:11091/vi","run":1,"final":"http://localhost:11091/","perf":95,"a11y":100,"bp":96,"seo":100,"fcp":901,"lcp":1220,"tbt":273,"cls":0}
+{"page":"Landing","url":"http://localhost:11091/vi","run":2,"final":"http://localhost:11091/","perf":99,"a11y":100,"bp":96,"seo":100,"fcp":922,"lcp":1291,"tbt":132,"cls":0}
+{"page":"Landing","url":"http://localhost:11091/vi","run":3,"final":"http://localhost:11091/","perf":100,"a11y":100,"bp":96,"seo":100,"fcp":882,"lcp":1213,"tbt":66,"cls":0}
+{"page":"Tổng quan","url":"http://localhost:11092/vi/dashboard","run":1,"final":"http://localhost:11092/dashboard","perf":98,"a11y":97,"bp":100,"seo":63,"fcp":1271,"lcp":2035,"tbt":101,"cls":0.033}
+{"page":"Tổng quan","url":"http://localhost:11092/vi/dashboard","run":2,"final":"http://localhost:11092/dashboard","perf":97,"a11y":97,"bp":100,"seo":63,"fcp":1310,"lcp":2171,"tbt":153,"cls":0}
+{"page":"Tổng quan","url":"http://localhost:11092/vi/dashboard","run":3,"final":"http://localhost:11092/dashboard","perf":98,"a11y":97,"bp":100,"seo":63,"fcp":1224,"lcp":2211,"tbt":76,"cls":0.033}
+{"page":"Thống kê","url":"http://localhost:11092/vi/dashboard/statistics","run":1,"final":"http://localhost:11092/dashboard/statistics","perf":98,"a11y":96,"bp":96,"seo":63,"fcp":1290,"lcp":2315,"tbt":40,"cls":0}
+{"page":"Thống kê","url":"http://localhost:11092/vi/dashboard/statistics","run":2,"final":"http://localhost:11092/dashboard/statistics","perf":98,"a11y":96,"bp":96,"seo":63,"fcp":1266,"lcp":2074,"tbt":108,"cls":0}
+{"page":"Thống kê","url":"http://localhost:11092/vi/dashboard/statistics","run":3,"final":"http://localhost:11092/dashboard/statistics","perf":95,"a11y":96,"bp":96,"seo":63,"fcp":1280,"lcp":2276,"tbt":183,"cls":0}
+{"page":"Thiết bị","url":"http://localhost:11092/vi/dashboard/devices","run":1,"final":"http://localhost:11092/dashboard/devices","perf":96,"a11y":92,"bp":100,"seo":63,"fcp":1250,"lcp":2235,"tbt":180,"cls":0}
+{"page":"Thiết bị","url":"http://localhost:11092/vi/dashboard/devices","run":2,"final":"http://localhost:11092/dashboard/devices","perf":99,"a11y":92,"bp":100,"seo":63,"fcp":1308,"lcp":2018,"tbt":69,"cls":0}
+{"page":"Thiết bị","url":"http://localhost:11092/vi/dashboard/devices","run":3,"final":"http://localhost:11092/dashboard/devices","perf":99,"a11y":92,"bp":100,"seo":63,"fcp":1217,"lcp":2007,"tbt":40,"cls":0}
+{"page":"Cảnh báo","url":"http://localhost:11092/vi/dashboard/alerts","run":1,"final":"http://localhost:11092/dashboard/alerts","perf":97,"a11y":96,"bp":100,"seo":63,"fcp":1260,"lcp":2124,"tbt":168,"cls":0}
+{"page":"Cảnh báo","url":"http://localhost:11092/vi/dashboard/alerts","run":2,"final":"http://localhost:11092/dashboard/alerts","perf":99,"a11y":96,"bp":100,"seo":63,"fcp":1258,"lcp":2013,"tbt":42,"cls":0}
+{"page":"Cảnh báo","url":"http://localhost:11092/vi/dashboard/alerts","run":3,"final":"http://localhost:11092/dashboard/alerts","perf":80,"a11y":96,"bp":100,"seo":63,"fcp":1226,"lcp":1963,"tbt":32,"cls":0.42}
+{"page":"Hóa đơn","url":"http://localhost:11092/vi/dashboard/bill","run":1,"final":"http://localhost:11092/dashboard/bill","perf":97,"a11y":97,"bp":100,"seo":63,"fcp":1218,"lcp":2146,"tbt":157,"cls":0}
+{"page":"Hóa đơn","url":"http://localhost:11092/vi/dashboard/bill","run":2,"final":"http://localhost:11092/dashboard/bill","perf":99,"a11y":97,"bp":100,"seo":63,"fcp":1241,"lcp":1964,"tbt":20,"cls":0}
+{"page":"Hóa đơn","url":"http://localhost:11092/vi/dashboard/bill","run":3,"final":"http://localhost:11092/dashboard/bill","perf":99,"a11y":97,"bp":100,"seo":63,"fcp":1251,"lcp":2034,"tbt":30,"cls":0.032}
+{"page":"Kế hoạch","url":"http://localhost:11092/vi/dashboard/plan","run":1,"final":"http://localhost:11092/dashboard/plan","perf":96,"a11y":96,"bp":100,"seo":63,"fcp":1278,"lcp":1992,"tbt":198,"cls":0}
+{"page":"Kế hoạch","url":"http://localhost:11092/vi/dashboard/plan","run":2,"final":"http://localhost:11092/dashboard/plan","perf":99,"a11y":96,"bp":100,"seo":63,"fcp":1266,"lcp":1831,"tbt":47,"cls":0}
+{"page":"Kế hoạch","url":"http://localhost:11092/vi/dashboard/plan","run":3,"final":"http://localhost:11092/dashboard/plan","perf":99,"a11y":96,"bp":100,"seo":63,"fcp":1225,"lcp":1815,"tbt":17,"cls":0}
+{"page":"Cài đặt","url":"http://localhost:11092/vi/dashboard/settings","run":1,"final":"http://localhost:11092/dashboard/settings","perf":99,"a11y":96,"bp":100,"seo":63,"fcp":1104,"lcp":2128,"tbt":55,"cls":0}
+{"page":"Cài đặt","url":"http://localhost:11092/vi/dashboard/settings","run":2,"final":"http://localhost:11092/dashboard/settings","perf":99,"a11y":96,"bp":100,"seo":63,"fcp":1095,"lcp":2116,"tbt":45,"cls":0}
+{"page":"Cài đặt","url":"http://localhost:11092/vi/dashboard/settings","run":3,"final":"http://localhost:11092/dashboard/settings","perf":99,"a11y":96,"bp":100,"seo":63,"fcp":1135,"lcp":2147,"tbt":31,"cls":0}
+{"page":"Wappi","url":"http://localhost:11092/vi/dashboard/copilot","run":1,"final":"http://localhost:11092/dashboard/copilot","perf":95,"a11y":100,"bp":100,"seo":60,"fcp":1082,"lcp":2282,"tbt":195,"cls":0}
+{"page":"Wappi","url":"http://localhost:11092/vi/dashboard/copilot","run":2,"final":"http://localhost:11092/dashboard/copilot","perf":99,"a11y":100,"bp":100,"seo":60,"fcp":1068,"lcp":2073,"tbt":79,"cls":0}
+{"page":"Wappi","url":"http://localhost:11092/vi/dashboard/copilot","run":3,"final":"http://localhost:11092/dashboard/copilot","perf":99,"a11y":100,"bp":100,"seo":60,"fcp":1067,"lcp":1975,"tbt":5,"cls":0}

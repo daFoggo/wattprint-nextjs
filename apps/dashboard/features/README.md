@@ -17,7 +17,7 @@ Create only the files a feature needs.
 
 ## Reference Implementation
 
-- **`features/auth`**: Sign-in with Google through Keycloak (`signInWithKeycloakAction`, `signOutAction`). Its components hold no logic: each takes the Server Action as an `action` prop.
+- **`features/auth`**: Sign-in with Google through Keycloak (`signInWithGoogleAction`, `signInWithEmailAction`, `signOutAction`, demo and account actions). Its components hold no logic: each takes the Server Action as an `action` prop.
 
 New feature: follow [docs/adding-a-feature.md](../../../docs/adding-a-feature.md) (file order, code shapes, checklist).
 

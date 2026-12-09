@@ -28,7 +28,7 @@ next-mono-base/
 │   │   │   │   └── (dashboard)/            # Authenticated shell (sidebar, Wappi panel)
 │   │   │   │       ├── (pages)/dashboard/  # Main column with the breadcrumb
 │   │   │   │       └── (chat)/dashboard/copilot/  # Wappi's full-height page
-│   │   │   ├── api/copilot/                # Route Handlers: chat, conversations, voice
+│   │   │   ├── api/copilot/                # Route Handlers: chat, consents, conversations, voice
 │   │   │   ├── auth/                       # callback, expired
 │   │   │   ├── global-error.tsx            # Root layout fatal error boundary
 │   │   │   └── robots.ts
@@ -36,7 +36,7 @@ next-mono-base/
 │   │   ├── components/
 │   │   │   ├── layout/                     # sidebar/, header/, column-header, page-head
 │   │   │   └── shared/                     # Presentational pieces used by several features
-│   │   ├── lib/                            # auth, dal, env, env.public, errors, http, url, use-landing-href, zod-config
+│   │   ├── lib/                            # action-result, auth, dal, env, env.public, errors, http, time, url, use-landing-href, zod-config
 │   │   ├── config/                         # Navigation, routes, auth
 │   │   ├── hooks/                          # Client-only hooks: use-media-query and the typed generics use-virtual-rows (Wappi thread) and use-debounced-value (members search)
 │   │   ├── i18n/, messages/                # next-intl
@@ -48,7 +48,7 @@ next-mono-base/
 ├── packages/
 │   ├── ui/                                 # Primitive shadcn/ui components (@workspace/ui)
 │   ├── auth/                               # Keycloak provider, roles, proxy refresh (@workspace/auth)
-│   ├── ui-patterns/                        # Composed UI both apps share: ThemeProvider, ThemeToggle, AppLogo (@workspace/ui-patterns)
+│   ├── ui-patterns/                        # Composed UI both apps share: ThemeProvider, ThemeToggle, AppLogo, LinkButton, Wappi avatar (@workspace/ui-patterns)
 │   ├── eslint-config/                      # Shared ESLint flat configurations
 │   └── typescript-config/                  # Shared tsconfig base files
 ├── docs/                                   # Single Source of Truth architecture documentation
@@ -212,7 +212,7 @@ UI components consume this interface via `use(Context)`. This allows swapping th
 ### Client State Rules
 - **URL First**: Filter state, search queries, pagination, and active tabs live in URL `searchParams`. Do not duplicate URL state into React state or client stores.
 - **Component State**: Transient UI state (menu open/close, active hover, input focus) lives in standard React `useState`.
-- **Global client store**: none is installed. State lives in the URL, cookies or the component tree. Add a store library only when client-only state cannot be represented there (e.g. multi-step canvas editor, audio player), and write its doc with it.
+- **Global client store**: one, for Wappi (`features/copilot/store.ts`, Zustand store factory; see [client-state.md](client-state.md)). Everything else lives in the URL, cookies, Context or the component tree. Add a store only when client-only state cannot be represented there, and write its doc with it.
 
 ---
 

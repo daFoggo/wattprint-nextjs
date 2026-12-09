@@ -23,7 +23,7 @@ export async function updateItemAction(_prev: State, formData: FormData): Promis
   try {
     await patchItem(session.accessToken, parsed.data)
   } catch (error) {
-    if (isExpectedApiError(error)) return { error: error.message }
+    if (isExpectedDataError(error)) return { error: error.message }
     throw error // Unexpected errors bubble to error.tsx
   }
 

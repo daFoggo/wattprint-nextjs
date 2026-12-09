@@ -15,6 +15,7 @@
   "accountLabel": "Account: {name}",
   "theme": "Theme",
   "toggleSidebar": "Toggle sidebar",
+  "homeLink": "WattPrint, back to the dashboard",
   "breadcrumb": "Breadcrumb",
   "resizeSheet": "Resize sheet",
   "close": "Close",

@@ -372,7 +372,7 @@ export async function updateThingAction(_prev: State, formData: FormData): Promi
   try {
     await patchThing(session.accessToken, parsed.data)        // 3. write
   } catch (error) {
-    if (isExpectedApiError(error)) return { error: error.message }        // expected → value
+    if (isExpectedDataError(error)) return { error: error.message }        // expected → value
     throw error                                                // unexpected → error.tsx
   }
   refresh()                                                    // 4. refresh fresh per-user reads (use updateTag only for tagged caches)

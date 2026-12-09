@@ -447,7 +447,7 @@ export default async function Image({
 
 ## One domain for landing and dashboard (multi-zone)
 
-`apps/web` owns the domain and proxies the dashboard paths (`/sign-in`, `/dashboard`, `/auth`, and the prefix of every scope you add) to `apps/dashboard` with `rewrites` in `apps/web/next.config.ts`. The dashboard sets `assetPrefix: "/dashboard-static"` so its `/_next` assets do not collide with the landing page, and `serverActions.allowedOrigins` so Server Actions accept the landing domain as `Origin`.
+`apps/web` owns the domain and proxies the dashboard paths (`/sign-in`, `/dashboard`, `/auth`, `/api/copilot`, and the prefix of every scope you add) to `apps/dashboard` with `rewrites` in `apps/web/next.config.ts`. The dashboard sets `assetPrefix: "/dashboard-static"` so its `/_next` assets do not collide with the landing page, and `serverActions.allowedOrigins` so Server Actions accept the landing domain as `Origin`.
 
 Deploy as two Vercel projects (free on Hobby): the dashboard project (Root Directory `apps/dashboard`) keeps its `*.vercel.app` address, and only the web project gets the public domain. Set:
 

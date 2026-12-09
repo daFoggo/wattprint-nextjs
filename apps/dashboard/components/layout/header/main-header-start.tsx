@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation"
 import { IconChevronRight } from "@tabler/icons-react"
+import { useTranslations } from "next-intl"
 
 import { SidebarTrigger } from "@/components/layout/sidebar/sidebar"
 import { AppLogo } from "@workspace/ui-patterns/app-logo"
@@ -11,10 +12,11 @@ import { DASHBOARD_PATH } from "@/config/routes"
  * Without children (Wappi's page) it is only the toggle and the logo.
  */
 export function MainHeaderStart({ children }: { children?: React.ReactNode }) {
+  const t = useTranslations("layout")
   return (
     <div className="flex h-8 min-w-0 items-center gap-2">
       <SidebarTrigger className="-ml-1.5 md:hidden" />
-      <Link href={DASHBOARD_PATH} className="shrink-0 md:hidden">
+      <Link href={DASHBOARD_PATH} aria-label={t("homeLink")} className="shrink-0 md:hidden">
         <AppLogo textClassName="max-sm:hidden" />
       </Link>
       {children ? (

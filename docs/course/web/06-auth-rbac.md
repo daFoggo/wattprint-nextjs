@@ -16,7 +16,7 @@ Luồng đăng nhập PKCE lưu token trong cookie `httpOnly` (`.access`, `.refr
 
 Quyền thật nằm ở backend theo vai trò trong từng hộ gia đình (`owner`, `member` mức `full`, `member` mức `daily`, `viewer` khách demo) và vai trò realm `admin` cho quản trị danh sách người dùng.
 
-Phía web khai báo lại ma trận này thành dữ liệu thuần có kiểu tại `packages/auth/src/permissions.ts:34-49` (`HOME_PERMISSIONS`) và hàm kiểm tra `can(member, permission)` (`:58-66`). Ma trận phía web chỉ để báo sớm trên UI và DAL; backend kiểm tra lại lần cuối ở mọi request.
+Phía web khai báo lại ma trận này thành dữ liệu thuần có kiểu tại `packages/auth/src/permissions.ts:44-49` (`HOME_PERMISSIONS`) và hàm kiểm tra `can(member, permission)` (`:58-66`). Ma trận phía web chỉ để báo sớm trên UI và DAL; backend kiểm tra lại lần cuối ở mọi request.
 
 | Quyền (`HomePermission`) | `owner` | `member-full` | `member-daily` | `viewer` (khách demo) |
 |---|---|---|---|---|

@@ -1,0 +1,235 @@
+﻿{
+ "Landing": {
+  "url": "http://localhost:11091/vi",
+  "final": "http://localhost:11091/",
+  "fails": [
+   {
+    "cat": "best-practices",
+    "id": "inspector-issues",
+    "title": "Issues were logged in the `Issues` panel in Chrome Devtools",
+    "score": 0,
+    "items": [
+     "{\"issueType\":\"Content security policy\",\"subItems\":{\"type\":\"subitems\",\"items\":[]}}"
+    ]
+   }
+  ]
+ },
+ "Tổng quan": {
+  "url": "http://localhost:11092/vi/dashboard",
+  "final": "http://localhost:11092/dashboard",
+  "fails": [
+   {
+    "cat": "accessibility",
+    "id": "link-name",
+    "title": "Links do not have a discernible name",
+    "score": 0,
+    "items": [
+     "<a class=\"shrink-0 md:hidden\" href=\"/dashboard\">"
+    ]
+   },
+   {
+    "cat": "accessibility",
+    "id": "label-content-name-mismatch",
+    "title": "Elements with visible text labels do not have matching accessible names.",
+    "score": 0,
+    "items": [
+     "<button type=\"button\" aria-label=\"Thời tiết: 6°C, ít mây. Mở dự báo 24 giờ tới.\" class=\"relative isolate h-18 w-64 cursor-pointer overflow-clip rounded-2xl border…\" id=\"_R_19bsnqbrcnmivbH1_\" aria-haspopup=\"dialog\" aria-expanded=\"false\">",
+     "<button type=\"button\" aria-pressed=\"true\" aria-label=\"Khác: 68,2 kWh, 77%\" class=\"flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-2 te…\" style=\"opacity:1\">",
+     "<button type=\"button\" aria-pressed=\"true\" aria-label=\"Dishwasher: 7,6 kWh, 9%\" class=\"flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-2 te…\" style=\"opacity:1\">",
+     "<button type=\"button\" aria-pressed=\"true\" aria-label=\"Fridge-Freezer: 4,5 kWh, 5%\" class=\"flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-2 te…\" style=\"opacity:1\">"
+    ]
+   },
+   {
+    "cat": "seo",
+    "id": "is-crawlable",
+    "title": "Page is blocked from indexing",
+    "score": 0,
+    "items": [
+     "http://localhost:11092/robots.txt"
+    ]
+   }
+  ]
+ },
+ "Thống kê": {
+  "url": "http://localhost:11092/vi/dashboard/statistics",
+  "final": "http://localhost:11092/dashboard/statistics",
+  "fails": [
+   {
+    "cat": "accessibility",
+    "id": "link-name",
+    "title": "Links do not have a discernible name",
+    "score": 0,
+    "items": [
+     "<a class=\"shrink-0 md:hidden\" href=\"/dashboard\">"
+    ]
+   },
+   {
+    "cat": "best-practices",
+    "id": "font-size",
+    "title": "Document doesn't use legible font sizes",
+    "score": 0,
+    "items": [
+     "http://localhost:11092/dashboard-static/_next/static/chunks/1fasezx9uw4ck.css",
+     "{\"source\":{\"type\":\"code\",\"value\":\"Add'l illegible text\"},\"selector\":\"\",\"coverage\":\"72.37%\",\"fontSize\":\"< 12px\"}",
+     "{\"source\":{\"type\":\"code\",\"value\":\"Legible text\"},\"selector\":\"\",\"coverage\":\"26.57%\",\"fontSize\":\"≥ 12px\"}"
+    ]
+   },
+   {
+    "cat": "seo",
+    "id": "is-crawlable",
+    "title": "Page is blocked from indexing",
+    "score": 0,
+    "items": [
+     "http://localhost:11092/robots.txt"
+    ]
+   }
+  ]
+ },
+ "Thiết bị": {
+  "url": "http://localhost:11092/vi/dashboard/devices",
+  "final": "http://localhost:11092/dashboard/devices",
+  "fails": [
+   {
+    "cat": "accessibility",
+    "id": "aria-required-children",
+    "title": "Elements with an ARIA `[role]` that require children to contain a specific `[role]` are missing some or all of those required children.",
+    "score": 0,
+    "items": [
+     "<div data-row-id=\"01a23ff5-4d41-7246-b8f3-8b7f332fbfeb\" role=\"row\" aria-rowindex=\"2\" tabindex=\"0\" class=\"relative border-b border-border transition-colors duration-200 last:border…\">",
+     "<div data-row-id=\"01a23ff5-4d2f-79ab-b8a1-95c1a2d7ae10\" role=\"row\" aria-rowindex=\"3\" tabindex=\"-1\" class=\"relative border-b border-border transition-colors duration-200 last:border…\">",
+     "<div data-row-id=\"01a23ff5-4d23-783b-8516-033e6a2e3084\" role=\"row\" aria-rowindex=\"4\" tabindex=\"-1\" class=\"relative border-b border-border transition-colors duration-200 last:border…\">",
+     "<div data-row-id=\"01a23ff5-4d3d-79ea-b29f-ce26e9fb7180\" role=\"row\" aria-rowindex=\"5\" tabindex=\"-1\" class=\"relative border-b border-border transition-colors duration-200 last:border…\">"
+    ]
+   },
+   {
+    "cat": "accessibility",
+    "id": "link-name",
+    "title": "Links do not have a discernible name",
+    "score": 0,
+    "items": [
+     "<a class=\"shrink-0 md:hidden\" href=\"/dashboard\">"
+    ]
+   },
+   {
+    "cat": "seo",
+    "id": "is-crawlable",
+    "title": "Page is blocked from indexing",
+    "score": 0,
+    "items": [
+     "http://localhost:11092/robots.txt"
+    ]
+   }
+  ]
+ },
+ "Cảnh báo": {
+  "url": "http://localhost:11092/vi/dashboard/alerts",
+  "final": "http://localhost:11092/dashboard/alerts",
+  "fails": [
+   {
+    "cat": "accessibility",
+    "id": "link-name",
+    "title": "Links do not have a discernible name",
+    "score": 0,
+    "items": [
+     "<a class=\"shrink-0 md:hidden\" href=\"/dashboard\">"
+    ]
+   },
+   {
+    "cat": "seo",
+    "id": "is-crawlable",
+    "title": "Page is blocked from indexing",
+    "score": 0,
+    "items": [
+     "http://localhost:11092/robots.txt"
+    ]
+   }
+  ]
+ },
+ "Hóa đơn": {
+  "url": "http://localhost:11092/vi/dashboard/bill",
+  "final": "http://localhost:11092/dashboard/bill",
+  "fails": [
+   {
+    "cat": "accessibility",
+    "id": "link-name",
+    "title": "Links do not have a discernible name",
+    "score": 0,
+    "items": [
+     "<a class=\"shrink-0 md:hidden\" href=\"/dashboard\">"
+    ]
+   },
+   {
+    "cat": "seo",
+    "id": "is-crawlable",
+    "title": "Page is blocked from indexing",
+    "score": 0,
+    "items": [
+     "http://localhost:11092/robots.txt"
+    ]
+   }
+  ]
+ },
+ "Kế hoạch": {
+  "url": "http://localhost:11092/vi/dashboard/plan",
+  "final": "http://localhost:11092/dashboard/plan",
+  "fails": [
+   {
+    "cat": "accessibility",
+    "id": "link-name",
+    "title": "Links do not have a discernible name",
+    "score": 0,
+    "items": [
+     "<a class=\"shrink-0 md:hidden\" href=\"/dashboard\">"
+    ]
+   },
+   {
+    "cat": "seo",
+    "id": "is-crawlable",
+    "title": "Page is blocked from indexing",
+    "score": 0,
+    "items": [
+     "http://localhost:11092/robots.txt"
+    ]
+   }
+  ]
+ },
+ "Cài đặt": {
+  "url": "http://localhost:11092/vi/dashboard/settings",
+  "final": "http://localhost:11092/dashboard/settings",
+  "fails": [
+   {
+    "cat": "accessibility",
+    "id": "link-name",
+    "title": "Links do not have a discernible name",
+    "score": 0,
+    "items": [
+     "<a class=\"shrink-0 md:hidden\" href=\"/dashboard\">"
+    ]
+   },
+   {
+    "cat": "seo",
+    "id": "is-crawlable",
+    "title": "Page is blocked from indexing",
+    "score": 0,
+    "items": [
+     "http://localhost:11092/robots.txt"
+    ]
+   }
+  ]
+ },
+ "Wappi": {
+  "url": "http://localhost:11092/vi/dashboard/copilot",
+  "final": "http://localhost:11092/dashboard/copilot",
+  "fails": [
+   {
+    "cat": "seo",
+    "id": "is-crawlable",
+    "title": "Page is blocked from indexing",
+    "score": 0,
+    "items": [
+     "http://localhost:11092/robots.txt"
+    ]
+   }
+  ]
+ }
+}
