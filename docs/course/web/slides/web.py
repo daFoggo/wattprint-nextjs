@@ -299,7 +299,7 @@ def s12_architecture(d):
     node(d, 528, 488, 280, 104, "Envoy", "API gateway", "focal", logo="envoyproxy")
     node(d, 528, 744, 280, 104, "RabbitMQ", "sự kiện · outbox", "store", logo="rabbitmq")
     edge(d, [(M + 300, 540), (528, 540)], color=BRAND, label="/api/*")
-    edge(d, [(668, 488), (668, 392)], dash="dash", label="JWKS")
+    edge(d, [(668, 488), (668, 392)], dash="dash", label="JWKS · cache 1 giờ")
     boundary(d, 920, 248, 520, 680, "Services · FastAPI", logo="fastapi")
     svcs = [("core", "điện · hóa đơn · cảnh báo", "service"), ("account", "người dùng · nhà · authz", "service"),
             ("copilot", "Wappi · 17 công cụ", "service"), ("notification", "email", "service"),
@@ -449,7 +449,7 @@ def s17_render_state(d):
     ledger(d, M, 248, [240, 300, 560], ["Trang", "Render", "Chi tiết"], [
         ["Landing", "SSG + Metadata", "sitemap, robots, JSON-LD"],
         ["Dashboard", "PPR", "Khung dựng sẵn; mỗi ô stream trong <Suspense> có skeleton riêng"],
-        ["Wappi", "PPR + CSR", "Hội thoại tải bằng next/dynamic, câu trả lời về qua SSE"],
+        ["Wappi", "PPR + CSR", "Panel bên cạnh tải bằng next/dynamic; tin nhắn tải ở trình duyệt, trả lời qua SSE"],
         ["Trang lỗi", "File convention", "error, global-error, not-found, forbidden"],
     ], row_h=96, size=17, hi=1)
     d.text(M, 700, 1100, 120, P(R("Khung trang hiện ngay, mỗi ô tự thay skeleton khi có số. Lighthouse đo CLS bằng 0.",
@@ -538,7 +538,7 @@ def s20_tests(d):
                 paras=[P(R(n, 24, ink if fill != BRAND else PAPER, font=SEMI), align="ctr"),
                        P(mono(s, 10, ink if fill != BRAND else TINT, 1), align="ctr", line=20)], inset=False)
     rail(d, 1136, 248, 688, [("480 test xanh", "Dashboard 410 test trong 82 file, auth 38, landing 22, ui 10."),
-                             ("Độ phủ logic 91,76 %", "Statements 89,97 %, branches 83,17 %, functions 90,54 %. "
+                             ("Độ phủ logic · theo dòng 91,76 %","Statements 89,97 %, branches 83,17 %, functions 90,54 %. "
                                                       "Phạm vi: math, schemas, actions, store, queries, lib."),
                              ("Backend", "174 file test pytest, chạy với TimescaleDB và RabbitMQ thật trong CI.")])
     d.text(M, 664, 800, 24, P(mono("Bốn cổng CI mỗi lần đẩy code", 11, BRAND_T)), inset=False)
@@ -673,9 +673,10 @@ def b2_compound(d):
                            "      <DetailSheetPaneHeader />",
                            "      <DetailSheetPaneBody />",
                            "# tay kéo nội bộ đọc DetailSheetContext"], size=16, title="detail-sheet.tsx")
-    rail(d, 1192, 264, 632, [("Vì sao ghép phần", "Một API cho cả sheet một cột và hai cột; nơi dùng chỉ lấy phần cần."),
+    rail(d, 1192, 264, 632, [("Vì sao ghép phần", "Nơi dùng chỉ ghép phần cần, không phải bật tắt bằng nhiều prop."),
                              ("Context", "Giữ storageKey và độ rộng cho tay kéo; độ rộng lưu localStorage."),
-                             ("Đang dùng", "Hộp thêm cảnh báo dùng Content, Header, Close.")])
+                             ("Đang dùng", "Hộp thêm cảnh báo dùng Content, Header, Close. Tile, ConversationCard ghép qua children và slot."),
+                             ("Không dùng HOC", "Logic chung đi qua hook; cây component không bị bọc nhiều lớp.")])
 
 
 def b3_request(d):
@@ -718,7 +719,7 @@ def b4_errors(d):
 
 
 def b5_splitting(d):
-    frame(d, "Dự phòng", "Code-splitting")
+    frame(d, "Dự phòng", "Code-splitting và bundle")
     ledger(d, M, 248, [400, 720, 608], ["Kỹ thuật", "Dùng ở đâu", "Vì sao"], [
         ["next/dynamic", "Panel Wappi (ssr: false)", "Chat chỉ chạy trên trình duyệt"],
         ["next/dynamic", "Avatar Wappi ở dashboard", "Không nằm trong chunk mọi trang phải chờ"],
@@ -726,7 +727,9 @@ def b5_splitting(d):
         ["React.lazy", "Theme đăng nhập Keycloak", "Mỗi trang đăng nhập tải phần của nó"],
         ["useCallback", "Hàm của copilot-provider", "Thread không render lại khi provider đổi"],
         ["useMemo", "Giá trị Context của panel", "Component dùng Context chỉ render khi giá trị đổi"],
-    ], row_h=88, size=18, hi=0)
+        ["Server Components", "Phần không cần tương tác", "Không gửi JavaScript xuống trình duyệt"],
+        ["optimizePackageImports", "Icon @tabler, cả hai app", "Chỉ đóng gói icon đang dùng"],
+    ], row_h=88 * 3 // 4, size=18, hi=0)
 
 
 def b6_guest(d):
@@ -769,9 +772,9 @@ def b8_cache(d):
         ["Static shell (PPR)", "Khung mọi trang dashboard", "Dựng lúc build, hiện ngay; ô động stream sau"],
         ["\"use cache\" · hours", "Danh sách nhà demo", "Giống nhau với mọi khách"],
         ["\"use cache\" · days", "34 tỉnh, thành", "Gần như không đổi"],
-        ["\"use cache: private\"", "Phiên trong DAL", "Dùng lại trong request, stale 5 phút"],
+        ["\"use cache: private\"", "Phiên trong DAL", "Không lưu ở server; trình duyệt giữ 5 phút"],
         ["React.cache", "Số liệu theo nhà", "Nhiều ô cùng đọc chỉ gọi backend một lần"],
-        ["refresh()", "Sau mỗi Server Action", "Vẽ lại route bằng dữ liệu mới"],
+        ["refresh()", "Sau Server Action sửa dữ liệu", "Vẽ lại route bằng dữ liệu mới"],
     ], row_h=80, size=17, mono_cols=(0,))
     d.text(M, 840, 400, 24, P(mono("Quy tắc", 11, BRAND_T)), inset=False)
     pills(d, M + 160, 836, ["Không cache dữ liệu theo người dùng", "Không dùng token làm khóa cache",
