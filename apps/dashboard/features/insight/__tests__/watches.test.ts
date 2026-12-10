@@ -49,6 +49,21 @@ const row = (over: Record<string, unknown>) =>
   })
 
 describe("WatchSchema", () => {
+  it("says why a day-only member cannot watch a momentary figure", async () => {
+    createWatch.mockRejectedValueOnce(
+      new ApiError(422, "no", { code: "needs_hourly" })
+    )
+    const result = await saveWatchAction({
+      metric: "device_on",
+      op: "gt",
+      threshold: 0,
+      label: "x",
+      device_id: DEVICE,
+      repeat: true,
+    })
+    expect(!result.ok && result.error).toContain("errors.needs_hourly")
+  })
+
   it("reads a backend row whose decimals are strings", () => {
     const w = row({
       metric: "power_w",

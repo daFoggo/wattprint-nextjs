@@ -116,7 +116,8 @@
       "no_device": "Không tìm thấy thiết bị này trong nhà.",
       "ends_in_past": "Ngày kết thúc đã qua.",
       "bad_device": "Phần điện chưa nhận ra thiết bị luôn bật, không có lần chạy nào để báo.",
-      "home_read_only": "Nhà demo chỉ để xem: không lưu cảnh báo được."
+      "home_read_only": "Nhà demo chỉ để xem: không lưu cảnh báo được.",
+      "needs_hourly": "Bạn đang xem nhà này theo ngày nên không đặt được cảnh báo theo thời điểm."
     },
     "approxMoney": "(≈ {money})",
     "lastFired": "Lần báo gần nhất: {at}.",

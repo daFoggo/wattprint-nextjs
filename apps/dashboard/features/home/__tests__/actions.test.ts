@@ -75,6 +75,13 @@ describe("saveHomeSettingsAction", () => {
     expect(patchHome).not.toHaveBeenCalled()
   })
 
+  it("refuses a home under 1 m²", async () => {
+    expect(await saveHomeSettingsAction({ floor_area_m2: "0.5" })).toEqual({
+      ok: false,
+      error: "invalid",
+    })
+  })
+
   it("says why the backend refused, and rethrows what it did not expect", async () => {
     patchHome.mockRejectedValueOnce(
       new ApiError(403, "no", { code: "home_owner_required" })
@@ -98,6 +105,24 @@ describe("acceptInviteAction", () => {
     await acceptInviteAction("  abcdefgh23 ")
     expect(acceptInvite).toHaveBeenCalledWith("token", "abcdefgh23")
     expect(redirect).toHaveBeenCalledWith({ href: "/dashboard", locale: "vi" })
+  })
+
+  it("opens the dashboard when only reading the joined home failed", async () => {
+    for (const [status, code] of <const>[
+      [503, "energy_unavailable"],
+      [504, "energy_timeout"],
+    ]) {
+      redirect.mockReset()
+      acceptInvite.mockRejectedValueOnce(
+        new ApiError(status, "down", { code })
+      )
+      await acceptInviteAction("X")
+      expect(redirect).toHaveBeenCalled()
+    }
+    acceptInvite.mockRejectedValueOnce(
+      new ApiError(503, "down", { code: "service_unavailable" })
+    )
+    await expect(acceptInviteAction("X")).rejects.toThrow("down")
   })
 
   it("says why a code did not work, and never sends an empty one", async () => {

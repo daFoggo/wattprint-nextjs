@@ -216,11 +216,12 @@ async function Forecast({ params, className }: Slot) {
 
 /** What this device did unlike itself (device_anomaly), with "was it right?" under each. */
 async function Anomalies({ params, className }: Slot) {
-  const [device, alerts, data, t] = await Promise.all([
+  const [device, alerts, data, t, viewer] = await Promise.all([
     load(params),
     getAlerts(),
     getMeterStatus(),
     getTranslations("insight.devices"),
+    isDemoViewer(),
   ])
   const mine = (alerts ?? []).filter(
     (a) => a.kind === "device_anomaly" && a.device?.id === device?.id
@@ -231,8 +232,8 @@ async function Anomalies({ params, className }: Slot) {
       title={t("anomalies")}
       alerts={mine}
       now={data.now}
-      onSeen={acknowledgeAlertAction}
-      onFeedback={sendAlertFeedbackAction}
+      onSeen={viewer ? undefined : acknowledgeAlertAction}
+      onFeedback={viewer ? undefined : sendAlertFeedbackAction}
       byDay={data.byDay}
       className={className}
     />

@@ -7,7 +7,7 @@ import { z } from "zod"
 import { DASHBOARD_PATH } from "@/config/routes"
 import { redirect } from "@/i18n/navigation"
 import { requirePermission } from "@/lib/dal"
-import { errorCode, isExpectedDataError } from "@/lib/errors"
+import { ApiError, errorCode, isExpectedDataError } from "@/lib/errors"
 
 import {
   HomePatchSchema,
@@ -67,6 +67,11 @@ const JOIN_REFUSALS = [
   "home_closing",
 ] as const
 
+/** The backend reads the home from core only after the join is committed: these mean "joined". */
+const joinedButUnread = (error: unknown) =>
+  error instanceof ApiError &&
+  ["energy_unavailable", "energy_timeout"].includes(errorCode(error) ?? "")
+
 /** Joins a home with its invite code, then opens the dashboard on it; a refusal comes back as words. */
 export async function acceptInviteAction(
   code: string
@@ -78,9 +83,11 @@ export async function acceptInviteAction(
   try {
     await acceptInvite(accessToken, valid.data)
   } catch (error) {
-    if (!isExpectedDataError(error)) throw error
-    const refused = errorCode(error)
-    return { error: t(JOIN_REFUSALS.find((c) => c === refused) ?? "other") }
+    if (!joinedButUnread(error)) {
+      if (!isExpectedDataError(error)) throw error
+      const refused = errorCode(error)
+      return { error: t(JOIN_REFUSALS.find((c) => c === refused) ?? "other") }
+    }
   }
   refresh() // the layouts too: the sidebar shows the new home
   redirect({ href: DASHBOARD_PATH, locale: await getLocale() })

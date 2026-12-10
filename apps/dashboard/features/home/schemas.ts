@@ -47,7 +47,7 @@ export const HomePatchSchema = z
       (v) => (v === "" ? null : v),
       z.enum(HOME_TYPES).nullable()
     ),
-    floor_area_m2: optionalNumber(z.number().positive().max(10_000)),
+    floor_area_m2: optionalNumber(z.number().min(1).max(10_000)),
     occupants: optionalNumber(z.number().int().min(1).max(30)),
     billing_cycle_day: z.coerce.number().int().min(1).max(28),
     province_code: z.string().max(16).nullable(),

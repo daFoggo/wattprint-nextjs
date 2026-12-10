@@ -57,6 +57,7 @@ const REFUSALS = [
   "no_device",
   "ends_in_past",
   "bad_device",
+  "needs_hourly",
   "home_read_only", // a demo viewer
 ] as const
 type Refusal = (typeof REFUSALS)[number]

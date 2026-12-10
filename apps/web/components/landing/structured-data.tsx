@@ -28,7 +28,7 @@ export async function StructuredData() {
       "@type": "SoftwareApplication",
       name: "WattPrint",
       applicationCategory: "UtilitiesApplication",
-      operatingSystem: "Web, iOS, Android",
+      operatingSystem: "Web",
       description: t("meta.description"),
       inLanguage: locale,
       publisher: { "@id": `${url}#organization` },
