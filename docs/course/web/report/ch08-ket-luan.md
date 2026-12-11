@@ -2,7 +2,7 @@
 
 ## 8.1 Kết quả
 
-WattPrint Web chạy được: trang giới thiệu hai ngôn ngữ, dashboard đăng nhập qua Keycloak, năm vai trò, chín feature, nói chuyện với backend FastAPI qua REST và SSE. Cả tám nhóm yêu cầu kỹ thuật có bằng chứng ở chương 2 đến 5; 480 test qua, độ phủ 91,76% (đề: 50%).
+WattPrint vận hành trang giới thiệu hai ngôn ngữ, dashboard và ứng dụng Android. Web và Android dùng chung API FastAPI qua Envoy, đăng nhập qua Keycloak và dùng chung vai trò trong nhà. Bộ kiểm thử web có 528 test qua với độ phủ logic chính 90,98%.
 
 ## 8.2 Giới hạn và phạm vi
 

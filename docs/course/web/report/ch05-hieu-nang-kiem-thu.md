@@ -46,7 +46,7 @@ Các điểm chưa tối đa và lý do:
 
 Hai thay đổi được đo trên bản production, Lighthouse mobile như trên (412 px), 3 lần xen kẽ giữa hai commit "trước" và "sau" (cách nhau 21 commit); bảng ghi trung vị.
 
-**Cảnh báo (240 dòng mô phỏng): điểm giữ nguyên.** Trung vị 3 lần trước và sau phân trang: hiệu năng 99 và 98, LCP 1 856 và 1 861 ms, TBT 102 và 138 ms, CLS 0. Số đo không đổi, đúng dự kiến: bản "trước" đã cắt cứng 20 dòng nên hai trang nặng như nhau. Phân trang làm 13 trang cảnh báo còn lại xem được; đó là sửa chức năng, không phải tối ưu tốc độ. Một lần đo "sau" bất thường (CLS 0,526) bị trung vị loại. Số đo này lấy khi mỗi trang còn 20 dòng; sau đó nhóm giảm xuống 5 dòng nên mỗi trang còn nhẹ hơn, chưa đo lại.
+**Cảnh báo (240 dòng mô phỏng): điểm giữ nguyên.** Trung vị 3 lần trước và sau phân trang: hiệu năng 99 và 98, LCP 1 856 và 1 861 ms, TBT 102 và 138 ms, CLS 0. Số đo không đổi, đúng dự kiến: bản "trước" đã cắt cứng 20 dòng nên hai trang nặng như nhau. Phân trang cho phép xem đủ 13 trang trong bộ dữ liệu đo. Bản đo dùng 20 dòng mỗi trang. Dashboard hiện dùng 5 dòng mỗi trang.
 
 **Chat Wappi (một hội thoại 240 tin mô phỏng): cải thiện rõ.** Hội thoại mở bằng một cú bấm, không có URL nên Lighthouse không đo được; nhóm dùng Performance API của Chrome qua Puppeteer (khung 412 × 823, CPU chậm 4 lần, mở hội thoại, cuộn, GC rồi đọc bộ đếm).
 
@@ -61,8 +61,8 @@ Mở hội thoại nhanh hơn khoảng 7 lần; khối xử lý dài nhất gi�
 
 ## 5.4 Kiểm thử
 
-Vitest chạy ở bốn gói; lần chạy cuối cho **480 test qua trong 99 tệp** (`apps/dashboard` 410, `packages/auth` 38, `apps/web` 22, `packages/ui` 10). 12 tệp test component dùng `jsdom`, React Testing Library và `user-event`. Mỗi loại test của đề có đại diện thật (từ `apps/dashboard/`): unit hàm và store (hóa đơn bậc thang 33 test, `features/plan/__tests__/math.test.ts`; store Wappi 6 test), component có tương tác (`watch-list.test.tsx`, `copilot-thread.interaction.test.tsx`), bất đồng bộ có mock API (`features/plan/__tests__/actions.test.ts`, `lib/__tests__/dal.test.ts` có ca hết phiên 401).
+Vitest chạy **528 test trong 105 tệp** gồm dashboard 457, auth 38, web 22 và ui 11. Test giao diện dùng `jsdom`, React Testing Library và `user-event`. Mỗi loại test của đề có đại diện thật (từ `apps/dashboard/`): unit hàm và store (hóa đơn bậc thang 33 test, `features/plan/__tests__/math.test.ts`; store Wappi 6 test), component có tương tác (`watch-list.test.tsx`, `copilot-thread.interaction.test.tsx`), bất đồng bộ có mock API (`features/plan/__tests__/actions.test.ts`, `lib/__tests__/dal.test.ts` có ca hết phiên 401).
 
-**Độ phủ.** Phạm vi đo là logic chính: `features/**/{math,schemas,actions,store,queries}.ts` và `lib/**/*.{ts,tsx}` (`vitest.config.ts:15-24`), ngưỡng cứng 60% lines, cao hơn mức 50% của đề. Kết quả `pnpm --filter dashboard test:coverage`: **91,76% lines (635/692)**, 82 tệp, 410 test qua (trước đợt bổ sung test là 73,73%).
+**Độ phủ.** Phạm vi đo là logic chính: `features/**/{math,schemas,actions,store,queries}.ts` và `lib/**/*.{ts,tsx}` (`vitest.config.ts:15-24`), ngưỡng cứng 60% lines, cao hơn mức 50% của đề. Kết quả `pnpm --filter dashboard test:coverage`: **90,98% số dòng (666/732)**, 87 tệp và 457 test qua.
 
 Giới hạn: độ phủ không tính component; `apps/keycloak-theme`, `packages/ui-patterns` chưa có test; e2e Playwright chỉ có hai spec desktop. Công cụ: Vitest [13], React Testing Library [14].

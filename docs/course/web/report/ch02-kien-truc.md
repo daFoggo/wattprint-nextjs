@@ -4,13 +4,13 @@
 
 WattPrint chọn kiến trúc C: Next.js làm giao diện, API là một dịch vụ riêng. Dữ liệu công tơ, mô hình NILM, hóa đơn và trợ lý Wappi đã là một hệ thống FastAPI nhiều dịch vụ (môn SOA dùng chung backend này); viết lại logic đó thành Route Handler sẽ nhân đôi mã và tách khỏi Python, nơi chạy mô hình. Web chỉ dựng giao diện, giữ phiên đăng nhập và chuyển lời gọi tới backend.
 
-Backend là FastAPI (Python), đăng nhập qua Keycloak (OIDC); cả hai đã được giảng viên chấp nhận cho đề này. Nghiệp vụ, kiểm đầu vào và cơ sở dữ liệu nằm ở FastAPI; phần web ở các chương sau là lớp giao diện và lớp gọi API. Hình 2.1 là kiến trúc monorepo.
+Backend là FastAPI (Python), đăng nhập qua Keycloak (OIDC); cả hai đã được giảng viên chấp nhận cho đề này. Dashboard Next.js và ứng dụng Android với Expo SDK 58, React Native 0.88.2 gọi cùng cổng Envoy. FastAPI xử lý nghiệp vụ và dữ liệu. Hình 2.1 trình bày monorepo web với các cổng phát triển.
 
 - `apps/web` là trang giới thiệu dựng sẵn lúc build. Nó chuyển tiếp (`rewrites()`) đường dẫn đăng nhập, dashboard và API sang `apps/dashboard`, nên người dùng thấy một tên miền (`apps/web/next.config.ts:51-80`).
 - Token Keycloak nằm trong cookie `httpOnly`. Dashboard gắn `Authorization: Bearer` khi gọi backend (`apps/dashboard/lib/http.ts:63`).
 - `apps/keycloak-theme` chỉ tồn tại lúc build, đóng gói thành jar cho Keycloak nạp.
 
-![Hình 2.1 Kiến trúc C: trình duyệt chỉ gặp web và dashboard](img/h2-1-kien-truc.png)
+![Hình 2.1 Kiến trúc monorepo web](img/h2-1-kien-truc.png)
 
 ## 2.2 Cấu trúc thư mục và ranh giới
 
@@ -38,4 +38,4 @@ Web không có cơ sở dữ liệu riêng: mọi dữ liệu nằm ở backend 
 
 ![Hình 2.2 Sơ đồ ER: tb_home là trung tâm](img/h2-3-er.png)
 
-Hình 2.2 vẽ nhóm bảng mà màn hình web dùng nhiều nhất, hơn 5 bảng có quan hệ. Mọi bảng có `home_id` trong `db` đều `ON DELETE CASCADE` về `tb_home`, trừ `tb_meter` (không cascade) và `tb_ingest_batch` (`SET NULL`) (`design.md:54`); số đo, hóa đơn và cảnh báo có sơ đồ riêng ở `design.md`. Hai điều ảnh hưởng thiết kế web: dữ liệu theo nhà, một người thuộc tối đa một nhà (`tb_home_member`, `user_id` duy nhất) và vai trò trong nhà quyết định quyền (chương 3); số đo chỉ đọc từ aggregate `reading_1m/1h/1d`, không quét bảng gốc (`design.md:105`).
+Hình 2.2 vẽ nhóm bảng mà màn hình web dùng nhiều nhất, hơn 5 bảng có quan hệ. Mọi bảng có `home_id` trong `db` đều `ON DELETE CASCADE` về `tb_home`, trừ `tb_meter` (không cascade) và `tb_ingest_batch` (`SET NULL`) (`design.md:54`); số đo, hóa đơn và cảnh báo có sơ đồ riêng ở `design.md`. Mỗi người thuộc tối đa một nhà và vai trò trong nhà quyết định quyền. Web đọc số đo tổng hợp. Nhóm quy đổi chi phí thiết bị và phòng theo đơn giá bình quân của kỳ, lấy tổng tiền chia cho kWh của chính kỳ đó.

@@ -1,6 +1,6 @@
 # Ghi chú ôn vấn đáp (Web)
 
-Chỉ ghi chi tiết **không có** trong [báo cáo](report/) (`report/ch01..ch08`). Đường dẫn tính từ gốc `wattprint-nextjs`; `D/` = `apps/dashboard/`. Kiểm ngày 2026-12-09.
+Chỉ ghi chi tiết **không có** trong [báo cáo](report/) (`report/ch01..ch08`). Đường dẫn tính từ gốc `wattprint-nextjs`; `D/` = `apps/dashboard/`.
 
 ## 1. TypeScript
 
@@ -16,7 +16,7 @@ Chỉ ghi chi tiết **không có** trong [báo cáo](report/) (`report/ch01..ch
 
 ## 3. State
 
-- Luồng đổi người dùng: `CopilotUser` trong `<Suspense>` gọi `adoptUser(userId)` (`copilot-provider.tsx:99-100`) vì layout không được `await` session ở trên cùng (giữ PPR). Quyết định D23.
+- Luồng đổi người dùng: `CopilotUser` trong `<Suspense>` gọi `adoptUser(userId)` (`copilot-provider.tsx:99-100`) vì layout không được `await` session ở trên cùng (giữ PPR).
 - Đánh đổi: fetch, SSE, Server Action vẫn nằm trong `CopilotProvider`; store dễ test nhưng provider gánh lớp mạng.
 
 ## 4. Hiệu năng
@@ -28,7 +28,7 @@ Chỉ ghi chi tiết **không có** trong [báo cáo](report/) (`report/ch01..ch
 ## 5. Kiểm thử
 
 - Môi trường mặc định `node`; test component khai `// @vitest-environment jsdom`, setup `D/test/setup-jsdom.ts`.
-- Coverage: 91,76% lines, 89,97% statements, 83,17% branches, 90,54% functions.
+- Coverage: 90,98% số dòng, 89,60% câu lệnh, 82,90% nhánh, 89,70% hàm (`pnpm --filter dashboard test:coverage`).
 - `vitest` 5.0.4 và `@vitest/coverage-v8` 5.1.2 lệch bản phụ nên in cảnh báo.
 
 ## 6. Xác thực và phân quyền

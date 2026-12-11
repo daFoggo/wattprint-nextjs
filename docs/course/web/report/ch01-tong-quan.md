@@ -18,11 +18,11 @@
 | Khách demo (`viewer`) | Xem toàn bộ số liệu của nhà mẫu, không ghi được; tự xóa sau 24 giờ |
 | Thành viên (`member`) | Xem số liệu của nhà mình (mức `full`: có theo giờ và luồng trực tiếp; mức `daily`: chỉ theo ngày); sửa cảnh báo, tạo kế hoạch, hỏi Wappi |
 | Chủ nhà (`owner`) | Mọi quyền của thành viên, cộng sửa nhà, mời và quản lý thành viên, xóa lịch sử |
-| Quản trị (`admin`, realm) | Gọi `GET /users` ở backend; dashboard chưa có trang cho vai trò này |
+| Quản trị (`admin`, realm) | Gọi `GET /users` ở backend |
 
 Bảng 1.1. Năm vai trò người dùng.
 
-Chức năng đã làm: tổng quan, thiết bị (ước tính NILM), hóa đơn và dự báo, thống kê, cảnh báo (có phân trang), kế hoạch tiết kiệm, riêng tư và quản lý thành viên, cài đặt nhà, trợ lý Wappi (chat SSE). **Chưa hoàn thành:** trang quản trị cho `admin`, một phần màn hình ứng dụng di động Expo còn dữ liệu giả, và bước nộp bài (video, liên kết triển khai); đầy đủ ở mục 8.2.
+Dashboard có tổng quan, thiết bị, hóa đơn, dự báo, thống kê, cảnh báo, kế hoạch tiết kiệm và cài đặt. Wappi trả lời qua SSE và hỗ trợ giọng nói. Ứng dụng Android dùng cùng API và có đầy đủ chức năng tương ứng. Web nhận email, Android nhận thông báo đẩy qua FCM khi có bất thường, sắp sang bậc giá hoặc có tóm tắt tuần.
 
 ## 1.2 Bản đồ yêu cầu
 
@@ -32,11 +32,11 @@ Chức năng đã làm: tổng quan, thiết bị (ước tính NILM), hóa đơ
 | 2 | Kiến trúc và pattern React | Có | 2.2, 4.2 | Thư mục theo 9 feature, ESLint ép ranh giới; 2 hook generic; component ghép phần (Compound) ở 7 tệp, trong đó `DetailSheet` 8 phần do nhóm viết |
 | 3 | Quản lý state | Có | 4.1 | Zustand cho hội thoại Wappi, Context cho theme và sidebar; thí nghiệm rò state khi SSR |
 | 4 | Hiệu năng | Có | 5.1 đến 5.3 | Code-splitting, phân trang, virtualization; Lighthouse hiệu năng 98–100 ở cả 9 trang; chat Wappi mở 3 916 → 550 ms |
-| 5 | Kiểm thử | Có | 5.4 | 480 test, độ phủ logic chính 91,76% (đề: 50%) |
+| 5 | Kiểm thử | Có | 5.4 | 528 test, độ phủ logic chính 90,98% (đề: 50%) |
 | 6 | Xác thực và phân quyền | Có | 3 | Keycloak OIDC; ma trận 4 cột quyền; 3 lớp bảo vệ |
 | 7 | Backend và API | Có | 2.3 | Zod ở web, Pydantic ở FastAPI; mã 401, 403, 404, 409, 422; lỗi `{code, detail}` |
 | 8 | Render và SEO | Có | 4.3 | SSG, PPR, CSR theo từng trang; Metadata API, sitemap, robots, JSON-LD |
 
 Bảng 1.2. Trạng thái của tám nhóm yêu cầu kỹ thuật.
 
-Phần "ngoài ra" của đề: Git có 179 commit Conventional Commits ở repo Web (798 ở ba repo, chia ở chương 7) và commit thẳng `main` (**có**); `.env.example` có ở `apps/dashboard` và `apps/web`, không commit secret (**có**); dùng được trên điện thoại có ảnh 375 px giả lập viewport, không cuộn ngang (**có**, chương 6); README hướng dẫn cài đặt và nạp dữ liệu mẫu, kèm tài khoản demo cho từng vai trò (**có**); triển khai: web `wattprint-web.vercel.app`, dashboard `wattprint-dashboard.vercel.app`, backend sau `api-wattprint.ript.vn` và `auth-wattprint.ript.vn` (**có**; ngày 09/12/2026 web trả 200, dashboard chuyển hướng 307 sang đăng nhập, API trả 401 khi chưa có token).
+Repo Web có 201 commit tại mốc thống kê ở chương 7. README hướng dẫn cài đặt, nạp dữ liệu mẫu và đăng nhập theo vai trò. Nhóm kiểm tra bố cục 375 px ở chương 6. Trang giới thiệu và dashboard chạy trên Vercel. Dashboard gọi `api-wattprint.ript.vn` và đăng nhập qua `auth-wattprint.ript.vn`.

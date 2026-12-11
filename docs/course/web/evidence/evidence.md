@@ -1,6 +1,6 @@
 # Long lists: evidence (WEB-3)
 
-All rows are simulated data from seed scripts (decision D15). Nothing here is a real home's data.
+The seed scripts generate the rows for these measurements.
 
 ## Reproduce
 
@@ -20,7 +20,7 @@ Purge both with `--purge`.
 
 ## Alerts: server pagination
 
-`/vi/dashboard/alerts?page=N`, 20 per page, total from `X-Total-Count` (13 pages). The pager is two `<Link>`s (Previous / Next) and "Page 1 / 13"; no client state.
+The benchmark build served 20 alerts per page at `/vi/dashboard/alerts?page=N` and returned `X-Total-Count` (13 pages for the seed). The deployed dashboard serves 5 alerts per page. The pager uses standard `<Link>` navigation.
 
 | Page | File |
 | :--- | :--- |
@@ -111,7 +111,7 @@ a guest that deletes itself in 24 h.
 
 `DeviceList` and the Wappi `table` widget use Hairline `DataTable`, which already pages (`pageSize` 10) and searches
 (`searchable`, with the "no device matches" row) inside the vendored component, so there is no hand-written paging to
-replace. `usePaginatedList` was removed (see status.md, WEB-5a); `useDebouncedValue` was restored in R1 and is used by the
+replace. `usePaginatedList` was removed; `useDebouncedValue` is used by the
 members search input (`apps/dashboard/features/privacy/components/members.tsx:51`).
 
 The devices search check (desktop, dark, typing `"zzzz"` to verify the empty row) ran with no console errors on
@@ -124,6 +124,6 @@ The devices search check (desktop, dark, typing `"zzzz"` to verify the empty row
   `docs/course/web/report/img/h6-{tong-quan,canh-bao,thiet-bi,wappi}-375.png`. A manual visual check on a real phone is
   still not done.
 - The "history" list on the left of the Wappi page is Hairline `ChatHistory` (vendored, grouped by day); it is not
-  virtualized (12 conversations here). The devices list is not virtualized by decision D17.
+  virtualized (12 conversations here). The devices list uses pagination.
 - The seeded rows' timestamps interleave when the seed is run twice with different sizes, so the message order in the
   widened conversation looks shuffled ("lan 101", "lan 17"). That is the seed, not the list.

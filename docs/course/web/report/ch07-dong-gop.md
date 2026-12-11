@@ -16,14 +16,14 @@ Hai thước đo lấy từ git trên ba repo (`wattprint-nextjs`, `wattprint-fa
 
 | Thành viên | Commit (3 repo) | % | Commit (repo Web) | % | Dòng thêm + xóa (3 repo) | % |
 |---|---:|---:|---:|---:|---:|---:|
-| Nguyễn Trường Giang | 462 | 57,9 | 110 | 61,5 | 411 694 | 59,5 |
-| Lê Thị Hà | 171 | 21,4 | 40 | 22,3 | 183 727 | 26,5 |
-| Nguyễn Thị Quỳnh Trang | 165 | 20,7 | 29 | 16,2 | 96 870 | 14,0 |
-| Tổng | 798 | 100 | 179 | 100 | 692 291 | 100 |
+| Nguyễn Trường Giang | 553 | 62,2 | 132 | 65,7 | 411 694 | 59,5 |
+| Lê Thị Hà | 171 | 19,2 | 40 | 19,9 | 183 727 | 26,5 |
+| Nguyễn Thị Quỳnh Trang | 165 | 18,6 | 29 | 14,4 | 96 870 | 14,0 |
+| Tổng | 889 | 100 | 201 | 100 | 692 291 | 100 |
 
 Bảng 7.2. Tỷ lệ đóng góp theo lịch sử git.
 
-Số liệu tính ngày 2026-12-09, chỉ ba thành viên (không tính 2 commit của tài khoản ngoài nhóm). Trung bình ba thước đo, làm tròn: Giang khoảng 60%, Hà khoảng 23%, Trang khoảng 17%.
+Số commit dùng mốc 435 ở backend, 201 ở web và 255 ở Android. Bảng tính ba thành viên và loại 2 commit ngoài nhóm. Số dòng giữ theo mốc 09/12/2026.
 
 ## 7.3 Giới hạn
 

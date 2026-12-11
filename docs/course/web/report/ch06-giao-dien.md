@@ -6,7 +6,7 @@ Dashboard dùng Tailwind với bộ thiết kế riêng (token màu, thang kho�
 
 - **Điều hướng.** Ở 1 440 px thanh bên cố định. Ở 375 px nó thu lại sau nút "Ẩn/hiện thanh bên" và nội dung chiếm hết chiều ngang.
 - **Bố cục.** Trang Cảnh báo hai cột ở máy tính, một cột dọc ở điện thoại.
-- **Bảng.** Danh sách thiết bị là bảng sáu cột có đường xu hướng ở máy tính; ở điện thoại mỗi thiết bị là một hàng gồm tên, trạng thái và chi phí tháng.
+- **Bảng.** Trên web, danh sách thiết bị có sáu cột và đường xu hướng ở khổ máy tính. Ở khổ điện thoại, mỗi hàng hiện tên, trạng thái và chi phí ước tính.
 - **Wappi.** Sau khi đồng ý cho Wappi gửi câu hỏi tới dịch vụ AI ngoài, ảnh cho thấy câu hỏi "Thiết bị nào tốn điện nhất?", câu trả lời, biểu đồ theo thiết bị và nhãn "Ước tính" (số liệu theo thiết bị là ước tính NILM).
 
 ![Hình 6.1 Bốn màn hình chính ở 1 440 px và 375 px](img/h6-hinh.png)

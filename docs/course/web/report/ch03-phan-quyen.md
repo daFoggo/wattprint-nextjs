@@ -2,7 +2,7 @@
 
 ## 3.1 Xác thực
 
-Đăng ký, đăng nhập và đặt lại mật khẩu do Keycloak 26.2 xử lý (OIDC, luồng mã xác thực có PKCE), giao diện đăng nhập là theme riêng `apps/keycloak-theme`. Token lưu trong cookie `httpOnly` (`.access`, `.refresh`, `.id`, `.pkce`) nên JavaScript trong trình duyệt không đọc được. Token chỉ được làm mới ở `proxy.ts` qua `updateSession` (`apps/dashboard/proxy.ts:35-37`), vì Server Component không ghi được cookie; luồng theo hướng dẫn xác thực của Next.js [1]. Nút "Xem nhà demo" tạo một khách demo vai trò `viewer`, chỉ xem, tự xóa sau 24 giờ.
+Web và Android đăng nhập qua Keycloak 26.4.7 với OIDC và PKCE, hoặc vào nhà mẫu với vai trò `viewer`. Trên web, `proxy.ts` làm mới token trong cookie `httpOnly` [1]. Dashboard dùng Hairline UI cho trang `/dashboard/settings/account` và có trang `/forgot-password`. Người dùng quản lý tên, phiên, mật khẩu, email, xác thực hai lớp, liên kết Google và xóa tài khoản. Thao tác nhạy cảm cần mã email sáu số hoặc phiên mới trong 300 giây. Người dùng bật xác thực hai lớp đăng nhập lại trong trình duyệt.
 
 ## 3.2 Ma trận vai trò
 
@@ -20,7 +20,7 @@ Bảng 3.1. Ma trận quyền trong nhà.
 
 Ma trận đọc từ `permissions.ts:44-49`. Khi bị từ chối, backend trả 403 kèm mã ổn định: `detail_restricted`, `home_read_only`, `home_owner_required`.
 
-Vai trò `admin` chỉ mở `GET /api/v1/users` ở backend; dashboard chưa có trang quản trị cho vai trò này (hạn chế, xem 8.2). Ma trận phía web chỉ để báo sớm trên giao diện; quyền thật do backend ép (3.3).
+Vai trò `admin` mở `GET /api/v1/users` ở backend. Web dùng ma trận để hiển thị thao tác theo quyền. Backend kiểm quyền khi nhận yêu cầu.
 
 ## 3.3 Ba lớp bảo vệ
 
