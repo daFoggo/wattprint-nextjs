@@ -1,7 +1,7 @@
 """Deck bảo vệ môn Lập trình Web nâng cao, kể như pitch kỹ thuật của một sản phẩm mới.
 
 Thứ tự: bài toán, hai ý tưởng, sáu nhóm chức năng, kỹ thuật, chất lượng, hướng tiếp, demo, nhóm; sau hỏi đáp là slide dự phòng.
-Outline: wattprint-nextjs/docs/work/2026-12-10-web-slides/outline-v2.md. Số liệu đã kiểm với code ngày 10/12/2026.
+
 Chạy: uv run web.py, rồi .\\embed-fonts.ps1 ..\\web\\slide-web-wattprint.pptx trong docs/course/slides.
 Ảnh: img/ chụp bằng evidence/shot.mjs và evidence/voice.mjs, ghép khung bằng slides/frames.py.
 """
@@ -21,7 +21,7 @@ from lib import Deck, P, R  # noqa: E402
 
 HERE = Path(__file__).parent
 IMG = HERE / "img"
-SHOT = "Ảnh chụp từ stack local ngày 10/12/2026, khách demo, nhà REFIT House 2."
+SHOT = "Ảnh giao diện Web với tài khoản khách demo của nhà REFIT House 2."
 
 
 def pills(d, x, y, items, right=RIGHT, gap=16, color=INK2, fill=PAPER2):
@@ -181,10 +181,10 @@ def s04_wappi(d):
 # ============================================================ Sản phẩm
 def s05_monitor(d):
     frame(d, "Sản phẩm · 1/6", "Theo dõi điện năng", SHOT,
-          notes="Ba trang cùng mục đích: Tổng quan, Thiết bị, Thống kê. Cùng một giao diện chạy trên điện thoại.")
+          notes="Tổng quan, Thiết bị và Thống kê có trên cả web và ứng dụng Android qua cùng API.")
     browser(d, IMG / "h6-tong-quan-desktop.png", M, 248, 1000, alt="Tổng quan trên desktop")
     rail(d, 1136, 248, 340, [("Tổng quan", "Tiền kỳ này, điện theo thiết bị kèm mức tin cậy, thời tiết."),
-                             ("Thiết bị", "Điện 24 giờ, số lượt chạy, so với mức thường, dự báo 7 ngày."),
+                             ("Thiết bị", "Điện 24 giờ, số lượt chạy và dự báo 7 ngày. Chi phí dùng đơn giá bình quân của kỳ."),
                              ("Thống kê", "Theo ngày, tuần, 90 ngày; điện chờ; so với nhà tương tự.")])
     phone(d, IMG / "h6-thiet-bi-375.png", 1524, 248, 300, alt="Thiết bị trên điện thoại")
 
@@ -229,12 +229,12 @@ def s08_wappi(d):
 
 def s09_privacy(d):
     frame(d, "Sản phẩm · 5/6", "Gia đình và quyền riêng tư", SHOT,
-          notes="Cả nhà dùng chung một nhà; mỗi người một mức. Mọi thứ gửi ra ngoài đều cần đồng ý và có nhật ký.")
+          notes="Trang Tài khoản dùng Hairline UI. Thao tác nhạy cảm cần mã email hoặc phiên mới. Khi bật 2FA, người dùng đăng nhập lại. Dashboard có trang Quên mật khẩu.")
     browser(d, IMG / "h6-rieng-tu-desktop.png", M, 240, 1080, alt="Trang quyền riêng tư")
     rail(d, 1240, 256, 584, [("Thành viên", "Chủ nhà mời bằng mã, chọn mức chi tiết full hoặc daily cho từng người."),
                              ("Đồng ý từng mục", "Wappi, giọng nói, email. Có nhật ký những gì đã gửi ra ngoài."),
-                             ("Dữ liệu của tôi", "Tải tệp JSON, xóa lịch sử, xóa tài khoản."),
-                             ("Thông báo", "Email khi có bất thường, khi sắp sang bậc giá, tóm tắt tuần.")])
+                             ("Dữ liệu của tôi", "Tải JSON và xóa lịch sử. Trang Tài khoản quản lý phiên, mật khẩu, email, 2FA và Google."),
+                             ("Thông báo", "Bất thường, bậc giá và tóm tắt tuần qua email trên web và FCM trên Android.")])
 
 
 def s10_demo_home(d):
@@ -254,7 +254,7 @@ def s10_demo_home(d):
 # ============================================================ Kỹ thuật
 def s11_stack(d):
     frame(d, "Kỹ thuật", "Tech stack",
-          "Phiên bản lấy từ package.json, pnpm-lock.yaml và uv.lock ngày 10/12/2026.",
+          "Web và Android dùng chung API, đăng nhập qua Keycloak.",
           notes="Frontend là monorepo TypeScript; backend là các service Python. Hai repo, một hợp đồng API qua Envoy.")
     cols = [("Frontend", [("nextdotjs", "Next.js", "16.4"), ("react", "React", "19.3"),
                           ("typescript", "TypeScript", "5.9 · strict"), ("tailwindcss", "Tailwind CSS", "4.3"),
@@ -262,16 +262,20 @@ def s11_stack(d):
                           ("zod", "Zod", "4.6"), ("nextintl", "next-intl", "4.14 · vi, en")]),
             ("Backend", [("python", "Python", "3.14"), ("fastapi", "FastAPI", "0.162"),
                          ("pydantic", "Pydantic", "2.14"), ("sqlalchemy", "SQLAlchemy", "2.1 + Alembic"),
-                         ("rabbitmq", "RabbitMQ", "aio-pika"), ("keycloak", "Keycloak", "OIDC + PKCE"),
-                         ("envoyproxy", "Envoy", "API gateway"), ("uv", "uv", "workspace")]),
-            ("Dữ liệu và AI", [("postgresql", "PostgreSQL", "18"), ("timescale", "TimescaleDB", "2.31"),
-                               ("postgresql", "pgvector", "RAG của Wappi"), ("qdrant", "Qdrant", "1.20 · text2sql"),
+                         ("rabbitmq", "RabbitMQ", "4 · aio-pika"), ("keycloak", "Keycloak", "26.4.7 · OIDC và Admin API"),
+                         ("envoyproxy", "Envoy", "1.34.1 · API gateway"), ("uv", "uv", "workspace")]),
+            ("Dữ liệu và AI", [("postgresql", "PostgreSQL", "18"), ("timescale", "TimescaleDB", "2.31 · pg18"),
+                               ("postgresql", "pgvector", "pg18 · RAG của Wappi"), ("qdrant", "Qdrant", "1.20.1 · text2sql"),
                                ("openrouter", "OpenRouter", "LLM, STT, TTS"), ("langchain", "LangGraph", "text2sql"),
-                               ("pytorch", "PyTorch", "NILM")]),
-            ("Hạ tầng và chất lượng", [("turborepo", "Turborepo", "2.11"), ("pnpm", "pnpm", "11"),
-                                       ("docker", "Docker Compose", "stack local"), ("vercel", "Vercel", "web, dashboard"),
-                                       ("githubactions", "GitHub Actions", "CI"), ("vitest", "Vitest", "5"),
-                                       ("pytest", "pytest", "backend"), ("eslint", "ESLint", "10")])]
+                               ("pytorch", "PyTorch", "NILM"), ("", "Firebase Cloud Messaging", "HTTP v1 · ADC")]),
+            ("Android", [("", "Expo SDK 58", "Expo Router 58 · EAS"),
+                         ("", "React Native 0.88.2", "React 19.3 · Hermes"),
+                         ("", "TanStack Query 5", "Zod 4 · Zustand 5 · MMKV 4"),
+                         ("", "Expo AuthSession", "WebBrowser · SecureStore · PKCE"),
+                         ("", "Expo Notifications và Audio", "FCM · thu và phát giọng nói"),
+                         ("", "Uniwind 1.13", "Tailwind 4 · gluestack-ui 5"),
+                         ("", "Skia 2.14 · Victory Native 42", "Reanimated 4 · FlashList 2"),
+                         ("", "i18next", "vi, en · expo-dev-client")])]
     cw = (RIGHT - M - 3 * 32) / 4
     for i, (head, rows) in enumerate(cols):
         x = M + i * (cw + 32)
@@ -284,13 +288,15 @@ def s11_stack(d):
             d.text(x + 56, y + 8, cw - 56, 32, P(R(n, 19, INK, font=SEMI)), inset=False)
             d.text(x + 56, y + 40, cw - 56, 28, P(mono(v, 11)), inset=False)
             d.shape(x, y + 79, cw, 1, fill=RULE)
+    d.text(M, 952, RIGHT - M, 28, P(mono("Vercel · Docker Compose · GitHub Actions · Turborepo 2.11 · pnpm 11 · Vitest 5 · pytest · ESLint 10 · Mailpit (dev)", 10)), inset=False)
 
 
 def s12_architecture(d):
     frame(d, "Kỹ thuật", "Kiến trúc hệ thống",
           "insight, nilm, replay là worker của core nên dùng chung core-db; Keycloak có DB riêng.",
           notes="Microservices sau một API gateway. Mọi lời gọi /api đi qua Envoy: kiểm JWT bằng JWKS, ext_authz hỏi "
-                "account. Service báo cho nhau qua RabbitMQ. text2sql chỉ gọi nội bộ.")
+                "account. Android dùng chung cổng và quyền trong nhà. notification gửi email, Telegram và FCM. "
+                "Service báo cho nhau qua RabbitMQ. text2sql chỉ gọi nội bộ.")
     boundary(d, M, 296, 320, 344, "Vercel", logo="vercel")
     node(d, M + 20, 344, 280, 104, "Landing", "Next.js · SSG", logo="nextdotjs")
     node(d, M + 20, 488, 280, 104, "Dashboard", "Next.js · PPR", logo="nextdotjs")
@@ -299,10 +305,12 @@ def s12_architecture(d):
     node(d, 528, 488, 280, 104, "Envoy", "API gateway", "focal", logo="envoyproxy")
     node(d, 528, 744, 280, 104, "RabbitMQ", "sự kiện · outbox", "store", logo="rabbitmq")
     edge(d, [(M + 300, 540), (528, 540)], color=BRAND, label="/api/*")
+    node(d, M + 20, 744, 280, 104, "Android", "Expo · PKCE", "external")
+    edge(d, [(M + 300, 796), (464, 796), (464, 576), (528, 576)], color=BRAND)
     edge(d, [(668, 488), (668, 392)], dash="dash", label="JWKS · cache 1 giờ")
     boundary(d, 920, 248, 520, 680, "Services · FastAPI", logo="fastapi")
-    svcs = [("core", "điện · hóa đơn · cảnh báo", "service"), ("account", "người dùng · nhà · authz", "service"),
-            ("copilot", "Wappi · 17 công cụ", "service"), ("notification", "email", "service"),
+    svcs = [("energy", "điện · hóa đơn · cảnh báo", "service"), ("account", "người dùng · nhà · authz", "service"),
+            ("copilot", "Wappi · 17 công cụ", "service"), ("notification", "Email · Telegram · FCM", "service"),
             ("text2sql", "nội bộ · SQL chỉ đọc", "muted"), ("nilm", "worker của core", "muted")]
     for i, (n, s, k) in enumerate(svcs):
         node(d, 960, 296 + i * 104, 440, 88, n, s, k)
@@ -525,10 +533,10 @@ def s19_perf(d):
 
 def s20_tests(d):
     frame(d, "Chất lượng", "Kiểm thử và CI",
-          "Đo ngày 10/12/2026.",
+          "528 test qua trong 105 tệp.",
           notes="Test tập trung vào logic: hàm thuần, schema, store, action. Ngưỡng độ phủ trong CI là 60 %.")
-    levels = [("Tương tác", "userEvent · 7 file", 320, MUTED, PAPER2),
-              ("Bất đồng bộ", "mock API · 42 file", 640, INK2, TINT2),
+    levels = [("Tương tác", "React Testing Library", 320, MUTED, PAPER2),
+              ("Bất đồng bộ", "mock API", 640, INK2, TINT2),
               ("Đơn vị", "hàm thuần · schema · store", 960, PAPER, BRAND)]
     cx = M + 480
     for i, (n, s, w, ink, fill) in enumerate(levels):
@@ -537,13 +545,12 @@ def s20_tests(d):
                 adj=radius(w, 112), anchor="ctr",
                 paras=[P(R(n, 24, ink if fill != BRAND else PAPER, font=SEMI), align="ctr"),
                        P(mono(s, 10, ink if fill != BRAND else TINT, 1), align="ctr", line=20)], inset=False)
-    rail(d, 1136, 248, 688, [("480 test xanh", "Dashboard 410 test trong 82 file, auth 38, landing 22, ui 10."),
-                             ("Độ phủ logic · theo dòng 91,76 %","Statements 89,97 %, branches 83,17 %, functions 90,54 %. "
-                                                      "Phạm vi: math, schemas, actions, store, queries, lib."),
-                             ("Backend", "174 file test pytest, chạy với TimescaleDB và RabbitMQ thật trong CI.")])
+    rail(d, 1136, 248, 688, [("528 test web", "Dashboard 457, auth 38, landing 22, ui 11."),
+                             ("Độ phủ logic 90,98 %", "666 trên 732 dòng trong math, schemas, actions, store, queries và lib."),
+                             ("Backend và Android", "Backend chạy 1 496 test trong image API. Android có 1 363 test trong 160 bộ.")])
     d.text(M, 664, 800, 24, P(mono("Bốn cổng CI mỗi lần đẩy code", 11, BRAND_T)), inset=False)
     gates = [("Lint", "eslint --max-warnings 0", "eslint"), ("Typecheck", "tsc --noEmit", "typescript"),
-             ("Test", "vitest · 480 test", "vitest"), ("Build", "next build", "nextdotjs")]
+             ("Test", "vitest · 528 test", "vitest"), ("Build", "next build", "nextdotjs")]
     span = (RIGHT - M - 48) / 4
     d.shape(M + 24, 728, span * 3, 2, fill=BRAND)
     for i, (n, s, lg) in enumerate(gates):
@@ -581,13 +588,13 @@ def s23_team(d):
     # theo wattprint-fastapi/docs/course/phan-cong.md
     people = [("Nguyễn Trường Giang", "B23DCCC055 · trưởng nhóm · AI/Data",
                "Wappi, Tổng quan, Thống kê, Thiết bị; service energy, copilot, text2sql",
-               "Quản lý dự án, soát toàn bộ tài liệu, cung cấp số liệu kỹ thuật", "59,6"),
+               "Quản lý dự án, soát toàn bộ tài liệu, cung cấp số liệu kỹ thuật", "62,2"),
               ("Lê Thị Hà", "B23DCCC056 · full-stack · tester",
                "Hóa đơn, Cài đặt; service account",
-               "Báo cáo Web, slide, bài toán và nghiệp vụ, thiết kế kiến trúc", "19,9"),
+               "Báo cáo Web, slide, bài toán và nghiệp vụ, thiết kế kiến trúc", "19,2"),
               ("Nguyễn Thị Quỳnh Trang", "B23DCCC160 · trưởng kiểm thử",
                "Cảnh báo, Kế hoạch tiết kiệm; service notification",
-               "Thiết kế API, kiểm thử, triển khai, README, hướng dẫn sử dụng", "20,5")]
+               "Thiết kế API, kiểm thử, triển khai, README, hướng dẫn sử dụng", "18,6")]
     for i, (n, sid, product, docs, pct) in enumerate(people):
         x = M + i * 584
         card(d, x, 248, 560, 488, fill=PAPER2, line=None)
@@ -597,7 +604,7 @@ def s23_team(d):
             y = 380 + j * 120
             d.text(x + 40, y, 480, 24, P(mono(head, 11)), inset=False)
             d.text(x + 40, y + 28, 480, 72, P(R(body, 18, INK2), line=26), inset=False)
-        d.text(x + 40, 660, 300, 48, P(R(pct, 32, BRAND_T, font=MONO_M), R(" % commit", 14, MUTED, font=MED)),
+        d.text(x + 40, 660, 300, 48, P(R(pct, 32, BRAND_T, font=MONO_M), R(" % commit của nhóm", 14, MUTED, font=MED)),
                inset=False)
     card(d, M, 768, RIGHT - M, 176, fill=TINT2, line=None)
     d.text(M + 32, 792, 600, 24, P(mono("Hướng phát triển", 11, BRAND_T)), inset=False)
@@ -635,13 +642,13 @@ def b0_coverage(d):
         ["2 · Kiến trúc React", "feature-based, ESLint chặn import chéo, hook generic, compound", "13 · 14 · 27"],
         ["3 · State", "Zustand factory cho Wappi, Context cho thứ ít đổi", "17"],
         ["4 · Hiệu năng", "Virtualization, code-splitting, phân trang server", "19 · 30"],
-        ["5 · Kiểm thử", "480 test, độ phủ logic 91,76 %", "20"],
+        ["5 · Kiểm thử", "528 test, độ phủ logic 90,98 %", "20"],
         ["6 · Xác thực, phân quyền", "Keycloak OIDC + PKCE, ma trận quyền, ba lớp kiểm", "18"],
         ["7 · Backend, API", "Zod ở Next.js, Pydantic ở FastAPI, lỗi {detail, code}", "15 · 28 · 29"],
         ["8 · Render, SEO", "SSG, PPR, cache, metadata, sitemap, trang lỗi", "17 · 31"],
     ], row_h=64, size=17, mono_cols=(2,))
     d.text(M, 840, 400, 24, P(mono("Ngoài ra", 11, BRAND_T)), inset=False)
-    pills(d, M + 160, 836, ["185 commit Conventional Commits", "commitlint + husky",
+    pills(d, M + 160, 836, ["201 commit ở repo web", "commitlint + husky",
                             "CI lint · typecheck · test · build", ".env.example", "Vercel"])
 
 
@@ -842,7 +849,7 @@ def b12_bill(d):
     rail(d, 1008, 440, 816, [
         ("Đổi giá giữa kỳ", "Chia kWh và ngưỡng bậc theo số ngày của từng biểu giá; màn hình ghi chú tariff_straddle."),
         ("Tiền hôm nay", "Tiền cả kỳ sau khi cộng kWh hôm nay trừ tiền trước đó, nên đúng cả khi vừa qua bậc."),
-        ("Theo thiết bị", "Dự báo 7 ngày; model thua khi kiểm định thì dùng trung bình theo thứ và giờ."),
+        ("Theo thiết bị", "Tiền thiết bị và phòng dùng đơn giá bình quân của kỳ, lấy tổng tiền kỳ chia cho kWh của kỳ."),
     ])
 
 
