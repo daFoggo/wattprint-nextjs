@@ -152,7 +152,7 @@ export async function forgotPasswordAction(
       if (error.status === 429 || errorCode(error) === "rate_limited") {
         return { ok: false, error: t("rateLimited") }
       }
-      if (isExpectedDataError(error) || error.status === 503) {
+      if (error.status === 503 || isExpectedDataError(error)) {
         return { ok: false, error: t("failed") }
       }
     }

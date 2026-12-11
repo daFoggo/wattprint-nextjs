@@ -8,3 +8,5 @@
    - Why: `.claude/rules/routes.md` requires every new top-level dashboard route to be listed in the multi-zone rewrite prefix so `/forgot-password` and `/en/forgot-password` resolve behind `apps/web` instead of 404ing.
 4. **Danger tile (`DeleteAccountRow`) hidden for demo guests on `settings/account`.**
    - Why: the plan's Global Constraints specify that guests (`@guest.wattprint.local`) receive 403 `guest_account` on `DELETE /users/me` and auto-delete after 24 hours. Hiding the tile avoids showing a non-functional delete flow to demo guests, while `deleteAccountAction` still refuses guests server-side.
+5. **Normalized `\r\n` to `\n` in `packages/ui/hairline/patch.test.mjs`.**
+   - Why: `patch.mjs` already normalizes CRLF to LF for Windows checkouts (`a1ccb0a`), but line 33 of `patch.test.mjs` read `date-picker.tsx` raw, causing `pnpm check` to fail on a fresh Windows worktree checkout with `core.autocrlf=true`.

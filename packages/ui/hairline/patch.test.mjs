@@ -30,7 +30,10 @@ describe("hairline patches", () => {
 
   it("is applied to the vendored files (run `pnpm hairline`, not a bare shadcn add)", () => {
     for (const patch of PATCHES) {
-      const source = readFileSync(new URL(`../src/components/hairline/${patch.file}`, import.meta.url), "utf8")
+      const source = readFileSync(
+        new URL(`../src/components/hairline/${patch.file}`, import.meta.url),
+        "utf8"
+      ).replaceAll("\r\n", "\n")
       expect(source, patch.file).toContain(patch.to)
     }
   })

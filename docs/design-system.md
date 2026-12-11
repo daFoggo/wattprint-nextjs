@@ -356,6 +356,7 @@ vendored file is committed without its patch (for example after a bare `shadcn a
 | `date-picker.tsx` | Placeholder, error, button and aria text go through `useHairlineText()` | They were English only ("Today", "Clear") on a Vietnamese page. Typed words ("tomorrow", "4 Nov") are still parsed in English; `4/11/2026` works in both |
 | `voice-talk.tsx`, `voice-input.tsx`, `usage-meter.tsx` | A `visual` orb prop; translation hooks (feature patches) | See the notes in `patch.mjs` |
 | `empty-state-scenes.ts`, `empty-state.tsx` | `box` and `Shapes` exported (feature patch) | The demo-home cards on sign-in (`features/auth/components/demo-house-scene.tsx`) draw an isometric house in the EmptyState style without copying its geometry or theme tokens |
+| `code-input.tsx`, `inline-edit.tsx`, `relative-time.tsx` | Built-in status, resend, character-limit and relative-time strings go through `useHairlineText()` | Native account settings (`settings/account`) are Vietnamese first; built-in English labels ("Verified", "Resend code", "Saved", "min ago") must translate |
 
 Patches fix bugs first. A **feature patch** (marked above) is allowed only when the product needs a capability that no prop
 or wrapper can give; keep it small, say why in `patch.mjs`, and list it here so an upstream update re-checks it.
