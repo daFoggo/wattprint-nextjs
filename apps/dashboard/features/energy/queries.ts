@@ -7,6 +7,7 @@ import { z } from "zod"
 
 import { requirePermission } from "@/lib/dal"
 import { ApiError, errorCode, isNoHome } from "@/lib/errors"
+import { type CycleBill, cyclePrice } from "@/lib/price"
 
 import type messages from "@/messages/vi/energy.json"
 
@@ -205,11 +206,8 @@ const tips = cache(async () => {
   }
 })
 
-/** VND per kWh of this month: the bill so far split by the devices' kWh, else the average rate. */
-function pricePerKwh(devices: { month_kwh: number }[], bill?: number) {
-  const total = devices.reduce((s, d) => s + d.month_kwh, 0)
-  return bill !== undefined && total > 0 ? bill / total : PRICE
-}
+/** The running cycle's price (`cyclePrice`); before the cycle has kWh, the average rate. */
+const pricePerKwh = (bill: CycleBill | null | undefined) => cyclePrice(bill) ?? PRICE
 
 const getDeviceRows = cache(async () => {
   const { accessToken } = await requirePermission("account:view")
@@ -221,12 +219,12 @@ function missingHome(error: unknown) {
   throw error
 }
 
-/** Every device in the home, priced at its share of the bill or an average rate. Null without a home. */
+/** Every device in the home, priced at the running cycle's rate or an average rate. Null without a home. */
 export const getDevices = cache(
-  async (bill?: number | Promise<number | undefined>) => {
-    const [rows, amount] = await Promise.all([getDeviceRows(), bill])
+  async (bill?: CycleBill | null | Promise<CycleBill | null>) => {
+    const [rows, current] = await Promise.all([getDeviceRows(), bill])
     if (!rows) return null
-    const price = pricePerKwh(rows, amount)
+    const price = pricePerKwh(current)
     return rows.map((d) => ({
       ...d,
       watts: d.watts === null ? null : Math.round(d.watts), // NILM estimates carry decimals no one reads
@@ -261,15 +259,11 @@ const getDeviceReading = cache(async (id: string) => {
 
 /** One device's page, priced like `getDevices`; null when the home has no such device (or there is no home). */
 export const getDevice = cache(
-  async (id: string, bill?: number | Promise<number | undefined>) => {
-    const [reading, rows, amount] = await Promise.all([
-      getDeviceReading(id),
-      bill === undefined ? null : getDeviceRows(),
-      bill,
-    ])
+  async (id: string, bill?: CycleBill | null | Promise<CycleBill | null>) => {
+    const [reading, current] = await Promise.all([getDeviceReading(id), bill])
     if (!reading) return null
     const { elapsed, ...d } = reading
-    const price = pricePerKwh(rows ?? [], amount)
+    const price = pricePerKwh(current)
     return {
       ...d,
       month_amount: d.month_kwh * price,

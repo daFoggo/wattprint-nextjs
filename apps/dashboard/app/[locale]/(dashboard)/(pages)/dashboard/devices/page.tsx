@@ -18,9 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Every device; without a home there is nothing to list. */
 async function Devices() {
-  const devices = await getDevices(
-    getCurrentBill().then((bill) => bill?.amount_total)
-  )
+  const devices = await getDevices(getCurrentBill())
   if (!devices) return <NoHome />
   return <DeviceList devices={devices} />
 }

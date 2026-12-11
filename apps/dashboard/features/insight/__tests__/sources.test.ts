@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { alertSources, avgPrice, toKwh } from "../sources"
+import { alertSources, toKwh } from "../sources"
 
 const days = [
   { date: "2026-11-19", value: 10 },
@@ -17,13 +17,7 @@ const power = [
   { ts: Date.UTC(2026, 10, 21, 2, 0), watts: 300 },
 ]
 
-describe("avgPrice and toKwh", () => {
-  it("prices a kWh by the running cycle, or not at all", () => {
-    expect(avgPrice({ kwh: 200, amount_total: 600000 })).toBe(3000)
-    expect(avgPrice({ kwh: 0, amount_total: 0 })).toBeNull()
-    expect(avgPrice(null)).toBeNull()
-  })
-
+describe("toKwh", () => {
   it("turns a money threshold into kWh to a tenth", () => {
     expect(toKwh(54000, 3000)).toBe(18)
     expect(toKwh(10000, 3000)).toBe(3.3)

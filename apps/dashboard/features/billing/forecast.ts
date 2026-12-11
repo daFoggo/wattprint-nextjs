@@ -2,10 +2,6 @@ import type { Confidence } from "@/components/shared/model-badge"
 
 import type { CurrentBill, Forecast } from "./schemas"
 
-/** What a kWh has cost on average this cycle, VAT included (VND); undefined before the first kWh. */
-export const averagePrice = (bill: CurrentBill) =>
-  bill.kwh > 0 ? bill.amount_total / bill.kwh : undefined
-
 const day = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000
 
 /** Share of the cycle behind the day the forecast was made (0 to 1). */

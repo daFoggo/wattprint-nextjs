@@ -24,7 +24,7 @@ export const SeriesPointSchema = z.object({
 
 // Devices are what NILM finds (tb_device + cat_device_type); their runs come from its estimates.
 // GET /energy/devices, /energy/devices/{id} and /energy/activity serve them (the *Api schemas);
-// queries.ts adds the money, which is the home's bill split by kWh.
+// queries.ts adds the money: device kWh this month × the running cycle's price per kWh.
 
 /** One on/off run of a device; `end` is null while it is still running. */
 export const CycleSchema = z.object({
@@ -44,7 +44,7 @@ export const DeviceSchema = z.object({
   watts: z.number().nullable(),
   today_kwh: z.number(),
   month_kwh: z.number(),
-  /** Its share of the home's bill so far this month (VND, VAT included). */
+  /** Device kWh this month × the running cycle's price per kWh (VND, VAT included). */
   month_amount: z.number(),
   /** The last 7 days, oldest first, today last (kWh). */
   week_kwh: z.array(z.number()),

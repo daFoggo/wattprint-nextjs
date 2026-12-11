@@ -44,7 +44,8 @@ import {
 import { AlertPager } from "@/features/insight/components/alert-pager"
 import { getAlertPage, getWatches } from "@/features/insight/queries"
 import { isWatched } from "@/features/insight/schemas"
-import { alertSources, avgPrice } from "@/features/insight/sources"
+import { alertSources } from "@/features/insight/sources"
+import { cyclePrice } from "@/lib/price"
 import { Link } from "@/i18n/navigation"
 
 import { NoHome } from "../../../_components/no-home"
@@ -72,7 +73,7 @@ async function Add() {
     getLocale(),
   ])
   if (!devices || !data) return null
-  const price = avgPrice(bill)
+  const price = cyclePrice(bill)
   return (
     <AddAlert
       sources={alertSources({
@@ -176,7 +177,7 @@ async function Watched({ className }: { className?: string }) {
             name: d.name,
             type: d.type,
           }))}
-          price={avgPrice(bill)}
+          price={cyclePrice(bill)}
           cancel={cancelWatchAction}
         />
       </div>

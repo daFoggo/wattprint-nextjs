@@ -59,18 +59,31 @@ const { getActivity, getDashboard, getDevice, getDevices, getPower } =
   await import("../queries")
 
 describe("getDevice", () => {
+  // 1.000.000 đ over the cycle's 400 kWh: 2.500 đ/kWh, whatever the devices' calendar-month kWh add up to.
+  const bill = { amount_total: 1_000_000, kwh: 400 }
+
   it("shares the list and detail reads across billing variants", async () => {
     await getDevices()
     const plain = await getDevice(device.id)
     const [list, priced] = await Promise.all([
-      getDevices(500_000),
-      getDevice(device.id, 500_000),
+      getDevices(bill),
+      getDevice(device.id, bill),
     ])
     expect(fetchDevices).toHaveBeenCalledTimes(1)
     expect(fetchDevice).toHaveBeenCalledTimes(1)
     expect(plain?.month_amount).toBe(5400)
-    expect(list?.[0]?.month_amount).toBe(500_000)
-    expect(priced?.month_amount).toBe(500_000)
+    expect(list?.[0]?.month_amount).toBe(5000)
+    expect(priced?.month_amount).toBe(5000)
+  })
+
+  it("prices a detail from the bill alone, and falls back before the cycle has kWh", async () => {
+    vi.resetModules()
+    fetchDevices.mockClear()
+    const { getDevice } = await import("../queries")
+    expect((await getDevice(device.id, bill))?.month_amount).toBe(5000)
+    expect(fetchDevices).not.toHaveBeenCalled()
+    const empty = await getDevice(device.id, { amount_total: 0, kwh: 0 })
+    expect(empty?.month_amount).toBe(5400)
   })
 
   it("can read an unpriced detail without loading the device list or meter", async () => {
@@ -88,18 +101,20 @@ describe("getDevice", () => {
     fetchDevices.mockClear()
     fetchOverview.mockClear()
     const { getDevices } = await import("../queries")
-    let resolveBill!: (amount: number) => void
-    const bill = new Promise<number>((resolve) => {
-      resolveBill = resolve
-    })
-    const rows = getDevices(bill)
+    let resolveBill!: (current: { amount_total: number; kwh: number }) => void
+    const pending = new Promise<{ amount_total: number; kwh: number }>(
+      (resolve) => {
+        resolveBill = resolve
+      }
+    )
+    const rows = getDevices(pending)
     try {
       await vi.waitFor(() => expect(fetchDevices).toHaveBeenCalledTimes(1))
       expect(fetchOverview).not.toHaveBeenCalled()
     } finally {
-      resolveBill(500_000)
+      resolveBill({ amount_total: 500_000, kwh: 250 })
     }
-    expect((await rows)?.[0]?.month_amount).toBe(500_000)
+    expect((await rows)?.[0]?.month_amount).toBe(4000)
   })
 
   it("returns null for the backend's missing home response", async () => {

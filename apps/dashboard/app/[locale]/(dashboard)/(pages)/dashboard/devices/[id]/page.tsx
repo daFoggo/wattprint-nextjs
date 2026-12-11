@@ -35,7 +35,7 @@ import { DeviceAlertTile } from "@/features/insight/components/device-alerts"
 import { isDemoViewer } from "@/features/home/queries"
 import { AlertList } from "@/features/insight/components/alert-list"
 import { getAlerts, getWatches } from "@/features/insight/queries"
-import { avgPrice } from "@/features/insight/sources"
+import { cyclePrice } from "@/lib/price"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("layout.device")
@@ -124,10 +124,7 @@ type Slot = { params: Params; className?: string }
 
 async function Stats({ params, className }: Slot) {
   const bill = getCurrentBill()
-  const device = await getDevice(
-    (await params).id,
-    bill.then((current) => current?.amount_total)
-  )
+  const device = await getDevice((await params).id, bill)
   return device ? <DeviceStats device={device} className={className} /> : null
 }
 
@@ -266,7 +263,7 @@ async function Watches({
       <DeviceAlertTile
         device={{ id: device.id, name: device.name, type: device.type }}
         days={device.days}
-        price={avgPrice(bill)}
+        price={cyclePrice(bill)}
         watches={watches}
         save={saveWatchAction}
         setEvent={setDeviceEventAction}

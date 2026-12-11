@@ -5,6 +5,8 @@ App infrastructure, not tied to one feature. Server-only modules start with `imp
 - `env.ts` / `env.public.ts`: validated env (server-only / browser-safe).
 - `http.ts`: backend `fetch` wrapper (only feature `server.ts` files import it). A `401` on a token ends the session
   (`endRejectedSession`).
+- `price.ts`: `cyclePrice`, VND per kWh of the running cycle (bill money over bill kWh); bill, alerts, device and
+  room money all price by it.
 - `errors.ts`: `ApiError`, `isExpectedDataError` (backend `4xx`: return from actions as a value), `ruleOf`, `getErrorMessage`.
 - `dal.ts`: Data Access Layer: `getSession` (`"use cache: private"`, one read per request), `verifySession`,
   `refreshSessionClaims` (after a write that changes a token claim). Call next to the data.

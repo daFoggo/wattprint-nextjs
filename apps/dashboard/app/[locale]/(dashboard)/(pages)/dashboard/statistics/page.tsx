@@ -9,7 +9,6 @@ import { TileSkeleton } from "@/components/shared/tile-skeleton"
 import { BillForecast } from "@/features/billing/components/bill-forecast"
 import { DeviceForecastCard } from "@/features/billing/components/device-forecast"
 import { DeviceForecastMarks } from "@/features/billing/components/device-forecast-marks"
-import { averagePrice } from "@/features/billing/forecast"
 import {
   getBillHistory,
   getCurrentBill,
@@ -31,6 +30,7 @@ import {
 } from "@/features/energy/queries"
 import { PeerCompare } from "@/features/insight/components/peer-compare"
 import { getCohort } from "@/features/insight/queries"
+import { cyclePrice } from "@/lib/price"
 
 import { NoHome } from "../../../_components/no-home"
 
@@ -104,10 +104,7 @@ async function roomExtras() {
 
 async function Rooms({ className }: Props) {
   const current = getCurrentBill()
-  const [bill, devices] = await Promise.all([
-    current,
-    getDevices(current.then((bill) => bill?.amount_total)),
-  ])
+  const [bill, devices] = await Promise.all([current, getDevices(current)])
   if (!devices) return null
   return (
     <RoomSpending
@@ -169,7 +166,7 @@ async function Background({ className }: Props) {
   return (
     <Standby
       baseline={data.baseline}
-      price={(bill && averagePrice(bill)) ?? null}
+      price={cyclePrice(bill)}
       now={data.now}
       className={className}
     />
