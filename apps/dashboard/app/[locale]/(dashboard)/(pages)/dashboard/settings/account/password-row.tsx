@@ -107,7 +107,8 @@ export function PasswordRow({
         onOpenChange={(next) => {
           if (!next) closeAll()
         }}
-        size="sm"
+        // md: room for the strength label as it morphs (at sm a scrollbar flashed on "Trung bình").
+        size="md"
         title={actionLabel}
         description={t("dialogHint")}
       >

@@ -1,6 +1,10 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import nextConfig from "../../next.config"
+import { config as proxyConfig } from "../../proxy"
+
+// Only the matcher is under test; the real middleware needs the Next server runtime.
+vi.mock("next-intl/middleware", () => ({ default: () => () => undefined }))
 
 const ORIGIN = "http://dashboard.internal:11092"
 
@@ -37,6 +41,7 @@ function rewriteOf(
 describe("multi-zone rewrites (landing + dashboard on one domain)", () => {
   it.each([
     ["/sign-in", `${ORIGIN}/sign-in`],
+    ["/forgot-password", `${ORIGIN}/forgot-password`],
     ["/dashboard", `${ORIGIN}/dashboard`],
     ["/auth/callback", `${ORIGIN}/auth/callback`],
     // segment prefetches (partialPrefetching) must reach the zone too
@@ -78,5 +83,16 @@ describe("multi-zone rewrites (landing + dashboard on one domain)", () => {
     ]) {
       expect(csp.test(path), path).toBe(false)
     }
+  })
+
+  it("keeps next-intl off every path rewritten to the dashboard", async () => {
+    // next-intl runs before the rewrites: a dashboard path it matches becomes /vi/<path> and 404s on the landing.
+    const [matcher] = proxyConfig.matcher
+    const intl = new RegExp(`^${matcher}$`)
+    const zonePaths = (await beforeFiles())
+      .map((r) => r.source.replace(/\/:\w+[*+]$/, "/x").replace(/:\w+[*+]/g, "x"))
+    expect(zonePaths).toContain("/forgot-password")
+    for (const path of zonePaths) expect(intl.test(path), path).toBe(false)
+    for (const path of ["/", "/privacy", "/en/projects"]) expect(intl.test(path), path).toBe(true)
   })
 })
