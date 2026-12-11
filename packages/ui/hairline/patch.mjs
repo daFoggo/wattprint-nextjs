@@ -2081,6 +2081,38 @@ export const PATCHES = [
     '{right ? "Code verified" : wrong ? "That code didn\'t work. Enter it again." : phase === "checking" ? "Checking the code" : ""}',
     '{right ? t("Code verified") : wrong ? t("That code didn\'t work. Enter it again.") : phase === "checking" ? t("Checking the code") : ""}'
   ),
+  imports("inline-edit.tsx"),
+  hook("inline-edit.tsx", "}: InlineEditProps) {\n"),
+  text(
+    "inline-edit.tsx",
+    'setAnnounce(result === sent ? "Saved" : `Saved as ${result}`);',
+    'setAnnounce(result === sent ? t("Saved") : t("Saved as {value}", { value: result })); // patched (hairline/patch.mjs)'
+  ),
+  text(
+    "inline-edit.tsx",
+    "setAnnounce(`Not saved. ${message}`);",
+    'setAnnounce(t("Not saved. {message}", { message }));'
+  ),
+  text(
+    "inline-edit.tsx",
+    '      refuse(err instanceof Error ? err.message : "Couldn\'t save that.", next, id);',
+    '      refuse(err instanceof Error ? err.message : t("Couldn\'t save that."), next, id);'
+  ),
+  text(
+    "inline-edit.tsx",
+    '        (err) => refuse(err instanceof Error ? err.message : "Couldn\'t save that.", next, id),',
+    '        (err) => refuse(err instanceof Error ? err.message : t("Couldn\'t save that."), next, id),'
+  ),
+  text(
+    "inline-edit.tsx",
+    '<TextMorph className="ml-1">{left === 1 ? "character left" : "characters left"}</TextMorph>',
+    '<TextMorph className="ml-1">{t(left === 1 ? "character left" : "characters left")}</TextMorph>'
+  ),
+  text(
+    "inline-edit.tsx",
+    '<TextMorph>{status === "success" ? "Saved" : "Saving"}</TextMorph>',
+    '<TextMorph>{t(status === "success" ? "Saved" : "Saving")}</TextMorph>'
+  ),
 ]
 
 export function apply(read, write, patches = PATCHES) {

@@ -41,25 +41,43 @@ describe("accountAction", () => {
   })
 
   it("sends the browser to Keycloak with the action", async () => {
-    await expect(accountAction("password")).rejects.toThrow(
+    await expect(accountAction("twoFactor")).rejects.toThrow(
       "NEXT_REDIRECT https://auth.example/go"
     )
     expect(start).toHaveBeenCalledWith(
       "https://wattprint.example/auth/callback",
-      { action: "UPDATE_PASSWORD", locale: "vi" }
+      { action: "CONFIGURE_TOTP", locale: "vi" }
     )
+  })
+
+  it("accepts linkGoogle and refuses UPDATE_PASSWORD", async () => {
+    await expect(accountAction("linkGoogle")).rejects.toThrow(
+      "NEXT_REDIRECT https://auth.example/go"
+    )
+    expect(start).toHaveBeenLastCalledWith(
+      "https://wattprint.example/auth/callback",
+      { action: "idp_link:google", locale: "vi" }
+    )
+    start.mockClear()
+    await expect(
+      accountAction("UPDATE_PASSWORD" as "twoFactor")
+    ).rejects.toThrow("refused")
+    await expect(accountAction("password" as "twoFactor")).rejects.toThrow(
+      "refused"
+    )
+    expect(start).not.toHaveBeenCalled()
   })
 
   it("refuses a demo guest", async () => {
     session.email = "x@guest.wattprint.local"
-    await expect(accountAction("password")).rejects.toThrow("refused")
+    await expect(accountAction("twoFactor")).rejects.toThrow("refused")
     expect(start).not.toHaveBeenCalled()
   })
 
   it("refuses an action it does not know", async () => {
-    await expect(accountAction("delete_account" as "password")).rejects.toThrow(
-      "refused"
-    )
+    await expect(
+      accountAction("delete_account" as "twoFactor")
+    ).rejects.toThrow("refused")
     expect(start).not.toHaveBeenCalled()
   })
 })

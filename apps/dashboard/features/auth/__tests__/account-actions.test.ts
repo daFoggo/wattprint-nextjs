@@ -47,15 +47,35 @@ vi.mock("@/lib/auth", () => ({
 
 const sendStepUp = vi.fn()
 const verifyStepUp = vi.fn()
+const renameAccount = vi.fn()
+const changePassword = vi.fn()
+const requestEmailChange = vi.fn()
+const confirmEmailChange = vi.fn()
+const unlinkGoogle = vi.fn()
+const disableTotp = vi.fn()
 vi.mock("../server", () => ({
   sendStepUp: (...a: unknown[]) => sendStepUp(...a),
   verifyStepUp: (...a: unknown[]) => verifyStepUp(...a),
+  renameAccount: (...a: unknown[]) => renameAccount(...a),
+  changePassword: (...a: unknown[]) => changePassword(...a),
+  requestEmailChange: (...a: unknown[]) => requestEmailChange(...a),
+  confirmEmailChange: (...a: unknown[]) => confirmEmailChange(...a),
+  unlinkGoogle: (...a: unknown[]) => unlinkGoogle(...a),
+  disableTotp: (...a: unknown[]) => disableTotp(...a),
 }))
 
 const { accountError } = await import("../account")
-const { reauthAction, sendStepUpAction, verifyStepUpAction } = await import(
-  "../account-actions"
-)
+const {
+  changePasswordAction,
+  confirmEmailChangeAction,
+  disableTotpAction,
+  reauthAction,
+  renameAction,
+  requestEmailChangeAction,
+  sendStepUpAction,
+  unlinkGoogleAction,
+  verifyStepUpAction,
+} = await import("../account-actions")
 
 describe("step-up actions", () => {
   beforeEach(() => {
@@ -63,6 +83,12 @@ describe("step-up actions", () => {
     for (const fn of [
       sendStepUp,
       verifyStepUp,
+      renameAccount,
+      changePassword,
+      requestEmailChange,
+      confirmEmailChange,
+      unlinkGoogle,
+      disableTotp,
       oauthStart,
       cookieSet,
       updateTag,
@@ -135,5 +161,105 @@ describe("step-up actions", () => {
       "https://wattprint.example/auth/callback",
       { reauth: true, locale: "vi" }
     )
+  })
+})
+
+describe("account settings actions", () => {
+  beforeEach(() => {
+    session.email = "an@example.com"
+    for (const fn of [
+      renameAccount,
+      changePassword,
+      requestEmailChange,
+      confirmEmailChange,
+      unlinkGoogle,
+      disableTotp,
+      updateTag,
+      refresh,
+    ]) {
+      fn.mockReset()
+    }
+  })
+
+  it("rename trims and refuses empty", async () => {
+    await expect(renameAction("   ")).resolves.toEqual({
+      ok: false,
+      error: "name.invalid",
+    })
+    expect(renameAccount).not.toHaveBeenCalled()
+
+    renameAccount.mockResolvedValue({
+      id: "01950000-0000-7000-8000-000000000001",
+      email: "an@example.com",
+      full_name: "Trần An",
+      is_active: true,
+    })
+    await expect(renameAction("  Trần An  ")).resolves.toEqual({
+      ok: true,
+      fullName: "Trần An",
+    })
+    expect(renameAccount).toHaveBeenCalledWith("tok", "Trần An")
+    expect(refresh).toHaveBeenCalledOnce()
+  })
+
+  it("password_policy shows Keycloak's reason", async () => {
+    changePassword.mockRejectedValue(
+      new ApiError(422, "Invalid password: minimum length 12.", {
+        code: "password_policy",
+        detail: "Invalid password: minimum length 12.",
+      })
+    )
+    await expect(changePasswordAction("short", "su-1")).resolves.toEqual({
+      ok: false,
+      error: "Invalid password: minimum length 12.",
+    })
+    expect(changePassword).toHaveBeenCalledWith("tok", "short", "su-1")
+    expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it("requestEmailChange trims email and passes step-up", async () => {
+    requestEmailChange.mockResolvedValue(undefined)
+    await expect(
+      requestEmailChangeAction("  new@example.com ", "su-2")
+    ).resolves.toEqual({ ok: true })
+    expect(requestEmailChange).toHaveBeenCalledWith(
+      "tok",
+      "new@example.com",
+      "su-2"
+    )
+    expect(refresh).toHaveBeenCalledOnce()
+  })
+
+  it("email confirm refreshes the session tag", async () => {
+    confirmEmailChange.mockResolvedValue({
+      id: "01950000-0000-7000-8000-000000000001",
+      email: "new@example.com",
+      full_name: "An",
+      is_active: true,
+    })
+    await expect(confirmEmailChangeAction("123456")).resolves.toEqual({
+      ok: true,
+    })
+    expect(confirmEmailChange).toHaveBeenCalledWith("tok", "123456")
+    expect(updateTag).toHaveBeenCalledWith("session")
+    expect(refresh).toHaveBeenCalledOnce()
+  })
+
+  it("unlink without a password maps last_credential", async () => {
+    unlinkGoogle.mockRejectedValue(
+      new ApiError(409, "Last credential", { code: "last_credential" })
+    )
+    await expect(unlinkGoogleAction("su-3")).resolves.toEqual({
+      ok: false,
+      error: "errors.lastCredential",
+    })
+    expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it("disableTotp calls the backend with step-up and refreshes", async () => {
+    disableTotp.mockResolvedValue(undefined)
+    await expect(disableTotpAction(null)).resolves.toEqual({ ok: true })
+    expect(disableTotp).toHaveBeenCalledWith("tok", null)
+    expect(refresh).toHaveBeenCalledOnce()
   })
 })

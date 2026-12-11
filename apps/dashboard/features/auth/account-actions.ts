@@ -1,10 +1,11 @@
 "use server"
 
+import { refresh, updateTag } from "next/cache"
 import { cookies } from "next/headers"
 import { getTranslations } from "next-intl/server"
 
 import type { ActionFailure, ActionResult } from "@/lib/action-result"
-import { requirePermission } from "@/lib/dal"
+import { requirePermission, SESSION_TAG } from "@/lib/dal"
 
 import {
   AFTER_SIGN_IN_COOKIE,
@@ -13,27 +14,46 @@ import {
   type AccountFailure,
 } from "./account"
 import {
+  CodeBody,
+  EmailBody,
+  NameBody,
+  PasswordBody,
   StepUpBody,
   VerifyBody,
   type StepUpPurpose,
 } from "./schemas"
-import { sendStepUp, verifyStepUp } from "./server"
+import {
+  changePassword,
+  confirmEmailChange,
+  disableTotp,
+  renameAccount,
+  requestEmailChange,
+  sendStepUp,
+  unlinkGoogle,
+  verifyStepUp,
+} from "./server"
 import { startSignIn } from "./start-sign-in"
 
 export type StepUpResult = { ok: true; token: string } | ActionFailure
 
-export async function sendStepUpAction(
-  purpose: StepUpPurpose
-): Promise<ActionResult | AccountFailure> {
-  const [{ accessToken, email }, t] = await Promise.all([
+async function authorizeAccount() {
+  const [session, t] = await Promise.all([
     requirePermission("account:view"),
     getTranslations("auth.account"),
   ])
-  if (isGuest(email ?? undefined)) return { ok: false, error: t("errors.guest") }
+  return { session, t }
+}
+
+export async function sendStepUpAction(
+  purpose: StepUpPurpose
+): Promise<ActionResult | AccountFailure> {
+  const { session, t } = await authorizeAccount()
+  if (isGuest(session.email ?? undefined))
+    return { ok: false, error: t("errors.guest") }
   const parsed = StepUpBody.safeParse({ purpose })
   if (!parsed.success) return { ok: false, error: t("errors.unavailable") }
   try {
-    await sendStepUp(accessToken, parsed.data.purpose)
+    await sendStepUp(session.accessToken, parsed.data.purpose)
     return { ok: true }
   } catch (error) {
     return accountError(error, t)
@@ -44,16 +64,14 @@ export async function verifyStepUpAction(
   purpose: StepUpPurpose,
   code: string
 ): Promise<StepUpResult> {
-  const [{ accessToken, email }, t] = await Promise.all([
-    requirePermission("account:view"),
-    getTranslations("auth.account"),
-  ])
-  if (isGuest(email ?? undefined)) return { ok: false, error: t("errors.guest") }
+  const { session, t } = await authorizeAccount()
+  if (isGuest(session.email ?? undefined))
+    return { ok: false, error: t("errors.guest") }
   const parsed = VerifyBody.safeParse({ purpose, code })
   if (!parsed.success) return { ok: false, error: t("errors.codeInvalid") }
   try {
     const { token } = await verifyStepUp(
-      accessToken,
+      session.accessToken,
       parsed.data.purpose,
       parsed.data.code
     )
@@ -76,4 +94,105 @@ export async function reauthAction(): Promise<void> {
     secure: process.env.NODE_ENV === "production",
   })
   await startSignIn({ reauth: true })
+}
+
+export async function renameAction(
+  fullName: string
+): Promise<ActionResult<{ fullName: string }> | AccountFailure> {
+  const { session, t } = await authorizeAccount()
+  if (isGuest(session.email ?? undefined))
+    return { ok: false, error: t("errors.guest") }
+  const parsed = NameBody.safeParse({ full_name: fullName })
+  if (!parsed.success) return { ok: false, error: t("name.invalid") }
+  try {
+    const user = await renameAccount(session.accessToken, parsed.data.full_name)
+    refresh()
+    return { ok: true, fullName: user.full_name ?? parsed.data.full_name }
+  } catch (error) {
+    return accountError(error, t)
+  }
+}
+
+export async function requestEmailChangeAction(
+  email: string,
+  stepUp: string | null
+): Promise<ActionResult | AccountFailure> {
+  const { session, t } = await authorizeAccount()
+  if (isGuest(session.email ?? undefined))
+    return { ok: false, error: t("errors.guest") }
+  const parsed = EmailBody.safeParse({ new_email: email.trim() })
+  if (!parsed.success) return { ok: false, error: t("email.invalid") }
+  try {
+    await requestEmailChange(session.accessToken, parsed.data.new_email, stepUp)
+    refresh()
+    return { ok: true }
+  } catch (error) {
+    return accountError(error, t)
+  }
+}
+
+export async function confirmEmailChangeAction(
+  code: string
+): Promise<ActionResult | AccountFailure> {
+  const { session, t } = await authorizeAccount()
+  if (isGuest(session.email ?? undefined))
+    return { ok: false, error: t("errors.guest") }
+  const parsed = CodeBody.safeParse({ code })
+  if (!parsed.success) return { ok: false, error: t("errors.codeInvalid") }
+  try {
+    await confirmEmailChange(session.accessToken, parsed.data.code)
+    updateTag(SESSION_TAG)
+    refresh()
+    return { ok: true }
+  } catch (error) {
+    return accountError(error, t)
+  }
+}
+
+export async function changePasswordAction(
+  password: string,
+  stepUp: string | null
+): Promise<ActionResult | AccountFailure> {
+  const { session, t } = await authorizeAccount()
+  if (isGuest(session.email ?? undefined))
+    return { ok: false, error: t("errors.guest") }
+  const parsed = PasswordBody.safeParse({ new_password: password })
+  if (!parsed.success) return { ok: false, error: t("password.invalid") }
+  try {
+    await changePassword(session.accessToken, parsed.data.new_password, stepUp)
+    refresh()
+    return { ok: true }
+  } catch (error) {
+    return accountError(error, t)
+  }
+}
+
+export async function disableTotpAction(
+  stepUp: string | null
+): Promise<ActionResult | AccountFailure> {
+  const { session, t } = await authorizeAccount()
+  if (isGuest(session.email ?? undefined))
+    return { ok: false, error: t("errors.guest") }
+  try {
+    await disableTotp(session.accessToken, stepUp)
+    refresh()
+    return { ok: true }
+  } catch (error) {
+    return accountError(error, t)
+  }
+}
+
+export async function unlinkGoogleAction(
+  stepUp: string | null
+): Promise<ActionResult | AccountFailure> {
+  const { session, t } = await authorizeAccount()
+  if (isGuest(session.email ?? undefined))
+    return { ok: false, error: t("errors.guest") }
+  try {
+    await unlinkGoogle(session.accessToken, stepUp)
+    refresh()
+    return { ok: true }
+  } catch (error) {
+    return accountError(error, t)
+  }
 }

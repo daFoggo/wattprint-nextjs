@@ -11,9 +11,8 @@ export const AFTER_SIGN_IN_COOKIE = "wp-after-sign-in"
 
 /** What the Account tab asks Keycloak to do, by our name for it. */
 export const ACCOUNT_ACTIONS = {
-  profile: "UPDATE_PROFILE",
-  password: "UPDATE_PASSWORD",
   twoFactor: "CONFIGURE_TOTP",
+  linkGoogle: "idp_link:google",
 } as const
 export type AccountAction = keyof typeof ACCOUNT_ACTIONS
 

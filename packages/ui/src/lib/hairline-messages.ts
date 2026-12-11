@@ -406,5 +406,12 @@ export const hairlineMessages: Record<string, Record<string, string>> = {
     Sent: "Đã gửi",
     "Code verified": "Đã xác minh mã",
     "That code didn't work. Enter it again.": "Mã không đúng. Vui lòng nhập lại.",
+
+    // InlineEdit
+    "Saved as {value}": "Đã lưu thành {value}",
+    "Not saved. {message}": "Chưa lưu. {message}",
+    "Couldn't save that.": "Không lưu được.",
+    "character left": "ký tự còn lại",
+    "characters left": "ký tự còn lại",
   },
 }
