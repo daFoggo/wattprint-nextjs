@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { afterSignInHref, isGuest } from "../account"
+import { afterSignInHref, isActionStatus, isGuest } from "../account"
 
 describe("afterSignInHref", () => {
   it("returns to the account tab with the outcome of an account action", () => {
@@ -10,6 +10,15 @@ describe("afterSignInHref", () => {
     expect(afterSignInHref("cancelled")).toBe(
       "/dashboard/settings/account?action=cancelled"
     )
+  })
+  it("returns to the account tab after browser re-authentication", () => {
+    expect(afterSignInHref("x", "reauth")).toBe(
+      "/dashboard/settings/account?action=reauth"
+    )
+    expect(afterSignInHref(null, "reauth")).toBe(
+      "/dashboard/settings/account?action=reauth"
+    )
+    expect(isActionStatus("reauth")).toBe(true)
   })
   it("goes to the dashboard otherwise, never to a value from the URL", () => {
     expect(afterSignInHref(null)).toBe("/dashboard")

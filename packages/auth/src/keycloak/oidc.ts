@@ -46,6 +46,8 @@ export function buildAuthorizationUrl(
     locale?: string
     /** An account action Keycloak runs on its own page (`kc_action`), e.g. UPDATE_PASSWORD. */
     action?: string
+    /** Forces a fresh sign-in so `auth_time` is renewed (`prompt=login&max_age=0`). */
+    reauth?: boolean
   }
 ): string {
   const endpoints = getKeycloakEndpoints(config.issuer)
@@ -63,6 +65,10 @@ export function buildAuthorizationUrl(
   if (params.locale) targetUrl.searchParams.set("ui_locales", params.locale)
 
   if (params.action) targetUrl.searchParams.set("kc_action", params.action)
+  if (params.reauth) {
+    targetUrl.searchParams.set("prompt", "login")
+    targetUrl.searchParams.set("max_age", "0")
+  }
 
   return targetUrl.toString()
 }

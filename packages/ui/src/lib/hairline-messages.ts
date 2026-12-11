@@ -394,5 +394,17 @@ export const hairlineMessages: Record<string, Record<string, string>> = {
     "Show less": "Thu gọn",
     "Show {n} more line": "Hiện thêm {n} dòng",
     "Show {n} more lines": "Hiện thêm {n} dòng",
+
+    // CodeInput
+    Verified: "Đã xác minh",
+    "That code didn't work": "Mã không đúng",
+    "Checking the code": "Đang kiểm tra mã",
+    "Didn’t get it?": "Chưa nhận được?",
+    "You can resend the code shortly.": "Bạn có thể gửi lại mã sau ít giây.",
+    "Resend in 0:": "Gửi lại sau 0:",
+    "Resend code": "Gửi lại mã",
+    Sent: "Đã gửi",
+    "Code verified": "Đã xác minh mã",
+    "That code didn't work. Enter it again.": "Mã không đúng. Vui lòng nhập lại.",
   },
 }

@@ -2049,6 +2049,38 @@ export const PATCHES = [
     "export function FooterNav({ columns, onAim }: { columns: FooterColumn[]; onAim?: (column: HTMLElement | null, index: number) => void }) {\n"
   ),
   text("footer-parts.tsx", 'aria-label="Footer"', 'aria-label={t("Footer")}'),
+  imports("code-input.tsx"),
+  hook("code-input.tsx", "}: CodeInputProps) {\n"),
+  text(
+    "code-input.tsx",
+    'const labelText = right ? "Verified" : wrong ? "That code didn\'t work" : phase === "checking" ? "Checking the code" : label;',
+    'const labelText = right ? t("Verified") : wrong ? t("That code didn\'t work") : phase === "checking" ? t("Checking the code") : label; // patched (hairline/patch.mjs)'
+  ),
+  text(
+    "code-input.tsx",
+    "<span>Didn’t get it?</span>",
+    '<span>{t("Didn’t get it?")}</span>'
+  ),
+  text(
+    "code-input.tsx",
+    '{left && left > 0 ? "You can resend the code shortly." : ""}',
+    '{left && left > 0 ? t("You can resend the code shortly.") : ""}'
+  ),
+  text(
+    "code-input.tsx",
+    "              Resend in 0:\n",
+    '              {t("Resend in 0:")}\n'
+  ),
+  text(
+    "code-input.tsx",
+    'labels={{ idle: "Resend code", pending: "Sending", success: "Sent", error: "Try again" }}',
+    'labels={{ idle: t("Resend code"), pending: t("Sending"), success: t("Sent"), error: t("Try again") }}'
+  ),
+  text(
+    "code-input.tsx",
+    '{right ? "Code verified" : wrong ? "That code didn\'t work. Enter it again." : phase === "checking" ? "Checking the code" : ""}',
+    '{right ? t("Code verified") : wrong ? t("That code didn\'t work. Enter it again.") : phase === "checking" ? t("Checking the code") : ""}'
+  ),
 ]
 
 export function apply(read, write, patches = PATCHES) {

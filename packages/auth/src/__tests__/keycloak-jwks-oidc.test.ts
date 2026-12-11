@@ -205,6 +205,14 @@ describe("OIDC URL builder", () => {
     )
     expect(action.searchParams.get("kc_action")).toBe("UPDATE_PASSWORD")
 
+    expect(url.searchParams.has("prompt")).toBe(false)
+    expect(url.searchParams.has("max_age")).toBe(false)
+    const reauth = new URL(
+      buildAuthorizationUrl(cfg, { ...base, reauth: true })
+    )
+    expect(reauth.searchParams.get("prompt")).toBe("login")
+    expect(reauth.searchParams.get("max_age")).toBe("0")
+
     expect(getKeycloakEndpoints(cfg.issuer).certs).toBe(
       "http://localhost:8080/realms/dashboard/protocol/openid-connect/certs"
     )
