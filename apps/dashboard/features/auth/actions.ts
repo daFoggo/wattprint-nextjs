@@ -1,6 +1,7 @@
 "use server"
 
 import { refresh, updateTag } from "next/cache"
+import { headers } from "next/headers"
 import { getLocale, getTranslations } from "next-intl/server"
 // eslint-disable-next-line no-restricted-imports -- redirects to Keycloak (external) or a getPathname({ locale }) path (docs/internationalization.md)
 import { redirect } from "next/navigation"
@@ -14,8 +15,13 @@ import { ApiError, errorCode, isExpectedDataError } from "@/lib/errors"
 import { publicEnv } from "@/lib/env.public"
 
 import { ACCOUNT_ACTIONS, isGuest, type AccountAction } from "./account"
-import { DemoKeySchema } from "./schemas"
-import { createDemoGuest, deleteAccount, viewDemoHome } from "./server"
+import { DemoKeySchema, ResetBody } from "./schemas"
+import {
+  createDemoGuest,
+  deleteAccount,
+  requestPasswordReset,
+  viewDemoHome,
+} from "./server"
 import { startSignIn } from "./start-sign-in"
 
 export async function signInWithGoogleAction(): Promise<void> {
@@ -127,6 +133,31 @@ export async function deleteAccountAction(
   await (await getAuthProvider()).signOut() // clears our cookies; the Keycloak session is gone with the account
   updateTag(SESSION_TAG)
   redirect(signIn)
+}
+
+export async function forgotPasswordAction(
+  email: string
+): Promise<{ ok: true } | ActionFailure> {
+  const t = await getTranslations("auth.forgotPassword")
+  const parsed = ResetBody.safeParse({ email: email.trim() })
+  if (!parsed.success) return { ok: false, error: t("invalid") }
+  const h = await headers()
+  const visitor =
+    h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? ""
+  try {
+    await requestPasswordReset(parsed.data.email, visitor)
+    return { ok: true }
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.status === 429 || errorCode(error) === "rate_limited") {
+        return { ok: false, error: t("rateLimited") }
+      }
+      if (isExpectedDataError(error) || error.status === 503) {
+        return { ok: false, error: t("failed") }
+      }
+    }
+    throw error
+  }
 }
 
 export async function signOutAction(): Promise<void> {

@@ -10,9 +10,10 @@ vi.mock("next/cache", () => ({
   refresh: (...a: unknown[]) => refresh(...a),
 }))
 const cookieSet = vi.fn()
+let incomingHeaders = new Headers()
 vi.mock("next/headers", () => ({
   cookies: async () => ({ set: (...a: unknown[]) => cookieSet(...a) }),
-  headers: async () => new Headers(),
+  headers: async () => incomingHeaders,
 }))
 vi.mock("next-intl/server", () => ({
   getLocale: async () => "vi",
@@ -55,6 +56,7 @@ const unlinkGoogle = vi.fn()
 const disableTotp = vi.fn()
 const endSession = vi.fn()
 const endOtherSessions = vi.fn()
+const requestPasswordReset = vi.fn()
 vi.mock("../server", () => ({
   sendStepUp: (...a: unknown[]) => sendStepUp(...a),
   verifyStepUp: (...a: unknown[]) => verifyStepUp(...a),
@@ -66,9 +68,11 @@ vi.mock("../server", () => ({
   disableTotp: (...a: unknown[]) => disableTotp(...a),
   endSession: (...a: unknown[]) => endSession(...a),
   endOtherSessions: (...a: unknown[]) => endOtherSessions(...a),
+  requestPasswordReset: (...a: unknown[]) => requestPasswordReset(...a),
 }))
 
 const { accountError } = await import("../account")
+const { forgotPasswordAction } = await import("../actions")
 const {
   changePasswordAction,
   confirmEmailChangeAction,
@@ -291,5 +295,41 @@ describe("account settings actions", () => {
     await expect(endOtherSessionsAction()).resolves.toEqual({ ok: true })
     expect(endOtherSessions).toHaveBeenCalledWith("tok")
     expect(refresh).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe("forgotPasswordAction", () => {
+  beforeEach(() => {
+    requestPasswordReset.mockReset()
+    incomingHeaders = new Headers({ "x-real-ip": "203.0.113.9" })
+  })
+
+  it("forgot password always reports sent on 202", async () => {
+    requestPasswordReset.mockResolvedValue(undefined)
+    await expect(forgotPasswordAction("  an@example.com ")).resolves.toEqual({
+      ok: true,
+    })
+    expect(requestPasswordReset).toHaveBeenCalledWith(
+      "an@example.com",
+      "203.0.113.9"
+    )
+  })
+
+  it("invalid email never calls the API", async () => {
+    await expect(forgotPasswordAction("not-an-email")).resolves.toEqual({
+      ok: false,
+      error: "invalid",
+    })
+    expect(requestPasswordReset).not.toHaveBeenCalled()
+  })
+
+  it("429 returns the wait text", async () => {
+    requestPasswordReset.mockRejectedValue(
+      new ApiError(429, "Too many requests", { code: "rate_limited" })
+    )
+    await expect(forgotPasswordAction("an@example.com")).resolves.toEqual({
+      ok: false,
+      error: "rateLimited",
+    })
   })
 })
