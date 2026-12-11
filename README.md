@@ -1,7 +1,9 @@
 # WattPrint web
 
-Dashboard và trang giới thiệu của WattPrint: Next.js 16 và React 19 trong monorepo pnpm + Turborepo, giao diện shadcn/ui và Hairline UI, đăng nhập bằng Keycloak, dữ liệu từ backend WattPrint (năm service sau cổng Envoy).
+Dashboard và trang giới thiệu của WattPrint: Next.js 16 và React 19 trong monorepo pnpm + Turborepo, giao diện shadcn/ui và Hairline UI, đăng nhập bằng Keycloak, dữ liệu từ backend WattPrint qua cổng Envoy.
 
+- Production: [trang giới thiệu](https://wattprint-web.vercel.app/), [dashboard](https://wattprint-dashboard.vercel.app/), [API](https://api-wattprint.ript.vn) và [Keycloak](https://auth-wattprint.ript.vn).
+- Ứng dụng [WattPrint Android](https://github.com/daFoggo/wattprint-expo) gọi cùng API và dùng chung vai trò trong nhà. Web nhận cảnh báo và tóm tắt tuần qua email. Android nhận thông báo đẩy qua Firebase Cloud Messaging (FCM).
 - Backend: repo GitHub [`wattprint-backend`](https://github.com/daFoggo/wattprint-backend), thư mục local `wattprint-fastapi`. Web cần backend đang chạy (cổng Envoy `:21093` chuyển tới account, energy, copilot, notification; Keycloak `:21095`).
 - Tài liệu đối chiếu đề môn Web: [docs/course/web/requirement-map.md](docs/course/web/requirement-map.md).
 - [Bàn giao WattPrint](docs/handoff.md): các repo và thứ tự khởi động.
@@ -15,11 +17,16 @@ Dashboard và trang giới thiệu của WattPrint: Next.js 16 và React 19 tron
 |---|---|---|
 | [`apps/dashboard`](apps/dashboard) | Đăng nhập và dashboard (tổng quan, thống kê, thiết bị, cảnh báo, kế hoạch, hóa đơn, cài đặt, Wappi) | 11092 / 11082 |
 | [`apps/web`](apps/web) | Trang giới thiệu công khai; chuyển tiếp `sign-in`, `dashboard`, `auth` sang dashboard (multi-zone) | 11091 / 11081 |
-| [`apps/keycloak-theme`](apps/keycloak-theme) | Giao diện đăng nhập, đăng ký, đặt lại mật khẩu của Keycloak, build thành file jar | 11098 (xem trước) |
+| [`apps/keycloak-theme`](apps/keycloak-theme) | Giao diện đăng nhập, đăng ký và xử lý liên kết đặt lại mật khẩu của Keycloak 26.4.7. Build thành file jar | 11098 (xem trước) |
+| [`wattprint-expo`](https://github.com/daFoggo/wattprint-expo) | Android với Expo SDK 58, React Native 0.88.2, React 19.3, Hermes, Expo Router, TanStack Query, Zod, Zustand và MMKV | API production |
 | [`packages/auth`](packages/auth) | `@workspace/auth`: Keycloak OIDC, cookie phiên, kiểm tra JWT; chỉ dashboard import | |
 | [`packages/ui`](packages/ui) | `@workspace/ui`: component shadcn/ui và Hairline UI, kiểu chung | |
 | [`packages/ui-patterns`](packages/ui-patterns) | `@workspace/ui-patterns`: ThemeProvider, ThemeToggle, AppLogo, avatar Wappi | |
 | `packages/eslint-config`, `packages/typescript-config` | Cấu hình dùng chung | |
+
+Android dùng Uniwind 1.13 với Tailwind CSS 4 và gluestack-ui 5. Reanimated 4, Skia 2.14, Victory Native 42 và FlashList 2 dựng chuyển động, biểu đồ và danh sách. Expo SecureStore giữ token, Expo AuthSession và WebBrowser chạy PKCE, Expo Notifications nhận FCM, Expo Audio thu và phát giọng nói. i18next hỗ trợ tiếng Việt và tiếng Anh. Nhóm dùng `expo-dev-client` để phát triển và EAS để build bản phát hành.
+
+Backend dùng FastAPI, Envoy 1.34.1, RabbitMQ 4, PostgreSQL 18, TimescaleDB 2.31, pgvector trên PostgreSQL 18 và Qdrant 1.20.1. `notification` gọi FCM HTTP v1 với Application Default Credentials. Wappi dùng OpenRouter để nhận dạng và tổng hợp giọng nói. Mailpit phục vụ môi trường dev.
 
 `apps/` chứa thứ chạy được, `packages/` chứa thứ dùng chung; package có tên `@workspace/*`, khai báo bằng `workspace:*`, không lồng nhau và không import bằng `../`.
 
@@ -27,9 +34,10 @@ Dashboard và trang giới thiệu của WattPrint: Next.js 16 và React 19 tron
 
 ![Đăng nhập PKCE: dashboard chuyển trình duyệt sang Keycloak, đổi code lấy token, lưu cookie httpOnly rồi gọi API bằng Bearer token](docs/diagrams/web-sign-in.svg)
 
-- Chỉ hỗ trợ `AUTH_PROVIDER=keycloak`. Token nằm trong cookie `httpOnly` (`.access`, `.refresh`, `.id`, `.pkce`); `proxy.ts` làm mới token và chuyển người chưa đăng nhập khỏi `/dashboard`. Token không bao giờ tới trình duyệt.
+- Chỉ hỗ trợ `AUTH_PROVIDER=keycloak`. Token nằm trong cookie `httpOnly` (`.access`, `.refresh`, `.id`, `.pkce`); `proxy.ts` làm mới token và chuyển người chưa đăng nhập khỏi `/dashboard`. JavaScript trong trình duyệt không đọc được cookie phiên.
 - Dữ liệu: `features/<tên>/server.ts` gọi `apiFetch` (`lib/http.ts`) với Bearer token rồi kiểm bằng schema Zod; lỗi 401 từ API đưa người dùng tới `/auth/expired` để xóa cookie. Chat Wappi đi qua `/api/copilot/chat` (SSE).
 - **Xem nhà demo** (không cần tài khoản): dashboard gọi `POST /demo/homes/{key}/guest` của backend với `X-Demo-Secret` (chính là `KEYCLOAK_CLIENT_SECRET`); tài khoản khách bị xóa sau khoảng một ngày.
+- Dashboard dùng Hairline UI cho `/dashboard/settings/account`. Người dùng đổi tên, email, mật khẩu, quản lý phiên, xác thực hai lớp và liên kết Google. Yêu cầu đặt lại mật khẩu bắt đầu ở `/forgot-password`. FastAPI gọi Keycloak Admin API cho các thao tác tài khoản.
 - Chi tiết: [docs/providers.md](docs/providers.md), [docs/authentication.md](docs/authentication.md).
 
 ## Cài đặt
@@ -72,7 +80,7 @@ Mở http://localhost:11092, bấm **Xem nhà demo** hoặc đăng nhập bằng
 
 Dữ liệu mẫu và tài khoản demo do backend [`wattprint-backend`](https://github.com/daFoggo/wattprint-backend) (`wattprint-fastapi`) quản lý. Khi chạy `docker compose up -d --wait` trong `wattprint-fastapi`, container `seed` tự giải nén bộ REFIT House 2, nạp một năm dữ liệu đo và tạo đủ tài khoản cho nhà demo này.
 
-Mật khẩu demo mặc định trong `wattprint-fastapi/.env.example`: `DEMO_PASSWORD=Demo-Wattprint-2026!`, `WATTPRINT_ADMIN_PASSWORD=Demo-Admin-2026!`, `KEYCLOAK_ADMIN_PASSWORD=demo-keycloak-admin-pw`. Nguồn cấu hình tài khoản: `wattprint-fastapi/services/core/scripts/demo_homes.toml` và `wattprint-fastapi/keycloak/realm/wattprint-realm.json`.
+Lấy mật khẩu demo từ các biến `DEMO_PASSWORD`, `WATTPRINT_ADMIN_PASSWORD` và `KEYCLOAK_ADMIN_PASSWORD` trong cấu hình dev của backend. Nguồn cấu hình tài khoản: `wattprint-fastapi/services/core/scripts/demo_homes.toml` và `wattprint-fastapi/keycloak/realm/wattprint-realm.json`.
 
 | Vai trò | Tài khoản / Cách vào | Phạm vi quyền |
 |---|---|---|
@@ -100,7 +108,7 @@ docker compose exec -T copilot python -m scripts.seed_chat_demo --home <home-uui
 
 Dữ liệu sinh bởi `seed_alerts_demo` và `seed_chat_demo` là dữ liệu mô phỏng dùng cho kiểm thử danh sách dài, xóa lại bằng cờ `--purge`.
 
-### Chạy bản production bằng Docker
+### Chạy bản build production trên máy phát triển
 
 ```bash
 docker compose up -d --build

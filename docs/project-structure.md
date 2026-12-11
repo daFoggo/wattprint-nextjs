@@ -254,7 +254,7 @@ Extract code into `packages/<name>` **ONLY** when at least one of these 4 condit
 > [!CAUTION]
 > **DO NOT extract a package for any of the following reasons:**
 > 1. **"To keep folders tidy"**: Code isolation is already achieved via `features/<name>/` and enforced by ESLint.
-> 2. **"Speculative future needs" (YAGNI)**: "We might build a React Native mobile app someday." Wait until the mobile project is actually initialized.
+> 2. **Share code when both clients need it**. The deployed Expo Android app lives in `wattprint-expo` and shares the web dashboard's Envoy API. Keep platform-specific code in its own client.
 > 3. **"To speed up builds"**: Turborepo caches tasks per workspace. Splitting into many small packages increases TypeScript project reference resolution overhead, package linking, and pnpm lockfile complexity.
 
 ---

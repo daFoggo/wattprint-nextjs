@@ -8,7 +8,9 @@
 | `wattprint-nextjs` | [wattprint-nextjs](https://github.com/daFoggo/wattprint-nextjs) | [Web, dashboard và Keycloak theme](../README.md) |
 | `wattprint-expo` | [wattprint-expo](https://github.com/daFoggo/wattprint-expo) | [Ứng dụng mobile và cách chạy trên thiết bị](https://github.com/daFoggo/wattprint-expo#readme) |
 
-Repo video local nằm ở `wattprint-video/`.
+Repo video nằm ở `wattprint-video/`.
+
+Dashboard chạy ở `https://wattprint-dashboard.vercel.app/`. Dashboard và ứng dụng Android dùng chung cổng Envoy tại `https://api-wattprint.ript.vn` và đăng nhập qua Keycloak 26.4.7 tại `https://auth-wattprint.ript.vn`. Android dùng Expo SDK 58 và React Native 0.88.2. Dịch vụ `notification` gửi email cho web và thông báo đẩy cho Android qua FCM HTTP v1 với Application Default Credentials.
 
 ## Chạy trên máy mới
 

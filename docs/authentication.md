@@ -5,7 +5,7 @@ How the dashboard (`apps/dashboard`; `apps/web` is a public landing page with no
 
 ## 1. Flow
 
-One provider: Keycloak (OIDC, authorization code + PKCE). Users sign in with email + password on Keycloak's login page
+The dashboard and Android app sign in through Keycloak 26.4.7 using OpenID Connect with authorization code and PKCE. Both use the same gateway and home permissions. Users sign in with email + password on Keycloak's login page
 (themed by `apps/keycloak-theme`, so it looks like the dashboard) or with Google.
 
 ```
@@ -61,6 +61,12 @@ Checks come in three layers, each late enough to be trusted: the route (`forbidd
 
 **Guard components.** A `<Can permission>` style wrapper that hides UI by role is a fallback, not a layer: add one only when a new role needs part of a page hidden and the route and data checks above already exist. None exists today because the only role-bound control is the members link, which the server component leaves out for non-owners.
 
-## 3. FastAPI side
+## 3. Account settings
 
-Behind Envoy, `jwt_authn` verifies the same Keycloak access token against the realm JWKS (RS256, `iss`, `aud`, `exp`). The account service (`ext_authz`) then checks `typ=Bearer` and `azp`, creates the profile and returns identity headers the other services trust. No service issues tokens. See [keycloak.md](https://github.com/daFoggo/wattprint-backend/blob/main/docs/system/auth/keycloak.md).
+The Hairline UI page at `/dashboard/settings/account` supports renaming, listing and revoking sessions, changing passwords, confirming a new email address by code, turning off TOTP, unlinking Google, and deleting the account. The page starts TOTP setup and Google linking in Keycloak. The dashboard hosts `/forgot-password`, and Keycloak handles the reset link from the email.
+
+Sensitive mutations require a fresh `auth_time` within 300 seconds or an `X-Step-Up` token from a six-digit email code. Users with TOTP reauthenticate in the browser. FastAPI returns HTTP 200 with `sessions_revoked` for password and email changes. The dashboard links to the sessions page if revocation is incomplete.
+
+## 4. FastAPI side
+
+Behind Envoy, `jwt_authn` verifies the same Keycloak access token against the realm JWKS (RS256, `iss`, `aud`, `exp`). The account service (`ext_authz`) then checks `typ=Bearer` and `azp`, creates the profile and returns identity headers the other services trust. Keycloak issues the tokens. The account service uses the confidential client `wattprint-account-admin` for the Keycloak Admin API. See [keycloak.md](https://github.com/daFoggo/wattprint-backend/blob/main/docs/system/auth/keycloak.md).
