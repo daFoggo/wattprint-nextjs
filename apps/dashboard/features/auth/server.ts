@@ -5,7 +5,19 @@ import { headers } from "next/headers"
 import { demoGuestSecret } from "@/lib/dal"
 import { apiFetch } from "@/lib/http"
 
-import { DemoHomesSchema, DemoTokensSchema } from "./schemas"
+import {
+  AccountSchema,
+  DeleteResultSchema,
+  DemoHomesSchema,
+  DemoTokensSchema,
+  SessionsSchema,
+  StepUpTokenSchema,
+  UserSchema,
+  type StepUpPurpose,
+} from "./schemas"
+
+const stepUpHeaders = (stepUp?: string | null): Record<string, string> =>
+  stepUp ? { "X-Step-Up": stepUp } : {}
 
 export async function fetchDemoHomes() {
   return DemoHomesSchema.parse(await apiFetch("/demo/homes"))
@@ -19,9 +31,144 @@ export async function viewDemoHome(token: string, key: string) {
   })
 }
 
+export async function fetchAccount(token: string) {
+  return AccountSchema.parse(await apiFetch("/users/me/account", { token }))
+}
+
+export async function renameAccount(token: string, fullName: string) {
+  return UserSchema.parse(
+    await apiFetch("/users/me", {
+      token,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ full_name: fullName }),
+    })
+  )
+}
+
+export async function fetchSessions(token: string) {
+  return SessionsSchema.parse(await apiFetch("/users/me/sessions", { token }))
+}
+
+export async function endSession(token: string, id: string) {
+  await apiFetch(`/users/me/sessions/${encodeURIComponent(id)}`, {
+    token,
+    method: "DELETE",
+  })
+}
+
+export async function endOtherSessions(token: string) {
+  await apiFetch("/users/me/sessions/sign-out-others", {
+    token,
+    method: "POST",
+  })
+}
+
+export async function sendStepUp(token: string, purpose: StepUpPurpose) {
+  await apiFetch("/users/me/step-up", {
+    token,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ purpose }),
+  })
+}
+
+export async function verifyStepUp(
+  token: string,
+  purpose: StepUpPurpose,
+  code: string
+) {
+  return StepUpTokenSchema.parse(
+    await apiFetch("/users/me/step-up/verify", {
+      token,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ purpose, code }),
+    })
+  )
+}
+
+export async function changePassword(
+  token: string,
+  password: string,
+  stepUp?: string | null
+) {
+  await apiFetch("/users/me/password", {
+    token,
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      ...stepUpHeaders(stepUp),
+    },
+    body: JSON.stringify({ new_password: password }),
+  })
+}
+
+export async function requestEmailChange(
+  token: string,
+  email: string,
+  stepUp?: string | null
+) {
+  await apiFetch("/users/me/email", {
+    token,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...stepUpHeaders(stepUp),
+    },
+    body: JSON.stringify({ new_email: email }),
+  })
+}
+
+export async function confirmEmailChange(token: string, code: string) {
+  return UserSchema.parse(
+    await apiFetch("/users/me/email/confirm", {
+      token,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    })
+  )
+}
+
+export async function unlinkGoogle(token: string, stepUp?: string | null) {
+  await apiFetch("/users/me/identities/google", {
+    token,
+    method: "DELETE",
+    ...(stepUp ? { headers: { "X-Step-Up": stepUp } } : {}),
+  })
+}
+
+export async function disableTotp(token: string, stepUp?: string | null) {
+  await apiFetch("/users/me/totp", {
+    token,
+    method: "DELETE",
+    ...(stepUp ? { headers: { "X-Step-Up": stepUp } } : {}),
+  })
+}
+
 /** Erases the account (and its home with every reading when it is the only member); the backend answers 204, or 202 when it finishes in the background. */
-export async function deleteAccount(token: string) {
-  await apiFetch("/users/me", { token, method: "DELETE" })
+export async function deleteAccount(token: string, stepUp?: string | null) {
+  return DeleteResultSchema.parse(
+    await apiFetch("/users/me", {
+      token,
+      method: "DELETE",
+      ...(stepUp ? { headers: { "X-Step-Up": stepUp } } : {}),
+    })
+  )
+}
+
+/** Public forgot-password trigger: sends the dashboard secret and visitor IP so per-IP limits stay per visitor. */
+export async function requestPasswordReset(email: string, visitor: string) {
+  await apiFetch("/users/password-reset", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Demo-Secret": demoGuestSecret(),
+      "X-Demo-Visitor": visitor.slice(0, 64),
+    },
+    body: JSON.stringify({ email }),
+  })
 }
 
 /**

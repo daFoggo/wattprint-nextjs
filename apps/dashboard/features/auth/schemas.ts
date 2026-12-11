@@ -23,3 +23,71 @@ export const DemoTokensSchema = z.object({
   expires_in: z.number(),
   refresh_expires_in: z.number(),
 })
+
+export const AccountSchema = z.object({
+  email: z.string(),
+  email_verified: z.boolean(),
+  full_name: z.string().nullable(),
+  has_password: z.boolean(),
+  totp_enabled: z.boolean(),
+  google_linked: z.boolean(),
+})
+export type Account = z.infer<typeof AccountSchema>
+
+export const UserSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string(),
+  full_name: z.string().nullable(),
+  is_active: z.boolean(),
+})
+export type AccountUser = z.infer<typeof UserSchema>
+
+export const SessionSchema = z.object({
+  id: z.string(),
+  ip: z.string(),
+  started: z.string(),
+  last_access: z.string(),
+  clients: z.array(z.string()),
+  current: z.boolean(),
+})
+export type AccountSession = z.infer<typeof SessionSchema>
+
+export const SessionsSchema = z.array(SessionSchema)
+
+export const StepUpPurpose = z.enum([
+  "password",
+  "email",
+  "unlink_google",
+  "totp_off",
+  "delete",
+])
+export type StepUpPurpose = z.infer<typeof StepUpPurpose>
+
+export const StepUpTokenSchema = z.object({
+  token: z.string(),
+  expires_in: z.literal(300),
+})
+export type StepUpToken = z.infer<typeof StepUpTokenSchema>
+
+export const DeleteResultSchema = z.union([
+  z.undefined(),
+  z.object({ saga_id: z.string() }),
+])
+
+// Request bodies
+export const NameBody = z.object({
+  full_name: z.string().trim().min(1).max(255),
+})
+export const StepUpBody = z.object({ purpose: StepUpPurpose })
+export const VerifyBody = z.object({
+  purpose: StepUpPurpose,
+  code: z.string().regex(/^\d{6}$/),
+})
+export const PasswordBody = z.object({
+  new_password: z.string().min(1).max(256),
+})
+export const EmailBody = z.object({
+  new_email: z.string().email().max(320),
+})
+export const CodeBody = z.object({ code: z.string().regex(/^\d{6}$/) })
+export const ResetBody = z.object({ email: z.string().email().max(320) })
