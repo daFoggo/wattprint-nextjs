@@ -226,6 +226,31 @@ describe("account settings actions", () => {
     expect(refresh).not.toHaveBeenCalled()
   })
 
+  it("reports a successful password change when sessions could not be revoked", async () => {
+    changePassword.mockResolvedValue({ sessions_revoked: false })
+    await expect(changePasswordAction("Secret123456!", null)).resolves.toEqual({
+      ok: true,
+      sessionsRevoked: false,
+    })
+    expect(refresh).toHaveBeenCalledOnce()
+  })
+
+  it("reports a temporary outage for both password and email changes", async () => {
+    const unavailable = new ApiError(503, "Unavailable", {
+      code: "account_admin_unavailable",
+    })
+    changePassword.mockRejectedValue(unavailable)
+    confirmEmailChange.mockRejectedValue(unavailable)
+
+    const failure = { ok: false, error: "errors.unavailable" }
+    await expect(changePasswordAction("Secret123456!", null)).resolves.toEqual(
+      failure
+    )
+    await expect(confirmEmailChangeAction("123456")).resolves.toEqual(failure)
+    expect(refresh).not.toHaveBeenCalled()
+    expect(updateTag).not.toHaveBeenCalled()
+  })
+
   it("requestEmailChange trims email and passes step-up", async () => {
     requestEmailChange.mockResolvedValue(undefined)
     await expect(
@@ -239,15 +264,17 @@ describe("account settings actions", () => {
     expect(refresh).toHaveBeenCalledOnce()
   })
 
-  it("email confirm refreshes the session tag", async () => {
+  it("email confirm refreshes the session tag and reports the revocation result", async () => {
     confirmEmailChange.mockResolvedValue({
       id: "01950000-0000-7000-8000-000000000001",
       email: "new@example.com",
       full_name: "An",
       is_active: true,
+      sessions_revoked: false,
     })
     await expect(confirmEmailChangeAction("123456")).resolves.toEqual({
       ok: true,
+      sessionsRevoked: false,
     })
     expect(confirmEmailChange).toHaveBeenCalledWith("tok", "123456")
     expect(updateTag).toHaveBeenCalledWith("session")

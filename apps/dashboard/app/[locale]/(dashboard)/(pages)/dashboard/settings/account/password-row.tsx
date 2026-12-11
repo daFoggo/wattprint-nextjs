@@ -18,6 +18,8 @@ import { SettingRow } from "@/components/shared/setting-row"
 import { changePasswordAction } from "@/features/auth/account-actions"
 import { StepUpDialog } from "@/features/auth/components/step-up-dialog"
 
+import { SessionsWarning } from "./sessions-warning"
+
 export function PasswordRow({
   hasPassword,
   totp,
@@ -33,6 +35,7 @@ export function PasswordRow({
   const [savedStepUp, setSavedStepUp] = useState<string | null>(null)
   const [status, setStatus] = useState<ActionStatus>("idle")
   const [error, setError] = useState<string | null>(null)
+  const [sessionsWarning, setSessionsWarning] = useState<string | null>(null)
 
   const reset = () => {
     setPassword("")
@@ -67,7 +70,9 @@ export function PasswordRow({
         setStatus("error")
         return
       }
-      toast.success(t(hasPassword ? "saved" : "created"))
+      const success = t(hasPassword ? "saved" : "created")
+      setSessionsWarning(result.sessionsRevoked ? null : success)
+      if (result.sessionsRevoked) toast.success(success)
       closeAll()
     } catch (failure) {
       unstable_rethrow(failure)
@@ -94,6 +99,7 @@ export function PasswordRow({
         >
           {actionLabel}
         </Button>
+        {sessionsWarning ? <SessionsWarning title={sessionsWarning} /> : null}
       </SettingRow>
 
       <Dialog

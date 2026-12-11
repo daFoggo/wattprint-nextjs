@@ -144,17 +144,17 @@ export async function requestEmailChangeAction(
 
 export async function confirmEmailChangeAction(
   code: string
-): Promise<ActionResult | AccountFailure> {
+): Promise<ActionResult<{ sessionsRevoked: boolean }> | AccountFailure> {
   const { session, t } = await authorizeAccount()
   if (isGuest(session.email ?? undefined))
     return { ok: false, error: t("errors.guest") }
   const parsed = CodeBody.safeParse({ code })
   if (!parsed.success) return { ok: false, error: t("errors.codeInvalid") }
   try {
-    await confirmEmailChange(session.accessToken, parsed.data.code)
+    const result = await confirmEmailChange(session.accessToken, parsed.data.code)
     updateTag(SESSION_TAG)
     refresh()
-    return { ok: true }
+    return { ok: true, sessionsRevoked: result.sessions_revoked }
   } catch (error) {
     return accountError(error, t)
   }
@@ -163,7 +163,7 @@ export async function confirmEmailChangeAction(
 export async function changePasswordAction(
   password: string,
   stepUp: string | null
-): Promise<ActionResult | AccountFailure> {
+): Promise<ActionResult<{ sessionsRevoked: boolean }> | AccountFailure> {
   const { session, t } = await authorizeAccount()
   if (isGuest(session.email ?? undefined))
     return { ok: false, error: t("errors.guest") }
@@ -173,13 +173,13 @@ export async function changePasswordAction(
   if (!parsedStepUp.success)
     return { ok: false, error: t("errors.stepUpRequired") }
   try {
-    await changePassword(
+    const result = await changePassword(
       session.accessToken,
       parsed.data.new_password,
       parsedStepUp.data
     )
     refresh()
-    return { ok: true }
+    return { ok: true, sessionsRevoked: result.sessions_revoked }
   } catch (error) {
     return accountError(error, t)
   }

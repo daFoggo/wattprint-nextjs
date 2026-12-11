@@ -42,6 +42,13 @@ export const UserSchema = z.object({
 })
 export type AccountUser = z.infer<typeof UserSchema>
 
+export const PasswordChangeResultSchema = z.object({
+  sessions_revoked: z.boolean(),
+})
+export const EmailChangeResultSchema = UserSchema.extend(
+  PasswordChangeResultSchema.shape
+)
+
 export const SessionSchema = z.object({
   id: z.string(),
   ip: z.string(),

@@ -82,6 +82,51 @@ describe("account settings rows error handling", () => {
     expect(retryButton.hasAttribute("disabled")).toBe(false)
   })
 
+  it("PasswordRow reports success and links to sessions when revocation fails", async () => {
+    const user = userEvent.setup()
+    changePasswordAction.mockResolvedValue({ ok: true, sessionsRevoked: false })
+    render(
+      <ul>
+        <PasswordRow hasPassword totp={false} />
+      </ul>
+    )
+
+    await user.click(screen.getByRole("button", { name: "change" }))
+    await user.type(screen.getByLabelText("newLabel"), "StrongPass123!")
+    await user.click(screen.getByRole("button", { name: "save" }))
+
+    expect(await screen.findByText("saved")).toBeTruthy()
+    expect(screen.getByText("revocationIncomplete")).toBeTruthy()
+    expect(screen.getByRole("link", { name: "view" }).getAttribute("href")).toBe(
+      "#sessions"
+    )
+  })
+
+  it("EmailRow reports success and links to sessions when revocation fails", async () => {
+    const user = userEvent.setup()
+    requestEmailChangeAction.mockResolvedValue({ ok: true })
+    confirmEmailChangeAction.mockResolvedValue({ ok: true, sessionsRevoked: false })
+    render(
+      <ul>
+        <EmailRow email="old@example.com" totp={false} />
+      </ul>
+    )
+
+    await user.click(screen.getByRole("button", { name: "open" }))
+    await user.type(screen.getByLabelText("newLabel"), "new@example.com")
+    await user.click(screen.getByRole("button", { name: "sendCode" }))
+    await user.type(
+      await screen.findByRole("textbox", { name: "codeLabel" }),
+      "123456"
+    )
+
+    expect(await screen.findByText("saved")).toBeTruthy()
+    expect(screen.getByText("revocationIncomplete")).toBeTruthy()
+    expect(screen.getByRole("link", { name: "view" }).getAttribute("href")).toBe(
+      "#sessions"
+    )
+  })
+
   it("EmailRow can resend a locked code without retyping the address", async () => {
     const user = userEvent.setup()
     requestEmailChangeAction.mockResolvedValue({ ok: true })

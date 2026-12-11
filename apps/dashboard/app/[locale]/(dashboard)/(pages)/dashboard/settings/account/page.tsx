@@ -107,7 +107,11 @@ async function Account({
         </Tile>
       ) : null}
 
-      {account ? <SessionsRow sessions={sessions} /> : null}
+      {account ? (
+        <div id="sessions" className="scroll-mt-24 max-sm:scroll-mt-18">
+          <SessionsRow sessions={sessions} />
+        </div>
+      ) : null}
 
       <Tile side title={t("display.title")} description={t("display.hint")}>
         <ul className="flex flex-col divide-y">

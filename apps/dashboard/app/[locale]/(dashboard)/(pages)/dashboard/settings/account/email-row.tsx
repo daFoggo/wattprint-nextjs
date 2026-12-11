@@ -23,6 +23,8 @@ import {
 } from "@/features/auth/account-actions"
 import { StepUpDialog } from "@/features/auth/components/step-up-dialog"
 
+import { SessionsWarning } from "./sessions-warning"
+
 const CODE_GROUPS = [3, 3]
 
 export function EmailRow({ email, totp }: { email: string; totp: boolean }) {
@@ -35,6 +37,7 @@ export function EmailRow({ email, totp }: { email: string; totp: boolean }) {
   const [savedStepUp, setSavedStepUp] = useState<string | null>(null)
   const [status, setStatus] = useState<ActionStatus>("idle")
   const [error, setError] = useState<string | null>(null)
+  const [sessionsWarning, setSessionsWarning] = useState<string | null>(null)
 
   const reset = () => {
     setStep("address")
@@ -99,7 +102,9 @@ export function EmailRow({ email, totp }: { email: string; totp: boolean }) {
         setError(result.error)
         return false
       }
-      toast.success(t("saved"))
+      const success = t("saved")
+      setSessionsWarning(result.sessionsRevoked ? null : success)
+      if (result.sessionsRevoked) toast.success(success)
       closeAll()
       return true
     } catch (failure) {
@@ -121,6 +126,7 @@ export function EmailRow({ email, totp }: { email: string; totp: boolean }) {
         >
           {t("open")}
         </Button>
+        {sessionsWarning ? <SessionsWarning title={sessionsWarning} /> : null}
       </SettingRow>
 
       <Dialog

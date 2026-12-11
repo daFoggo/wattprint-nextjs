@@ -106,7 +106,10 @@ describe("account server calls", () => {
   })
 
   it("sends X-Step-Up only when given", async () => {
-    apiFetch.mockResolvedValue(undefined)
+    apiFetch
+      .mockResolvedValue(undefined)
+      .mockResolvedValueOnce({ sessions_revoked: true })
+      .mockResolvedValueOnce({ sessions_revoked: true })
 
     await changePassword("tok", "Secret123456!")
     expect(apiFetch.mock.calls[0]![1].headers).not.toHaveProperty("X-Step-Up")
@@ -147,21 +150,39 @@ describe("account server calls", () => {
     expect(apiFetch.mock.calls[9]![1].headers).toEqual({ "X-Step-Up": "su-5" })
   })
 
-  it("confirms email change and parses the updated user", async () => {
+  it("returns the password change and session revocation results", async () => {
+    apiFetch.mockResolvedValue({ sessions_revoked: false })
+    await expect(changePassword("tok", "Secret123456!")).resolves.toEqual({
+      sessions_revoked: false,
+    })
+  })
+
+  it("rejects a password change response without a boolean revocation result", async () => {
+    apiFetch.mockResolvedValue({ sessions_revoked: "false" })
+    await expect(changePassword("tok", "Secret123456!")).rejects.toBeInstanceOf(
+      ZodError
+    )
+  })
+
+  it("confirms email change and parses the updated user and revocation result", async () => {
     const user = {
       id: "01950000-0000-7000-8000-000000000001",
       email: "new@example.com",
       full_name: "An",
       is_active: true,
     }
-    apiFetch.mockResolvedValue(user)
-    await expect(confirmEmailChange("tok", "123456")).resolves.toEqual(user)
+    const result = { ...user, sessions_revoked: false }
+    apiFetch.mockResolvedValueOnce(result).mockResolvedValueOnce(user)
+    await expect(confirmEmailChange("tok", "123456")).resolves.toEqual(result)
     expect(apiFetch).toHaveBeenCalledWith("/users/me/email/confirm", {
       token: "tok",
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ code: "123456" }),
     })
+    await expect(confirmEmailChange("tok", "123456")).rejects.toBeInstanceOf(
+      ZodError
+    )
   })
 
   it("password reset sends the visitor from headers and the secret", async () => {

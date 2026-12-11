@@ -10,6 +10,8 @@ import {
   DeleteResultSchema,
   DemoHomesSchema,
   DemoTokensSchema,
+  EmailChangeResultSchema,
+  PasswordChangeResultSchema,
   SessionsSchema,
   StepUpTokenSchema,
   UserSchema,
@@ -93,15 +95,17 @@ export async function changePassword(
   password: string,
   stepUp?: string | null
 ) {
-  await apiFetch("/users/me/password", {
-    token,
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      ...stepUpHeaders(stepUp),
-    },
-    body: JSON.stringify({ new_password: password }),
-  })
+  return PasswordChangeResultSchema.parse(
+    await apiFetch("/users/me/password", {
+      token,
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        ...stepUpHeaders(stepUp),
+      },
+      body: JSON.stringify({ new_password: password }),
+    })
+  )
 }
 
 export async function requestEmailChange(
@@ -121,7 +125,7 @@ export async function requestEmailChange(
 }
 
 export async function confirmEmailChange(token: string, code: string) {
-  return UserSchema.parse(
+  return EmailChangeResultSchema.parse(
     await apiFetch("/users/me/email/confirm", {
       token,
       method: "POST",
