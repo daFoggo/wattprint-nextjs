@@ -30,6 +30,12 @@ export function DeleteAccountRow({
   const [stepUpOpen, setStepUpOpen] = useState(false)
   const [stepUpToken, setStepUpToken] = useState<string | null>(null)
   const [retryError, setRetryError] = useState<string | null>(null)
+  const [resetKey, setResetKey] = useState(0)
+  const householdLink = household && (
+    <Link href={MEMBERS_PATH} className="text-xs underline">
+      {tAuth("manageHousehold")}
+    </Link>
+  )
 
   const runDelete = async (token: string | null) => {
     setHousehold(false)
@@ -37,8 +43,9 @@ export function DeleteAccountRow({
     const result = await action(token)
     if (result?.stepUp) {
       setStepUpToken(null)
+      setResetKey((k) => k + 1)
       setStepUpOpen(true)
-      return result.error
+      return undefined
     }
     if (result?.error) {
       setHousehold(!!result.household)
@@ -48,20 +55,24 @@ export function DeleteAccountRow({
 
   return (
     <>
-      <DeleteRow
-        hint={t("hint")}
-        open={t("open")}
-        question={t("question")}
-        loses={[t("loses"), t("home"), t("sent")]}
-        onConfirm={() => runDelete(stepUpToken)}
-      >
-        {retryError ? <Alert tone="warning" title={retryError} /> : null}
-        {household ? (
-          <Link href={MEMBERS_PATH} className="text-xs underline">
-            {tAuth("manageHousehold")}
-          </Link>
+      <div className="flex flex-col gap-3">
+        <DeleteRow
+          key={resetKey}
+          hint={t("hint")}
+          open={t("open")}
+          question={t("question")}
+          loses={[t("loses"), t("home"), t("sent")]}
+          onConfirm={() => runDelete(stepUpToken)}
+        >
+          {!retryError && householdLink}
+        </DeleteRow>
+        {retryError ? (
+          <div className="flex flex-col gap-2">
+            <Alert tone="warning" title={retryError} />
+            {householdLink}
+          </div>
         ) : null}
-      </DeleteRow>
+      </div>
 
       <StepUpDialog
         purpose="delete"

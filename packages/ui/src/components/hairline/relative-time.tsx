@@ -94,7 +94,8 @@ export function RelativeTime({ date, prefix, justNow = "just now", locales, clas
     >
       {prefix && <span>{prefix}&nbsp;</span>}
       {/* Remounted once on the client, so the first real words appear without a morph. */}
-      <Words key={mounted ? "client" : "server"} n={p.n} unit={p.n !== null ? t(p.unit) : p.unit === "just now" ? t(p.unit) : p.unit} /> // patched (hairline/patch.mjs)
+      {/* patched (hairline/patch.mjs) */}
+      <Words key={mounted ? "client" : "server"} n={p.n} unit={p.n !== null ? t(p.unit) : p.unit === "just now" ? t(p.unit) : p.unit} />
     </time>
   );
 }

@@ -1,5 +1,6 @@
 "use client"
 
+import { unstable_rethrow } from "next/navigation"
 import { useState } from "react"
 import {
   IconDeviceDesktop,
@@ -24,6 +25,7 @@ import type { AccountSession } from "@/features/auth/schemas"
 
 export function SessionsRow({ sessions }: { sessions: AccountSession[] }) {
   const t = useTranslations("auth.account.sessions")
+  const tErrors = useTranslations("auth.account.errors")
   const locale = useLocale()
   const [endingOthers, setEndingOthers] = useState(false)
 
@@ -44,13 +46,19 @@ export function SessionsRow({ sessions }: { sessions: AccountSession[] }) {
 
   const handleEndOthers = async () => {
     setEndingOthers(true)
-    const result = await endOtherSessionsAction()
-    setEndingOthers(false)
-    if (!result.ok) {
-      toast.error(result.error)
-      return
+    try {
+      const result = await endOtherSessionsAction()
+      if (!result.ok) {
+        toast.error(result.error)
+        return
+      }
+      toast.success(t("signedOutOthers"))
+    } catch (failure) {
+      unstable_rethrow(failure)
+      toast.error(tErrors("unavailable"))
+    } finally {
+      setEndingOthers(false)
     }
-    toast.success(t("signedOutOthers"))
   }
 
   return (
@@ -118,7 +126,14 @@ export function SessionsRow({ sessions }: { sessions: AccountSession[] }) {
                       error: t("retry"),
                     }}
                     onConfirm={async () => {
-                      const result = await endSessionAction(item.id)
+                      let result: Awaited<ReturnType<typeof endSessionAction>>
+                      try {
+                        result = await endSessionAction(item.id)
+                      } catch (failure) {
+                        unstable_rethrow(failure)
+                        toast.error(tErrors("unavailable"))
+                        throw failure
+                      }
                       if (!result.ok) {
                         toast.error(result.error)
                         throw new Error(result.error)

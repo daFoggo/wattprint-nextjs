@@ -1,5 +1,6 @@
 "use client"
 
+import { unstable_rethrow } from "next/navigation"
 import { useState } from "react"
 import { IconMail } from "@tabler/icons-react"
 import { useTranslations } from "next-intl"
@@ -26,6 +27,7 @@ const CODE_GROUPS = [3, 3]
 
 export function EmailRow({ email, totp }: { email: string; totp: boolean }) {
   const t = useTranslations("auth.account.email")
+  const tErrors = useTranslations("auth.account.errors")
   const [open, setOpen] = useState(false)
   const [stepUpOpen, setStepUpOpen] = useState(false)
   const [step, setStep] = useState<"address" | "code">("address")
@@ -48,40 +50,63 @@ export function EmailRow({ email, totp }: { email: string; totp: boolean }) {
     reset()
   }
 
+  const requestCode = async (stepUpToken: string | null) => {
+    setError(null)
+    try {
+      const result = await requestEmailChangeAction(newEmail.trim(), stepUpToken)
+      if (result.ok) {
+        setSavedStepUp(null)
+        return "sent"
+      }
+      if ("stepUp" in result && result.stepUp) {
+        setSavedStepUp(null)
+        setStepUpOpen(true)
+        return "stepUp"
+      }
+      setError(result.error)
+    } catch (failure) {
+      unstable_rethrow(failure)
+      setError(tErrors("unavailable"))
+    }
+    return "failed"
+  }
+
   const submitAddress = async (stepUpToken: string | null) => {
-    const trimmed = newEmail.trim()
-    if (!trimmed) {
+    if (!newEmail.trim()) {
       setError(t("invalid"))
       return
     }
-    setError(null)
     setStatus("pending")
-    const result = await requestEmailChangeAction(trimmed, stepUpToken)
-    if (!result.ok) {
-      setStatus("idle")
-      if ("stepUp" in result && result.stepUp) {
-        setStepUpOpen(true)
-        return
-      }
-      setError(result.error)
-      setStatus("error")
-      return
+    const result = await requestCode(stepUpToken)
+    if (result === "sent") {
+      setStatus("success")
+      setStep("code")
+    } else {
+      setStatus(result === "failed" ? "error" : "idle")
     }
-    setStatus("success")
-    setSavedStepUp(null)
-    setStep("code")
+  }
+
+  const handleResend = async () => {
+    if ((await requestCode(savedStepUp)) !== "sent")
+      throw new Error("Email code was not sent")
   }
 
   const handleConfirm = async (code: string) => {
     setError(null)
-    const result = await confirmEmailChangeAction(code)
-    if (!result.ok) {
-      setError(result.error)
+    try {
+      const result = await confirmEmailChangeAction(code)
+      if (!result.ok) {
+        setError(result.error)
+        return false
+      }
+      toast.success(t("saved"))
+      closeAll()
+      return true
+    } catch (failure) {
+      unstable_rethrow(failure)
+      setError(tErrors("unavailable"))
       return false
     }
-    toast.success(t("saved"))
-    closeAll()
-    return true
   }
 
   return (
@@ -157,6 +182,7 @@ export function EmailRow({ email, totp }: { email: string; totp: boolean }) {
               autoFocus
               label={t("codeLabel")}
               onComplete={handleConfirm}
+              onResend={handleResend}
             />
             {error ? <Alert tone="danger" title={error} /> : null}
             <div className="flex justify-end">

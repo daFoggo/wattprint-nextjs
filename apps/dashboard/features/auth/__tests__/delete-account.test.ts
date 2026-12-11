@@ -105,6 +105,17 @@ describe("deleteAccountAction", () => {
     expect(signOut).not.toHaveBeenCalled()
   })
 
+  it("refuses malformed or newline stepUp tokens without calling the backend", async () => {
+    await expect(
+      deleteAccountAction({} as unknown as string)
+    ).resolves.toMatchObject({ ok: false })
+    await expect(
+      deleteAccountAction("tok\nX-Injected: 1")
+    ).resolves.toMatchObject({ ok: false })
+    expect(deleteAccount).not.toHaveBeenCalled()
+    expect(signOut).not.toHaveBeenCalled()
+  })
+
   it("lets an unexpected failure through", async () => {
     deleteAccount.mockRejectedValue(new Error("boom"))
     await expect(deleteAccountAction()).rejects.toThrow("boom")

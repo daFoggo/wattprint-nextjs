@@ -18,7 +18,9 @@ import {
   EmailBody,
   NameBody,
   PasswordBody,
+  SessionIdSchema,
   StepUpBody,
+  StepUpHeaderSchema,
   VerifyBody,
   type StepUpPurpose,
 } from "./schemas"
@@ -122,10 +124,17 @@ export async function requestEmailChangeAction(
   const { session, t } = await authorizeAccount()
   if (isGuest(session.email ?? undefined))
     return { ok: false, error: t("errors.guest") }
-  const parsed = EmailBody.safeParse({ new_email: email.trim() })
+  const parsed = EmailBody.safeParse({ new_email: email })
   if (!parsed.success) return { ok: false, error: t("email.invalid") }
+  const parsedStepUp = StepUpHeaderSchema.safeParse(stepUp)
+  if (!parsedStepUp.success)
+    return { ok: false, error: t("errors.stepUpRequired") }
   try {
-    await requestEmailChange(session.accessToken, parsed.data.new_email, stepUp)
+    await requestEmailChange(
+      session.accessToken,
+      parsed.data.new_email,
+      parsedStepUp.data
+    )
     refresh()
     return { ok: true }
   } catch (error) {
@@ -160,8 +169,15 @@ export async function changePasswordAction(
     return { ok: false, error: t("errors.guest") }
   const parsed = PasswordBody.safeParse({ new_password: password })
   if (!parsed.success) return { ok: false, error: t("password.invalid") }
+  const parsedStepUp = StepUpHeaderSchema.safeParse(stepUp)
+  if (!parsedStepUp.success)
+    return { ok: false, error: t("errors.stepUpRequired") }
   try {
-    await changePassword(session.accessToken, parsed.data.new_password, stepUp)
+    await changePassword(
+      session.accessToken,
+      parsed.data.new_password,
+      parsedStepUp.data
+    )
     refresh()
     return { ok: true }
   } catch (error) {
@@ -175,8 +191,11 @@ export async function disableTotpAction(
   const { session, t } = await authorizeAccount()
   if (isGuest(session.email ?? undefined))
     return { ok: false, error: t("errors.guest") }
+  const parsedStepUp = StepUpHeaderSchema.safeParse(stepUp)
+  if (!parsedStepUp.success)
+    return { ok: false, error: t("errors.stepUpRequired") }
   try {
-    await disableTotp(session.accessToken, stepUp)
+    await disableTotp(session.accessToken, parsedStepUp.data)
     refresh()
     return { ok: true }
   } catch (error) {
@@ -190,8 +209,11 @@ export async function unlinkGoogleAction(
   const { session, t } = await authorizeAccount()
   if (isGuest(session.email ?? undefined))
     return { ok: false, error: t("errors.guest") }
+  const parsedStepUp = StepUpHeaderSchema.safeParse(stepUp)
+  if (!parsedStepUp.success)
+    return { ok: false, error: t("errors.stepUpRequired") }
   try {
-    await unlinkGoogle(session.accessToken, stepUp)
+    await unlinkGoogle(session.accessToken, parsedStepUp.data)
     refresh()
     return { ok: true }
   } catch (error) {
@@ -205,11 +227,11 @@ export async function endSessionAction(
   const { session, t } = await authorizeAccount()
   if (isGuest(session.email ?? undefined))
     return { ok: false, error: t("errors.guest") }
-  const trimmed = id.trim()
-  if (!trimmed || trimmed.length > 255)
+  const parsed = SessionIdSchema.safeParse(id)
+  if (!parsed.success)
     return { ok: false, error: t("errors.sessionNotFound") }
   try {
-    await endSession(session.accessToken, trimmed)
+    await endSession(session.accessToken, parsed.data)
     refresh()
     return { ok: true }
   } catch (error) {

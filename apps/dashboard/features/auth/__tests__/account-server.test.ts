@@ -3,7 +3,8 @@ import { ZodError } from "zod"
 
 vi.mock("server-only", () => ({}))
 vi.mock("@/lib/dal", () => ({ demoGuestSecret: () => "web-secret" }))
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }))
+let incoming = new Headers()
+vi.mock("next/headers", () => ({ headers: async () => incoming }))
 const apiFetch = vi.fn()
 vi.mock("@/lib/http", () => ({
   apiFetch: (...a: unknown[]) => apiFetch(...a),
@@ -163,9 +164,10 @@ describe("account server calls", () => {
     })
   })
 
-  it("password reset sends the visitor and the secret", async () => {
+  it("password reset sends the visitor from headers and the secret", async () => {
+    incoming = new Headers({ "x-real-ip": "203.0.113.7" })
     apiFetch.mockResolvedValue(undefined)
-    await requestPasswordReset("an@example.com", "203.0.113.7")
+    await requestPasswordReset("an@example.com")
     expect(apiFetch).toHaveBeenCalledWith("/users/password-reset", {
       method: "POST",
       headers: {

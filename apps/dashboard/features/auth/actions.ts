@@ -1,7 +1,6 @@
 "use server"
 
 import { refresh, updateTag } from "next/cache"
-import { headers } from "next/headers"
 import { getLocale, getTranslations } from "next-intl/server"
 // eslint-disable-next-line no-restricted-imports -- redirects to Keycloak (external) or a getPathname({ locale }) path (docs/internationalization.md)
 import { redirect } from "next/navigation"
@@ -15,7 +14,7 @@ import { ApiError, errorCode, isExpectedDataError } from "@/lib/errors"
 import { publicEnv } from "@/lib/env.public"
 
 import { ACCOUNT_ACTIONS, isGuest, type AccountAction } from "./account"
-import { DemoKeySchema, ResetBody } from "./schemas"
+import { DemoKeySchema, ResetBody, StepUpHeaderSchema } from "./schemas"
 import {
   createDemoGuest,
   deleteAccount,
@@ -104,8 +103,11 @@ export async function deleteAccountAction(
   const [locale, t] = await Promise.all([getLocale(), getTranslations("auth")])
   if (isGuest(email ?? undefined))
     return { ok: false, error: t("account.errors.guest") }
+  const parsedStepUp = StepUpHeaderSchema.safeParse(stepUp)
+  if (!parsedStepUp.success)
+    return { ok: false, error: t("account.errors.stepUpRequired") }
   try {
-    await deleteAccount(accessToken, stepUp)
+    await deleteAccount(accessToken, parsedStepUp.data)
   } catch (error) {
     if (!(error instanceof ApiError)) throw error
     const code = errorCode(error)
@@ -139,13 +141,10 @@ export async function forgotPasswordAction(
   email: string
 ): Promise<{ ok: true } | ActionFailure> {
   const t = await getTranslations("auth.forgotPassword")
-  const parsed = ResetBody.safeParse({ email: email.trim() })
+  const parsed = ResetBody.safeParse({ email })
   if (!parsed.success) return { ok: false, error: t("invalid") }
-  const h = await headers()
-  const visitor =
-    h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? ""
   try {
-    await requestPasswordReset(parsed.data.email, visitor)
+    await requestPasswordReset(parsed.data.email)
     return { ok: true }
   } catch (error) {
     if (error instanceof ApiError) {

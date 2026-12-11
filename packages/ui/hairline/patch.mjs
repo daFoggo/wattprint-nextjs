@@ -2121,7 +2121,7 @@ export const PATCHES = [
   text(
     "relative-time.tsx",
     '<Words key={mounted ? "client" : "server"} n={p.n} unit={p.unit} />',
-    '<Words key={mounted ? "client" : "server"} n={p.n} unit={p.n !== null ? t(p.unit) : p.unit === "just now" ? t(p.unit) : p.unit} /> // patched (hairline/patch.mjs)'
+    '{/* patched (hairline/patch.mjs) */}\n      <Words key={mounted ? "client" : "server"} n={p.n} unit={p.n !== null ? t(p.unit) : p.unit === "just now" ? t(p.unit) : p.unit} />'
   ),
 ]
 

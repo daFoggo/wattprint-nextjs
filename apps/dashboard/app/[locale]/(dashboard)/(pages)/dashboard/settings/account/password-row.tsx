@@ -1,5 +1,6 @@
 "use client"
 
+import { unstable_rethrow } from "next/navigation"
 import { useState } from "react"
 import { IconKey } from "@tabler/icons-react"
 import { useTranslations } from "next-intl"
@@ -25,6 +26,7 @@ export function PasswordRow({
   totp: boolean
 }) {
   const t = useTranslations("auth.account.password")
+  const tErrors = useTranslations("auth.account.errors")
   const [open, setOpen] = useState(false)
   const [stepUpOpen, setStepUpOpen] = useState(false)
   const [password, setPassword] = useState("")
@@ -52,20 +54,26 @@ export function PasswordRow({
     }
     setError(null)
     setStatus("pending")
-    const result = await changePasswordAction(password, stepUpToken)
-    if (!result.ok) {
-      setStatus("idle")
-      if ("stepUp" in result && result.stepUp) {
-        setSavedStepUp(null)
-        setStepUpOpen(true)
+    try {
+      const result = await changePasswordAction(password, stepUpToken)
+      if (!result.ok) {
+        setStatus("idle")
+        if ("stepUp" in result && result.stepUp) {
+          setSavedStepUp(null)
+          setStepUpOpen(true)
+          return
+        }
+        setError(result.error)
+        setStatus("error")
         return
       }
-      setError(result.error)
+      toast.success(t(hasPassword ? "saved" : "created"))
+      closeAll()
+    } catch (failure) {
+      unstable_rethrow(failure)
+      setError(tErrors("unavailable"))
       setStatus("error")
-      return
     }
-    toast.success(t(hasPassword ? "saved" : "created"))
-    closeAll()
   }
 
   const actionLabel = t(hasPassword ? "change" : "set")

@@ -43,6 +43,20 @@ test.describe("Smoke", () => {
     expect(errors).toEqual([])
   })
 
+  test("forgot-password shows the email field and links back to sign-in", async ({
+    page,
+  }) => {
+    const { errors } = watch(page)
+    const response = await page.goto("/forgot-password")
+    expect(response?.status()).toBe(200)
+    await expect(page).toHaveTitle(/Quên mật khẩu/)
+    await expect(page.getByLabel("Email")).toBeVisible()
+    await page.getByRole("link", { name: "Quay lại đăng nhập" }).click()
+    await page.waitForURL("**/sign-in**")
+    expect(new URL(page.url()).pathname).toBe("/sign-in")
+    expect(errors).toEqual([])
+  })
+
   test("account redirects to sign-in without a session", async ({ page }) => {
     await page.goto("/dashboard")
     await page.waitForURL("**/sign-in**")

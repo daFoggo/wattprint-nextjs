@@ -1,5 +1,6 @@
 "use client"
 
+import { unstable_rethrow } from "next/navigation"
 import { useState } from "react"
 import { useTranslations } from "next-intl"
 
@@ -33,14 +34,20 @@ export function ForgotPasswordForm({
     }
     setError(null)
     setStatus("pending")
-    const result = await action(email)
-    if (!result.ok) {
-      setError(result.error)
+    try {
+      const result = await action(email)
+      if (!result.ok) {
+        setError(result.error)
+        setStatus("error")
+        return
+      }
+      setStatus("success")
+      setSent(true)
+    } catch (failure) {
+      unstable_rethrow(failure)
+      setError(t("failed"))
       setStatus("error")
-      return
     }
-    setStatus("success")
-    setSent(true)
   }
 
   return (

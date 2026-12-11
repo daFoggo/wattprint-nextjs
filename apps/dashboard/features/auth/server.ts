@@ -158,14 +158,23 @@ export async function deleteAccount(token: string, stepUp?: string | null) {
   )
 }
 
+async function visitorHeaders(): Promise<Record<string, string>> {
+  const h = await headers()
+  const visitor =
+    h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? ""
+  return {
+    "X-Demo-Secret": demoGuestSecret(),
+    "X-Demo-Visitor": visitor.slice(0, 64),
+  }
+}
+
 /** Public forgot-password trigger: sends the dashboard secret and visitor IP so per-IP limits stay per visitor. */
-export async function requestPasswordReset(email: string, visitor: string) {
+export async function requestPasswordReset(email: string) {
   await apiFetch("/users/password-reset", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-Demo-Secret": demoGuestSecret(),
-      "X-Demo-Visitor": visitor.slice(0, 64),
+      ...(await visitorHeaders()),
     },
     body: JSON.stringify({ email }),
   })
@@ -176,16 +185,10 @@ export async function requestPasswordReset(email: string, visitor: string) {
  * client secret) and caps them per visitor, so it gets the address the edge proxy saw (nginx sets `X-Real-IP`).
  */
 export async function createDemoGuest(key: string) {
-  const h = await headers()
-  const visitor =
-    h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? ""
   return DemoTokensSchema.parse(
     await apiFetch(`/demo/homes/${encodeURIComponent(key)}/guest`, {
       method: "POST",
-      headers: {
-        "X-Demo-Secret": demoGuestSecret(),
-        "X-Demo-Visitor": visitor.slice(0, 64),
-      },
+      headers: await visitorHeaders(),
     })
   )
 }

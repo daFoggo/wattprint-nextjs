@@ -87,7 +87,23 @@ export const PasswordBody = z.object({
   new_password: z.string().min(1).max(256),
 })
 export const EmailBody = z.object({
-  new_email: z.string().email().max(320),
+  new_email: z.string().trim().email().max(320),
 })
 export const CodeBody = z.object({ code: z.string().regex(/^\d{6}$/) })
-export const ResetBody = z.object({ email: z.string().email().max(320) })
+export const ResetBody = z.object({ email: z.string().trim().email().max(320) })
+
+/** Step-up proof header (`X-Step-Up`): non-empty, bounded, and free of header-breaking CR/LF. */
+export const StepUpHeaderSchema = z
+  .string()
+  .min(1)
+  .max(512)
+  .regex(/^[^\r\n]+$/)
+  .nullable()
+
+/** Keycloak session id path segment. */
+export const SessionIdSchema = z
+  .string()
+  .regex(/^[^\r\n]+$/)
+  .trim()
+  .min(1)
+  .max(255)

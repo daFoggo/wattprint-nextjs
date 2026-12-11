@@ -10,10 +10,9 @@ vi.mock("next/cache", () => ({
   refresh: (...a: unknown[]) => refresh(...a),
 }))
 const cookieSet = vi.fn()
-let incomingHeaders = new Headers()
 vi.mock("next/headers", () => ({
   cookies: async () => ({ set: (...a: unknown[]) => cookieSet(...a) }),
-  headers: async () => incomingHeaders,
+  headers: async () => new Headers(),
 }))
 vi.mock("next-intl/server", () => ({
   getLocale: async () => "vi",
@@ -296,12 +295,46 @@ describe("account settings actions", () => {
     expect(endOtherSessions).toHaveBeenCalledWith("tok")
     expect(refresh).toHaveBeenCalledTimes(2)
   })
+  it("refuses malformed or newline stepUp tokens without calling the backend", async () => {
+    const obj = { toString: () => "tok" } as unknown as string
+    const newline = "tok\r\nX-Evil: 1"
+
+    await expect(requestEmailChangeAction("a@example.com", obj)).resolves.toMatchObject({ ok: false })
+    await expect(requestEmailChangeAction("a@example.com", newline)).resolves.toMatchObject({ ok: false })
+    await expect(changePasswordAction("Secret123456!", obj)).resolves.toMatchObject({ ok: false })
+    await expect(changePasswordAction("Secret123456!", newline)).resolves.toMatchObject({ ok: false })
+    await expect(disableTotpAction(obj)).resolves.toMatchObject({ ok: false })
+    await expect(disableTotpAction(newline)).resolves.toMatchObject({ ok: false })
+    await expect(unlinkGoogleAction(obj)).resolves.toMatchObject({ ok: false })
+    await expect(unlinkGoogleAction(newline)).resolves.toMatchObject({ ok: false })
+
+    expect(requestEmailChange).not.toHaveBeenCalled()
+    expect(changePassword).not.toHaveBeenCalled()
+    expect(disableTotp).not.toHaveBeenCalled()
+    expect(unlinkGoogle).not.toHaveBeenCalled()
+  })
+
+  it("refuses malformed or newline session ids without calling the backend", async () => {
+    endSession.mockReset()
+    await expect(endSessionAction({} as unknown as string)).resolves.toEqual({
+      ok: false,
+      error: "errors.sessionNotFound",
+    })
+    await expect(endSessionAction("sid\nnext")).resolves.toEqual({
+      ok: false,
+      error: "errors.sessionNotFound",
+    })
+    await expect(endSessionAction("sid\n")).resolves.toEqual({
+      ok: false,
+      error: "errors.sessionNotFound",
+    })
+    expect(endSession).not.toHaveBeenCalled()
+  })
 })
 
 describe("forgotPasswordAction", () => {
   beforeEach(() => {
     requestPasswordReset.mockReset()
-    incomingHeaders = new Headers({ "x-real-ip": "203.0.113.9" })
   })
 
   it("forgot password always reports sent on 202", async () => {
@@ -309,10 +342,7 @@ describe("forgotPasswordAction", () => {
     await expect(forgotPasswordAction("  an@example.com ")).resolves.toEqual({
       ok: true,
     })
-    expect(requestPasswordReset).toHaveBeenCalledWith(
-      "an@example.com",
-      "203.0.113.9"
-    )
+    expect(requestPasswordReset).toHaveBeenCalledWith("an@example.com")
   })
 
   it("invalid email never calls the API", async () => {

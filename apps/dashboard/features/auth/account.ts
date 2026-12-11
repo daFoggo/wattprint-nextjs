@@ -32,10 +32,10 @@ export const afterSignInHref = (
   status: string | null,
   after?: string | null
 ) =>
-  after === "reauth"
-    ? `${ACCOUNT_SETTINGS_PATH}?action=reauth`
-    : isActionStatus(status)
-      ? `${ACCOUNT_SETTINGS_PATH}?action=${status}`
+  isActionStatus(status)
+    ? `${ACCOUNT_SETTINGS_PATH}?action=${status}`
+    : status === null && after === "reauth"
+      ? `${ACCOUNT_SETTINGS_PATH}?action=reauth`
       : DASHBOARD_PATH
 
 /** A demo guest: a throwaway account with no password anyone knows. */

@@ -1,5 +1,6 @@
 "use client"
 
+import { unstable_rethrow } from "next/navigation"
 import { useState } from "react"
 import { IconShieldLock } from "@tabler/icons-react"
 import { useTranslations } from "next-intl"
@@ -15,22 +16,29 @@ import { StepUpDialog } from "@/features/auth/components/step-up-dialog"
 
 export function TwoFactorRow({ enabled }: { enabled: boolean }) {
   const t = useTranslations("auth.account.twoFactor")
+  const tErrors = useTranslations("auth.account.errors")
   const [pending, setPending] = useState(false)
   const [stepUpOpen, setStepUpOpen] = useState(false)
 
   const handleDisable = async (stepUpToken: string | null) => {
     setPending(true)
-    const result = await disableTotpAction(stepUpToken)
-    setPending(false)
-    if (!result.ok) {
-      if ("stepUp" in result && result.stepUp) {
-        setStepUpOpen(true)
+    try {
+      const result = await disableTotpAction(stepUpToken)
+      if (!result.ok) {
+        if ("stepUp" in result && result.stepUp) {
+          setStepUpOpen(true)
+          return
+        }
+        toast.error(result.error)
         return
       }
-      toast.error(result.error)
-      return
+      toast.success(t("disabled"))
+    } catch (failure) {
+      unstable_rethrow(failure)
+      toast.error(tErrors("unavailable"))
+    } finally {
+      setPending(false)
     }
-    toast.success(t("disabled"))
   }
 
   return (

@@ -1,5 +1,6 @@
 "use client"
 
+import { unstable_rethrow } from "next/navigation"
 import { useState } from "react"
 import { useTranslations } from "next-intl"
 
@@ -35,26 +36,50 @@ function StepUpBody({
   onVerified: (token: string | null) => void
 }) {
   const t = useTranslations("auth.account.stepUp")
+  const tErrors = useTranslations("auth.account.errors")
   const [sent, setSent] = useState(false)
   const [sendStatus, setSendStatus] = useState<ActionStatus>("idle")
   const [error, setError] = useState<string | null>(null)
 
+  const handleReauth = async () => {
+    setError(null)
+    try {
+      await reauthAction()
+    } catch (failure) {
+      unstable_rethrow(failure)
+      setError(tErrors("unavailable"))
+    }
+  }
+
   const handleSend = async () => {
     setError(null)
     setSendStatus("pending")
-    const result = await sendStepUpAction(purpose)
-    if (!result.ok) {
-      setError(result.error)
+    try {
+      const result = await sendStepUpAction(purpose)
+      if (!result.ok) {
+        setError(result.error)
+        setSendStatus("error")
+        return
+      }
+      setSendStatus("success")
+      setSent(true)
+    } catch (failure) {
+      unstable_rethrow(failure)
+      setError(tErrors("unavailable"))
       setSendStatus("error")
-      return
     }
-    setSendStatus("success")
-    setSent(true)
   }
 
   const handleResend = async () => {
     setError(null)
-    const result = await sendStepUpAction(purpose)
+    let result: Awaited<ReturnType<typeof sendStepUpAction>>
+    try {
+      result = await sendStepUpAction(purpose)
+    } catch (failure) {
+      unstable_rethrow(failure)
+      setError(tErrors("unavailable"))
+      throw failure
+    }
     if (!result.ok) {
       setError(result.error)
       throw new Error(result.error)
@@ -63,24 +88,31 @@ function StepUpBody({
 
   const handleComplete = async (code: string) => {
     setError(null)
-    const result = await verifyStepUpAction(purpose, code)
-    if (!result.ok) {
-      setError(result.error)
+    try {
+      const result = await verifyStepUpAction(purpose, code)
+      if (!result.ok) {
+        setError(result.error)
+        return false
+      }
+      onVerified(result.token)
+      return true
+    } catch (failure) {
+      unstable_rethrow(failure)
+      setError(tErrors("unavailable"))
       return false
     }
-    onVerified(result.token)
-    return true
   }
 
   if (totp) {
     return (
       <div className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">{t("reauthHint")}</p>
+        {error ? <Alert tone="danger" title={error} /> : null}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={onClose}>
             {t("cancel")}
           </Button>
-          <form action={reauthAction}>
+          <form action={handleReauth}>
             <PendingButton type="submit" className="w-full sm:w-auto">
               {t("reauth")}
             </PendingButton>

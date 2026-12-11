@@ -1,5 +1,6 @@
 "use client"
 
+import { unstable_rethrow } from "next/navigation"
 import { useState } from "react"
 import { IconBrandGoogle } from "@tabler/icons-react"
 import { useTranslations } from "next-intl"
@@ -24,22 +25,29 @@ export function GoogleRow({
   totp: boolean
 }) {
   const t = useTranslations("auth.account.google")
+  const tErrors = useTranslations("auth.account.errors")
   const [pending, setPending] = useState(false)
   const [stepUpOpen, setStepUpOpen] = useState(false)
 
   const handleUnlink = async (stepUpToken: string | null) => {
     setPending(true)
-    const result = await unlinkGoogleAction(stepUpToken)
-    setPending(false)
-    if (!result.ok) {
-      if ("stepUp" in result && result.stepUp) {
-        setStepUpOpen(true)
+    try {
+      const result = await unlinkGoogleAction(stepUpToken)
+      if (!result.ok) {
+        if ("stepUp" in result && result.stepUp) {
+          setStepUpOpen(true)
+          return
+        }
+        toast.error(result.error)
         return
       }
-      toast.error(result.error)
-      return
+      toast.success(t("unlinked"))
+    } catch (failure) {
+      unstable_rethrow(failure)
+      toast.error(tErrors("unavailable"))
+    } finally {
+      setPending(false)
     }
-    toast.success(t("unlinked"))
   }
 
   return (

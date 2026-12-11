@@ -11,13 +11,17 @@ describe("afterSignInHref", () => {
       "/dashboard/settings/account?action=cancelled"
     )
   })
-  it("returns to the account tab after browser re-authentication", () => {
-    expect(afterSignInHref("x", "reauth")).toBe(
-      "/dashboard/settings/account?action=reauth"
-    )
+  it("uses the reauth cookie only when kc_action_status is null", () => {
     expect(afterSignInHref(null, "reauth")).toBe(
       "/dashboard/settings/account?action=reauth"
     )
+    expect(afterSignInHref("success", "reauth")).toBe(
+      "/dashboard/settings/account?action=success"
+    )
+    expect(afterSignInHref("cancelled", "reauth")).toBe(
+      "/dashboard/settings/account?action=cancelled"
+    )
+    expect(afterSignInHref("x", "reauth")).toBe("/dashboard")
     expect(isActionStatus("reauth")).toBe(true)
   })
   it("goes to the dashboard otherwise, never to a value from the URL", () => {
