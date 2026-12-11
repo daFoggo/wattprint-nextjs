@@ -413,5 +413,13 @@ export const hairlineMessages: Record<string, Record<string, string>> = {
     "Couldn't save that.": "Không lưu được.",
     "character left": "ký tự còn lại",
     "characters left": "ký tự còn lại",
+
+    // RelativeTime
+    "just now": "vừa xong",
+    "min ago": "phút trước",
+    "hour ago": "giờ trước",
+    "hours ago": "giờ trước",
+    "day ago": "ngày trước",
+    "days ago": "ngày trước",
   },
 }

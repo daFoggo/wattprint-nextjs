@@ -57,8 +57,6 @@ export interface AuthProvider {
   signInWithTokens(tokens: TokenSet): Promise<void>
   /** True when the failure is the Auth server's answer (safe to show), not an outage (rethrow). */
   isExpectedError(error: unknown): boolean
-  /** Keycloak's own account console: devices and sessions live there. */
-  accountConsoleUrl(): string
   /** Sign-in through Keycloak's login page (PKCE redirect flow): email + password, or an identity provider. */
   oauth: {
     /**

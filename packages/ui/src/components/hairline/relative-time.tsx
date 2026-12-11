@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useHairlineText } from "../hairline-text"; // patched (hairline/patch.mjs)
 import { NumberRoll } from "./number-roll";
 import { TextMorph } from "./text-morph";
 
@@ -65,6 +66,7 @@ function parts(at: number, now: number, justNow: string, locales?: string | stri
 const subscribeMounted = () => () => {};
 
 export function RelativeTime({ date, prefix, justNow = "just now", locales, className = "", ...props }: RelativeTimeProps) {
+  const t = useHairlineText(); // patched (hairline/patch.mjs)
   const at = toTime(date);
   const mounted = React.useSyncExternalStore(subscribeMounted, () => true, () => false);
   const [now, setNow] = React.useState(() => Date.now());
@@ -92,7 +94,7 @@ export function RelativeTime({ date, prefix, justNow = "just now", locales, clas
     >
       {prefix && <span>{prefix}&nbsp;</span>}
       {/* Remounted once on the client, so the first real words appear without a morph. */}
-      <Words key={mounted ? "client" : "server"} n={p.n} unit={p.unit} />
+      <Words key={mounted ? "client" : "server"} n={p.n} unit={p.n !== null ? t(p.unit) : p.unit === "just now" ? t(p.unit) : p.unit} /> // patched (hairline/patch.mjs)
     </time>
   );
 }

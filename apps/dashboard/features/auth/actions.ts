@@ -91,16 +91,24 @@ export async function viewDemoHomeAction(
  * (`home_has_members`) and when Keycloak could not finish (503): both come back as words to show, and the session
  * stays. A 202 means the backend finishes in the background: a second try meanwhile gets `account_deleting`. On success the local session is cleared and sign-in opens.
  */
-export async function deleteAccountAction(): Promise<
-  (ActionFailure & { household?: true }) | void
-> {
-  const { accessToken } = await requirePermission("account:view")
+export async function deleteAccountAction(
+  stepUp: string | null = null
+): Promise<(ActionFailure & { household?: true; stepUp?: true }) | void> {
+  const { accessToken, email } = await requirePermission("account:view")
   const [locale, t] = await Promise.all([getLocale(), getTranslations("auth")])
+  if (isGuest(email ?? undefined))
+    return { ok: false, error: t("account.errors.guest") }
   try {
-    await deleteAccount(accessToken)
+    await deleteAccount(accessToken, stepUp)
   } catch (error) {
     if (!(error instanceof ApiError)) throw error
     const code = errorCode(error)
+    if (code === "step_up_required")
+      return {
+        ok: false,
+        error: t("account.errors.stepUpRequired"),
+        stepUp: true,
+      }
     if (code === "home_has_members")
       return {
         ok: false,
@@ -111,6 +119,8 @@ export async function deleteAccountAction(): Promise<
       return { ok: false, error: t("deleteAccount.alreadyDeleting") }
     if (code === "account_delete_unavailable")
       return { ok: false, error: t("deleteAccount.unavailable") }
+    if (code === "guest_account")
+      return { ok: false, error: t("account.errors.guest") }
     throw error
   }
   const signIn = getPathname({ href: SIGN_IN_PATH, locale })

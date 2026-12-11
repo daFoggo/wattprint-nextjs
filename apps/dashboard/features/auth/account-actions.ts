@@ -26,6 +26,8 @@ import {
   changePassword,
   confirmEmailChange,
   disableTotp,
+  endOtherSessions,
+  endSession,
   renameAccount,
   requestEmailChange,
   sendStepUp,
@@ -190,6 +192,39 @@ export async function unlinkGoogleAction(
     return { ok: false, error: t("errors.guest") }
   try {
     await unlinkGoogle(session.accessToken, stepUp)
+    refresh()
+    return { ok: true }
+  } catch (error) {
+    return accountError(error, t)
+  }
+}
+
+export async function endSessionAction(
+  id: string
+): Promise<ActionResult | AccountFailure> {
+  const { session, t } = await authorizeAccount()
+  if (isGuest(session.email ?? undefined))
+    return { ok: false, error: t("errors.guest") }
+  const trimmed = id.trim()
+  if (!trimmed || trimmed.length > 255)
+    return { ok: false, error: t("errors.sessionNotFound") }
+  try {
+    await endSession(session.accessToken, trimmed)
+    refresh()
+    return { ok: true }
+  } catch (error) {
+    return accountError(error, t)
+  }
+}
+
+export async function endOtherSessionsAction(): Promise<
+  ActionResult | AccountFailure
+> {
+  const { session, t } = await authorizeAccount()
+  if (isGuest(session.email ?? undefined))
+    return { ok: false, error: t("errors.guest") }
+  try {
+    await endOtherSessions(session.accessToken)
     refresh()
     return { ok: true }
   } catch (error) {

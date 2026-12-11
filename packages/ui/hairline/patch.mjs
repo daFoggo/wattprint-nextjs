@@ -2113,6 +2113,16 @@ export const PATCHES = [
     '<TextMorph>{status === "success" ? "Saved" : "Saving"}</TextMorph>',
     '<TextMorph>{t(status === "success" ? "Saved" : "Saving")}</TextMorph>'
   ),
+  imports("relative-time.tsx"),
+  hook(
+    "relative-time.tsx",
+    'export function RelativeTime({ date, prefix, justNow = "just now", locales, className = "", ...props }: RelativeTimeProps) {\n'
+  ),
+  text(
+    "relative-time.tsx",
+    '<Words key={mounted ? "client" : "server"} n={p.n} unit={p.unit} />',
+    '<Words key={mounted ? "client" : "server"} n={p.n} unit={p.n !== null ? t(p.unit) : p.unit === "just now" ? t(p.unit) : p.unit} /> // patched (hairline/patch.mjs)'
+  ),
 ]
 
 export function apply(read, write, patches = PATCHES) {

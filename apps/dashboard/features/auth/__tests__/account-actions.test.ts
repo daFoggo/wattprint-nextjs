@@ -53,6 +53,8 @@ const requestEmailChange = vi.fn()
 const confirmEmailChange = vi.fn()
 const unlinkGoogle = vi.fn()
 const disableTotp = vi.fn()
+const endSession = vi.fn()
+const endOtherSessions = vi.fn()
 vi.mock("../server", () => ({
   sendStepUp: (...a: unknown[]) => sendStepUp(...a),
   verifyStepUp: (...a: unknown[]) => verifyStepUp(...a),
@@ -62,6 +64,8 @@ vi.mock("../server", () => ({
   confirmEmailChange: (...a: unknown[]) => confirmEmailChange(...a),
   unlinkGoogle: (...a: unknown[]) => unlinkGoogle(...a),
   disableTotp: (...a: unknown[]) => disableTotp(...a),
+  endSession: (...a: unknown[]) => endSession(...a),
+  endOtherSessions: (...a: unknown[]) => endOtherSessions(...a),
 }))
 
 const { accountError } = await import("../account")
@@ -69,6 +73,8 @@ const {
   changePasswordAction,
   confirmEmailChangeAction,
   disableTotpAction,
+  endOtherSessionsAction,
+  endSessionAction,
   reauthAction,
   renameAction,
   requestEmailChangeAction,
@@ -261,5 +267,29 @@ describe("account settings actions", () => {
     await expect(disableTotpAction(null)).resolves.toEqual({ ok: true })
     expect(disableTotp).toHaveBeenCalledWith("tok", null)
     expect(refresh).toHaveBeenCalledOnce()
+  })
+
+  it("ending another user's session maps session_not_found", async () => {
+    endSession.mockReset()
+    endSession.mockRejectedValue(
+      new ApiError(404, "Not found", { code: "session_not_found" })
+    )
+    await expect(endSessionAction("other-sid")).resolves.toEqual({
+      ok: false,
+      error: "errors.sessionNotFound",
+    })
+    expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it("ends a session or all other sessions and refreshes", async () => {
+    endSession.mockReset().mockResolvedValue(undefined)
+    endOtherSessions.mockReset().mockResolvedValue(undefined)
+
+    await expect(endSessionAction("sid-2")).resolves.toEqual({ ok: true })
+    expect(endSession).toHaveBeenCalledWith("tok", "sid-2")
+
+    await expect(endOtherSessionsAction()).resolves.toEqual({ ok: true })
+    expect(endOtherSessions).toHaveBeenCalledWith("tok")
+    expect(refresh).toHaveBeenCalledTimes(2)
   })
 })
