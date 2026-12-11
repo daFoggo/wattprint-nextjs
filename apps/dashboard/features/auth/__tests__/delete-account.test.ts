@@ -17,9 +17,10 @@ vi.mock("next/navigation", () => ({ redirect: (u: string) => redirect(u) }))
 vi.mock("@/i18n/navigation", () => ({
   getPathname: ({ href }: { href: string }) => href,
 }))
+const session = { accessToken: "token", email: "an@example.com" }
 vi.mock("@/lib/dal", () => ({
   SESSION_TAG: "session",
-  requirePermission: async () => ({ accessToken: "token" }),
+  requirePermission: async () => session,
 }))
 vi.mock("@/lib/env.public", () => ({
   publicEnv: { NEXT_PUBLIC_APP_URL: "https://wattprint.example" },
@@ -35,17 +36,39 @@ const { deleteAccountAction } = await import("../actions")
 
 describe("deleteAccountAction", () => {
   beforeEach(() => {
+    session.email = "an@example.com"
     vi.spyOn(console, "error").mockImplementation(() => {})
     for (const f of [deleteAccount, signOut, redirect]) f.mockClear()
   })
 
   it("deletes the account, clears the session and lands on sign-in", async () => {
     deleteAccount.mockResolvedValue(undefined)
-    await expect(deleteAccountAction()).rejects.toThrow(
+    await expect(deleteAccountAction(null)).rejects.toThrow(
       "NEXT_REDIRECT /sign-in"
     )
-    expect(deleteAccount).toHaveBeenCalledWith("token")
+    expect(deleteAccount).toHaveBeenCalledWith("token", null)
     expect(signOut).toHaveBeenCalledOnce()
+  })
+
+  it("passes the step-up token", async () => {
+    deleteAccount.mockResolvedValue({ saga_id: "saga-1" })
+    await expect(deleteAccountAction("su-del")).rejects.toThrow(
+      "NEXT_REDIRECT /sign-in"
+    )
+    expect(deleteAccount).toHaveBeenCalledWith("token", "su-del")
+    expect(signOut).toHaveBeenCalledOnce()
+  })
+
+  it("step_up_required returns stepUp", async () => {
+    deleteAccount.mockRejectedValue(
+      new ApiError(403, "Step-up required", { code: "step_up_required" })
+    )
+    expect(await deleteAccountAction(null)).toEqual({
+      ok: false,
+      error: "account.errors.stepUpRequired",
+      stepUp: true,
+    })
+    expect(signOut).not.toHaveBeenCalled()
   })
 
   it("says why when other people belong to the home, and keeps the session", async () => {
@@ -79,6 +102,17 @@ describe("deleteAccountAction", () => {
       ok: false,
       error: "deleteAccount.alreadyDeleting",
     })
+    expect(signOut).not.toHaveBeenCalled()
+  })
+
+  it("refuses malformed or newline stepUp tokens without calling the backend", async () => {
+    await expect(
+      deleteAccountAction({} as unknown as string)
+    ).resolves.toMatchObject({ ok: false })
+    await expect(
+      deleteAccountAction("tok\nX-Injected: 1")
+    ).resolves.toMatchObject({ ok: false })
+    expect(deleteAccount).not.toHaveBeenCalled()
     expect(signOut).not.toHaveBeenCalled()
   })
 

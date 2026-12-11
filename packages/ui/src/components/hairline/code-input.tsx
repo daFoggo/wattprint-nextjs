@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useHairlineText } from "../hairline-text"; // patched (hairline/patch.mjs)
 import { NumberRoll } from "./number-roll";
 import { StatusButton, type ActionStatus } from "./status-button";
 import { TextMorph } from "./text-morph";
@@ -135,6 +136,7 @@ export function CodeInput({
   className = "",
   ...props
 }: CodeInputProps) {
+  const t = useHairlineText(); // patched (hairline/patch.mjs)
   const reduced = useReducedMotion();
   const id = React.useId();
   const [own, setOwn] = React.useState(defaultValue.slice(0, length));
@@ -232,7 +234,7 @@ export function CodeInput({
   const right = phase === "right";
   const wrong = phase === "wrong";
   const active = focused && phase !== "checking" && !right ? Math.min(code.length, length - 1) : -1;
-  const labelText = right ? "Verified" : wrong ? "That code didn't work" : phase === "checking" ? "Checking the code" : label;
+  const labelText = right ? t("Verified") : wrong ? t("That code didn't work") : phase === "checking" ? t("Checking the code") : label; // patched (hairline/patch.mjs)
 
   return (
     <div className={`@container w-full ${className}`} {...props}>
@@ -339,11 +341,11 @@ export function CodeInput({
 
       {onResend && !right && (
         <div className="mt-3 flex h-7 items-center gap-1.5 text-[12px] text-muted-foreground">
-          <span>Didn’t get it?</span>
+          <span>{t("Didn’t get it?")}</span>
           {/* The countdown and the button share one place; each fades through a blur into the other. */}
           <span className="grid items-center">
             {/* The ticking digits stay out of screen readers; they hear that a resend is coming instead. */}
-            <span className="sr-only">{left && left > 0 ? "You can resend the code shortly." : ""}</span>
+            <span className="sr-only">{left && left > 0 ? t("You can resend the code shortly.") : ""}</span>
             <span
               className="col-start-1 row-start-1 flex items-baseline whitespace-nowrap tabular-nums"
               aria-hidden="true"
@@ -353,7 +355,7 @@ export function CodeInput({
                 transition: reduced ? "none" : `opacity 260ms ${EASE}, filter 260ms ${EASE}`,
               }}
             >
-              Resend in 0:
+              {t("Resend in 0:")}
               <NumberRoll value={left ?? resendAfter} format={{ minimumIntegerDigits: 2 }} direction="down" duration={700} />
             </span>
             <span
@@ -369,7 +371,7 @@ export function CodeInput({
                 variant="ghost"
                 size="sm"
                 status={resend}
-                labels={{ idle: "Resend code", pending: "Sending", success: "Sent", error: "Try again" }}
+                labels={{ idle: t("Resend code"), pending: t("Sending"), success: t("Sent"), error: t("Try again") }}
                 onClick={doResend}
                 className="-ml-2"
               />
@@ -379,7 +381,7 @@ export function CodeInput({
       )}
 
       <p role="status" aria-live="polite" className="sr-only">
-        {right ? "Code verified" : wrong ? "That code didn't work. Enter it again." : phase === "checking" ? "Checking the code" : ""}
+        {right ? t("Code verified") : wrong ? t("That code didn't work. Enter it again.") : phase === "checking" ? t("Checking the code") : ""}
       </p>
     </div>
   );

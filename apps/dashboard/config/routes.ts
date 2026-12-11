@@ -2,8 +2,9 @@
 export const PROTECTED_PREFIXES = ["/dashboard"] as const
 
 export const SIGN_IN_PATH = "/sign-in"
+export const FORGOT_PASSWORD_PATH = "/forgot-password"
 /** Pages a signed-in user is redirected away from (optimistic check in `proxy.ts`). */
-export const AUTH_PAGES = [SIGN_IN_PATH] as const
+export const AUTH_PAGES = [SIGN_IN_PATH, FORGOT_PASSWORD_PATH] as const
 export const DASHBOARD_PATH = "/dashboard"
 export const BILL_PATH = "/dashboard/bill"
 export const SETTINGS_PATH = "/dashboard/settings"

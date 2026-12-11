@@ -3,6 +3,7 @@ import { Suspense } from "react"
 import { useTranslations } from "next-intl"
 import { getTranslations } from "next-intl/server"
 
+import { FORGOT_PASSWORD_PATH } from "@/config/routes"
 import { FormError } from "@/features/auth/components/form-error"
 import { EmailSignInButton } from "@/features/auth/components/email-sign-in-button"
 import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button"
@@ -11,6 +12,7 @@ import {
   DemoHomesDialog,
 } from "@/features/auth/components/demo-homes-dialog"
 import { getDemoHomes } from "@/features/auth/queries"
+import { Link } from "@/i18n/navigation"
 
 import {
   startDemoAction,
@@ -68,7 +70,17 @@ export default function SignInPage({
               <OAuthError searchParams={searchParams} />
             </Suspense>
             <GoogleSignInButton action={signInWithGoogleAction} />
-            <EmailSignInButton action={signInWithEmailAction} />
+            <div className="flex flex-col gap-2">
+              <EmailSignInButton action={signInWithEmailAction} />
+              <div className="text-right">
+                <Link
+                  href={FORGOT_PASSWORD_PATH}
+                  className="text-xs text-muted-foreground underline underline-offset-4 transition-colors duration-150 hover:text-foreground"
+                >
+                  {t("forgot")}
+                </Link>
+              </div>
+            </div>
             <Suspense fallback={<DemoHomesButton />}>
               <DemoHomes />
             </Suspense>

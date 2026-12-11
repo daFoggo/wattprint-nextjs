@@ -2049,6 +2049,80 @@ export const PATCHES = [
     "export function FooterNav({ columns, onAim }: { columns: FooterColumn[]; onAim?: (column: HTMLElement | null, index: number) => void }) {\n"
   ),
   text("footer-parts.tsx", 'aria-label="Footer"', 'aria-label={t("Footer")}'),
+  imports("code-input.tsx"),
+  hook("code-input.tsx", "}: CodeInputProps) {\n"),
+  text(
+    "code-input.tsx",
+    'const labelText = right ? "Verified" : wrong ? "That code didn\'t work" : phase === "checking" ? "Checking the code" : label;',
+    'const labelText = right ? t("Verified") : wrong ? t("That code didn\'t work") : phase === "checking" ? t("Checking the code") : label; // patched (hairline/patch.mjs)'
+  ),
+  text(
+    "code-input.tsx",
+    "<span>Didn’t get it?</span>",
+    '<span>{t("Didn’t get it?")}</span>'
+  ),
+  text(
+    "code-input.tsx",
+    '{left && left > 0 ? "You can resend the code shortly." : ""}',
+    '{left && left > 0 ? t("You can resend the code shortly.") : ""}'
+  ),
+  text(
+    "code-input.tsx",
+    "              Resend in 0:\n",
+    '              {t("Resend in 0:")}\n'
+  ),
+  text(
+    "code-input.tsx",
+    'labels={{ idle: "Resend code", pending: "Sending", success: "Sent", error: "Try again" }}',
+    'labels={{ idle: t("Resend code"), pending: t("Sending"), success: t("Sent"), error: t("Try again") }}'
+  ),
+  text(
+    "code-input.tsx",
+    '{right ? "Code verified" : wrong ? "That code didn\'t work. Enter it again." : phase === "checking" ? "Checking the code" : ""}',
+    '{right ? t("Code verified") : wrong ? t("That code didn\'t work. Enter it again.") : phase === "checking" ? t("Checking the code") : ""}'
+  ),
+  imports("inline-edit.tsx"),
+  hook("inline-edit.tsx", "}: InlineEditProps) {\n"),
+  text(
+    "inline-edit.tsx",
+    'setAnnounce(result === sent ? "Saved" : `Saved as ${result}`);',
+    'setAnnounce(result === sent ? t("Saved") : t("Saved as {value}", { value: result })); // patched (hairline/patch.mjs)'
+  ),
+  text(
+    "inline-edit.tsx",
+    "setAnnounce(`Not saved. ${message}`);",
+    'setAnnounce(t("Not saved. {message}", { message }));'
+  ),
+  text(
+    "inline-edit.tsx",
+    '      refuse(err instanceof Error ? err.message : "Couldn\'t save that.", next, id);',
+    '      refuse(err instanceof Error ? err.message : t("Couldn\'t save that."), next, id);'
+  ),
+  text(
+    "inline-edit.tsx",
+    '        (err) => refuse(err instanceof Error ? err.message : "Couldn\'t save that.", next, id),',
+    '        (err) => refuse(err instanceof Error ? err.message : t("Couldn\'t save that."), next, id),'
+  ),
+  text(
+    "inline-edit.tsx",
+    '<TextMorph className="ml-1">{left === 1 ? "character left" : "characters left"}</TextMorph>',
+    '<TextMorph className="ml-1">{t(left === 1 ? "character left" : "characters left")}</TextMorph>'
+  ),
+  text(
+    "inline-edit.tsx",
+    '<TextMorph>{status === "success" ? "Saved" : "Saving"}</TextMorph>',
+    '<TextMorph>{t(status === "success" ? "Saved" : "Saving")}</TextMorph>'
+  ),
+  imports("relative-time.tsx"),
+  hook(
+    "relative-time.tsx",
+    'export function RelativeTime({ date, prefix, justNow = "just now", locales, className = "", ...props }: RelativeTimeProps) {\n'
+  ),
+  text(
+    "relative-time.tsx",
+    '<Words key={mounted ? "client" : "server"} n={p.n} unit={p.unit} />',
+    '{/* patched (hairline/patch.mjs) */}\n      <Words key={mounted ? "client" : "server"} n={p.n} unit={p.n !== null ? t(p.unit) : p.unit === "just now" ? t(p.unit) : p.unit} />'
+  ),
 ]
 
 export function apply(read, write, patches = PATCHES) {

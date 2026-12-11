@@ -1,9 +1,12 @@
 import "server-only"
 
+import { cache } from "react"
 import { cacheLife, io } from "next/cache"
 
-import type { DemoHome } from "./schemas"
-import { fetchDemoHomes } from "./server"
+import { requirePermission } from "@/lib/dal"
+
+import type { Account, AccountSession, DemoHome } from "./schemas"
+import { fetchAccount, fetchDemoHomes, fetchSessions } from "./server"
 
 /** Public and the same for everyone; cached for the hour (a throw is not cached). */
 async function cachedDemoHomes() {
@@ -27,3 +30,15 @@ export async function getDemoHomes(): Promise<DemoHome[]> {
     return []
   }
 }
+
+/** Current user's account security state from Keycloak via the account service, deduped per request. */
+export const getAccount = cache(async (): Promise<Account> => {
+  const { accessToken } = await requirePermission("account:view")
+  return fetchAccount(accessToken)
+})
+
+/** Active Keycloak sessions of the current user, deduped per request. */
+export const getSessions = cache(async (): Promise<AccountSession[]> => {
+  const { accessToken } = await requirePermission("account:view")
+  return fetchSessions(accessToken)
+})

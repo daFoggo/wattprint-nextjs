@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useHairlineText } from "../hairline-text"; // patched (hairline/patch.mjs)
 import { NumberRoll } from "./number-roll";
 import { TextMorph } from "./text-morph";
 
@@ -174,6 +175,7 @@ export function InlineEdit({
   className = "",
   ...props
 }: InlineEditProps) {
+  const t = useHairlineText(); // patched (hairline/patch.mjs)
   const uid = React.useId();
   const reduced = useReducedMotion();
   const [own, setOwn] = React.useState(defaultValue);
@@ -265,7 +267,7 @@ export function InlineEdit({
     if (value === undefined) setOwn(result);
     onValueChange?.(result);
     setStatus("success");
-    setAnnounce(result === sent ? "Saved" : `Saved as ${result}`);
+    setAnnounce(result === sent ? t("Saved") : t("Saved as {value}", { value: result })); // patched (hairline/patch.mjs)
   };
 
   const refuse = (message: string, sent: string, id: number) => {
@@ -276,7 +278,7 @@ export function InlineEdit({
     setEditing(true);
     setStatus("error");
     setError(message);
-    setAnnounce(`Not saved. ${message}`);
+    setAnnounce(t("Not saved. {message}", { message }));
     shake();
   };
 
@@ -304,14 +306,14 @@ export function InlineEdit({
     try {
       result = onSave?.(next, saved);
     } catch (err) {
-      refuse(err instanceof Error ? err.message : "Couldn't save that.", next, id);
+      refuse(err instanceof Error ? err.message : t("Couldn't save that."), next, id);
       return;
     }
     if (result && typeof (result as Promise<string | void>).then === "function") {
       setStatus("pending");
       (result as Promise<string | void>).then(
         (stored) => settle(typeof stored === "string" ? stored : next, next, id),
-        (err) => refuse(err instanceof Error ? err.message : "Couldn't save that.", next, id),
+        (err) => refuse(err instanceof Error ? err.message : t("Couldn't save that."), next, id),
       );
     } else settle(typeof result === "string" ? result : next, next, id);
   };
@@ -476,7 +478,7 @@ export function InlineEdit({
         ) : counting ? (
           <span className="inline-flex items-baseline tabular-nums">
             <NumberRoll value={Math.max(0, left)} duration={600} />
-            <TextMorph className="ml-1">{left === 1 ? "character left" : "characters left"}</TextMorph>
+            <TextMorph className="ml-1">{t(left === 1 ? "character left" : "characters left")}</TextMorph>
           </span>
         ) : (
           <span className="inline-flex items-center gap-1.5">
@@ -488,7 +490,7 @@ export function InlineEdit({
                 <Check drawn={status === "success"} reduced={reduced} />
               </span>
             </span>
-            <TextMorph>{status === "success" ? "Saved" : "Saving"}</TextMorph>
+            <TextMorph>{t(status === "success" ? "Saved" : "Saving")}</TextMorph>
           </span>
         )}
       </Line>

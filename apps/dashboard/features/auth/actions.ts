@@ -1,16 +1,11 @@
 "use server"
 
 import { refresh, updateTag } from "next/cache"
-import { cookies } from "next/headers"
 import { getLocale, getTranslations } from "next-intl/server"
 // eslint-disable-next-line no-restricted-imports -- redirects to Keycloak (external) or a getPathname({ locale }) path (docs/internationalization.md)
 import { redirect } from "next/navigation"
 
-import {
-  DASHBOARD_PATH,
-  OAUTH_CALLBACK_PATH,
-  SIGN_IN_PATH,
-} from "@/config/routes"
+import { DASHBOARD_PATH, SIGN_IN_PATH } from "@/config/routes"
 import { getPathname } from "@/i18n/navigation"
 import type { ActionFailure } from "@/lib/action-result"
 import { getAuthProvider } from "@/lib/auth"
@@ -19,34 +14,14 @@ import { ApiError, errorCode, isExpectedDataError } from "@/lib/errors"
 import { publicEnv } from "@/lib/env.public"
 
 import { ACCOUNT_ACTIONS, isGuest, type AccountAction } from "./account"
-import { DemoKeySchema } from "./schemas"
-import { createDemoGuest, deleteAccount, viewDemoHome } from "./server"
-
-/**
- * Sends the browser to Keycloak in the page's language. With `provider` Keycloak goes straight to that identity
- * provider; without it, it shows its login page (the WattPrint theme: email + password, Google beside it).
- * An expected provider error lands back on sign-in.
- */
-async function startSignIn(options: {
-  provider?: string
-  action?: string
-}): Promise<never> {
-  const auth = await getAuthProvider()
-  const locale = await getLocale()
-  // The OAuth callback has no `[locale]`: it reads this to land back in the same language.
-  const cookieStore = await cookies()
-  cookieStore.set("NEXT_LOCALE", locale, { path: "/", sameSite: "lax" })
-  let url: string | undefined
-  try {
-    url = await auth.oauth.start(
-      `${publicEnv.NEXT_PUBLIC_APP_URL}${OAUTH_CALLBACK_PATH}`,
-      { ...options, locale }
-    )
-  } catch (error) {
-    if (!auth.isExpectedError(error)) throw error
-  }
-  redirect(url ?? `${getPathname({ href: SIGN_IN_PATH, locale })}?error=oauth`)
-}
+import { DemoKeySchema, ResetBody, StepUpHeaderSchema } from "./schemas"
+import {
+  createDemoGuest,
+  deleteAccount,
+  requestPasswordReset,
+  viewDemoHome,
+} from "./server"
+import { startSignIn } from "./start-sign-in"
 
 export async function signInWithGoogleAction(): Promise<void> {
   await startSignIn({ provider: "google" })
@@ -121,16 +96,27 @@ export async function viewDemoHomeAction(
  * (`home_has_members`) and when Keycloak could not finish (503): both come back as words to show, and the session
  * stays. A 202 means the backend finishes in the background: a second try meanwhile gets `account_deleting`. On success the local session is cleared and sign-in opens.
  */
-export async function deleteAccountAction(): Promise<
-  (ActionFailure & { household?: true }) | void
-> {
-  const { accessToken } = await requirePermission("account:view")
+export async function deleteAccountAction(
+  stepUp: string | null = null
+): Promise<(ActionFailure & { household?: true; stepUp?: true }) | void> {
+  const { accessToken, email } = await requirePermission("account:view")
   const [locale, t] = await Promise.all([getLocale(), getTranslations("auth")])
+  if (isGuest(email ?? undefined))
+    return { ok: false, error: t("account.errors.guest") }
+  const parsedStepUp = StepUpHeaderSchema.safeParse(stepUp)
+  if (!parsedStepUp.success)
+    return { ok: false, error: t("account.errors.stepUpRequired") }
   try {
-    await deleteAccount(accessToken)
+    await deleteAccount(accessToken, parsedStepUp.data)
   } catch (error) {
     if (!(error instanceof ApiError)) throw error
     const code = errorCode(error)
+    if (code === "step_up_required")
+      return {
+        ok: false,
+        error: t("account.errors.stepUpRequired"),
+        stepUp: true,
+      }
     if (code === "home_has_members")
       return {
         ok: false,
@@ -141,12 +127,36 @@ export async function deleteAccountAction(): Promise<
       return { ok: false, error: t("deleteAccount.alreadyDeleting") }
     if (code === "account_delete_unavailable")
       return { ok: false, error: t("deleteAccount.unavailable") }
+    if (code === "guest_account")
+      return { ok: false, error: t("account.errors.guest") }
     throw error
   }
   const signIn = getPathname({ href: SIGN_IN_PATH, locale })
   await (await getAuthProvider()).signOut() // clears our cookies; the Keycloak session is gone with the account
   updateTag(SESSION_TAG)
   redirect(signIn)
+}
+
+export async function forgotPasswordAction(
+  email: string
+): Promise<{ ok: true } | ActionFailure> {
+  const t = await getTranslations("auth.forgotPassword")
+  const parsed = ResetBody.safeParse({ email })
+  if (!parsed.success) return { ok: false, error: t("invalid") }
+  try {
+    await requestPasswordReset(parsed.data.email)
+    return { ok: true }
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.status === 429 || errorCode(error) === "rate_limited") {
+        return { ok: false, error: t("rateLimited") }
+      }
+      if (error.status === 503 || isExpectedDataError(error)) {
+        return { ok: false, error: t("failed") }
+      }
+    }
+    throw error
+  }
 }
 
 export async function signOutAction(): Promise<void> {

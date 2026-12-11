@@ -27,7 +27,7 @@ function contentSecurityPolicy(): string {
 }
 
 /** Paths owned by apps/dashboard (multi-zone): proxied there so landing and dashboard share one domain. */
-const DASHBOARD_PATHS = ["sign-in", "dashboard", "auth"] as const
+const DASHBOARD_PATHS = ["sign-in", "forgot-password", "dashboard", "auth"] as const
 
 /** The dashboard's Route Handlers the browser fetches: outside `[locale]`, so no `en/` twin; not all of `/api`. */
 const DASHBOARD_API = "api/copilot"
