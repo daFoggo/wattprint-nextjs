@@ -107,6 +107,7 @@
     "stopping": "Đang dừng…",
     "stopped": "Đã dừng",
     "stopRetry": "Giữ để thử lại",
+    "stopFailed": "Không dừng được kế hoạch. Tải lại trang rồi thử lại.",
     "goalTitle": "Mục tiêu kỳ này",
     "goalKwh": "Tức là dùng ít hơn {kwh} kWh đến cuối kỳ",
     "reachedLabel": "Đã đạt",

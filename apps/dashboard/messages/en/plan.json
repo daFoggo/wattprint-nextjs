@@ -107,6 +107,7 @@
     "stopping": "Stopping…",
     "stopped": "Stopped",
     "stopRetry": "Hold to retry",
+    "stopFailed": "The plan could not be stopped. Reload the page and try again.",
     "goalTitle": "This cycle’s goal",
     "goalKwh": "That is {kwh} kWh less by the cycle’s end",
     "reachedLabel": "Reached",

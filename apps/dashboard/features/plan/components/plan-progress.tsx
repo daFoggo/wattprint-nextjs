@@ -149,9 +149,10 @@ export function PlanProgress({
             }}
           />
         )}
-        {stopFailed ? (
+        {/* The hold button shows its own failure; the click button has nowhere to. */}
+        {ended && stopFailed ? (
           <p role="alert" className="text-sm text-destructive">
-            {t("progress.stopRetry")}
+            {t("progress.stopFailed")}
           </p>
         ) : null}
       </section>
