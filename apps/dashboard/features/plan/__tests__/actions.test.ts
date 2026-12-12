@@ -1,3 +1,4 @@
+import { refresh } from "next/cache"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { ApiError } from "@/lib/errors"
@@ -67,8 +68,22 @@ describe("startPlanAction", () => {
 })
 
 describe("stopPlanAction", () => {
+  it("returns a refusal when the user cannot stop the plan", async () => {
+    vi.mocked(refresh).mockClear()
+    stopPlan.mockRejectedValue(
+      new ApiError(403, "forbidden", { code: "forbidden" })
+    )
+    await expect(stopPlanAction()).resolves.toEqual({
+      ok: false,
+      error: "forbidden",
+    })
+    expect(refresh).not.toHaveBeenCalled()
+  })
+
   it("treats a plan already gone as done", async () => {
-    stopPlan.mockRejectedValue(new ApiError(404, "gone"))
-    await expect(stopPlanAction()).resolves.toBeUndefined()
+    stopPlan.mockRejectedValue(
+      new ApiError(404, "gone", { code: "plan_not_found" })
+    )
+    await expect(stopPlanAction()).resolves.toEqual({ ok: true })
   })
 })

@@ -53,3 +53,10 @@ describe("PastBills", () => {
     expect(screen.getByText(/^missing/)).toBeTruthy()
   })
 })
+
+it("omits a percentage when the previous bill is zero", () => {
+  render(
+    <PastBills bills={[bill("2026-09-01", 0), bill("2026-10-01", 1500)]} />
+  )
+  expect(screen.queryAllByText(/∞|NaN/)).toHaveLength(0)
+})

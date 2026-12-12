@@ -2,7 +2,7 @@
 
 import { IconPlayerStop } from "@tabler/icons-react"
 import { useLocale, useTranslations } from "next-intl"
-import { Suspense, use, useTransition } from "react"
+import { Suspense, use, useState, useTransition } from "react"
 
 import { Badge, type BadgeTone } from "@workspace/ui/components/hairline/badge"
 import { BalanceMeter } from "@workspace/ui/components/hairline/balance-meter"
@@ -72,6 +72,13 @@ export function PlanProgress({
   // The backend froze the days before the refit; say why the model behind today differs.
   const refit = !noModel && data.model !== plan.model_version
   const [stopping, startStop] = useTransition()
+  const [stopFailed, setStopFailed] = useState(false)
+  const stop = async () => {
+    setStopFailed(false)
+    const result = await stopPlanAction()
+    if (!result.ok) setStopFailed(true)
+    return result.ok
+  }
 
   const expectedSum = days.reduce((s, d) => s + d.expected, 0)
   const actualSum = days.reduce((s, d) => s + d.actual, 0)
@@ -118,14 +125,20 @@ export function PlanProgress({
         {ended ? (
           <IntentButton
             intent="add"
-            onClick={() => startStop(() => stopPlanAction())}
+            onClick={() =>
+              startStop(async () => {
+                await stop()
+              })
+            }
             loading={stopping}
           >
             {t("progress.again")}
           </IntentButton>
         ) : (
           <HoldToConfirm
-            onConfirm={() => stopPlanAction()}
+            onConfirm={async () => {
+              if (!(await stop())) throw new Error(t("progress.stopRetry"))
+            }}
             icon={<IconPlayerStop aria-hidden className="size-4" />}
             labels={{
               idle: t("progress.stopHold"),
@@ -136,6 +149,11 @@ export function PlanProgress({
             }}
           />
         )}
+        {stopFailed ? (
+          <p role="alert" className="text-sm text-destructive">
+            {t("progress.stopRetry")}
+          </p>
+        ) : null}
       </section>
 
       {/* The goal first (goal gradient): what the plan is worth, how much of it is in, and the time against it. */}

@@ -30,12 +30,16 @@ export async function startPlanAction(input: unknown): Promise<PlanResult> {
 }
 
 /** Stops the running plan; one already gone (another tab stopped it) is nothing to do. */
-export async function stopPlanAction() {
+export async function stopPlanAction(): Promise<PlanResult> {
   const { accessToken } = await requirePermission("account:view")
   try {
     await stopPlan(accessToken)
   } catch (error) {
     if (!isExpectedDataError(error)) throw error
+    if (error.status !== 404 || errorCode(error) !== "plan_not_found") {
+      return { ok: false, error: errorCode(error) ?? "invalid" }
+    }
   }
   refresh()
+  return { ok: true }
 }

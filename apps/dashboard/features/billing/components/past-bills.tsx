@@ -64,7 +64,10 @@ export function PastBills({
         </thead>
         <tbody className="divide-y divide-border">
           {rows.map((b) => {
-            const change = b.before ? b.amount / b.before.amount - 1 : null
+            const change =
+              b.before && b.before.amount > 0
+                ? b.amount / b.before.amount - 1
+                : null
             return (
               <tr key={b.period_start} className="h-14">
                 <td>
