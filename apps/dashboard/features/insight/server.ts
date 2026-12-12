@@ -17,9 +17,13 @@ export async function fetchCohort(token: string) {
 }
 
 /** One page of alerts and the total across pages (the backend's `X-Total-Count`). */
-export async function fetchAlerts(token: string, page: number) {
+export async function fetchAlerts(
+  token: string,
+  page: number,
+  status?: "open"
+) {
   const res = await apiResponse(
-    `/insights/alerts?limit=${ALERT_PAGE_SIZE}&offset=${(page - 1) * ALERT_PAGE_SIZE}`,
+    `/insights/alerts?limit=${ALERT_PAGE_SIZE}&offset=${(page - 1) * ALERT_PAGE_SIZE}${status ? `&status=${status}` : ""}`,
     { token, headers: { Accept: "application/json" } }
   )
   return {

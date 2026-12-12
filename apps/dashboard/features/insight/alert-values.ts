@@ -1,4 +1,17 @@
+import { localDate } from "@/lib/time"
+
 import type { Alert } from "./schemas"
+
+export type AlertBill = { tier_no: number; period_start: string }
+
+/** The detector uses days=0 for both a crossing and a forecast for today. */
+export function tierAlertState(
+  alert: Pick<Alert, "ts" | "payload">,
+  bill?: AlertBill | null
+) {
+  if (!bill || localDate(alert.ts) < bill.period_start) return "unknown"
+  return bill.tier_no >= Number(alert.payload.tier_no) ? "reached" : "today"
+}
 
 /**
  * An alert's payload as the values its words read: ICU selects read strings, so a boolean (a watch's `repeat`)

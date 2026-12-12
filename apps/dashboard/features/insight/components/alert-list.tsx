@@ -8,7 +8,12 @@ import { CardLink, DeviceChip, PillLink } from "@/components/shared/nav-links"
 import { Tile } from "@/components/shared/tile"
 import { ALERTS_PATH, DEVICES_PATH } from "@/config/routes"
 
-import { alertKey, alertValues } from "../alert-values"
+import {
+  alertKey,
+  alertValues,
+  tierAlertState,
+  type AlertBill,
+} from "../alert-values"
 import type { Alert as AlertData, Verdict } from "../schemas"
 import { AlertFeedback } from "./alert-feedback"
 import { SeenAlert } from "./seen-alert"
@@ -39,6 +44,8 @@ export function AlertList({
   alerts,
   now,
   brief = false,
+  bill,
+  openCount,
   onSeen,
   onFeedback,
   mine,
@@ -50,6 +57,8 @@ export function AlertList({
   alerts: AlertData[]
   now: number
   brief?: boolean
+  bill?: AlertBill | null
+  openCount?: number
   onSeen?: (id: string) => Promise<void>
   /** With it, a model alert (usage_anomaly, device_anomaly) asks whether it was right. */
   onFeedback?: (id: string, verdict: Verdict) => Promise<void>
@@ -71,7 +80,7 @@ export function AlertList({
     hourCycle: "h23",
   })
   const shown = brief ? alerts.filter((a) => a.status === "open") : alerts
-  const open = alerts.filter((a) => a.status === "open").length
+  const open = openCount ?? alerts.filter((a) => a.status === "open").length
   return (
     <Tile
       title={title ?? t("title")}
@@ -99,6 +108,7 @@ export function AlertList({
           const values = alertValues(a.payload, a.device?.name ?? "", (iso) =>
             clock.format(new Date(iso))
           )
+          if (a.kind === "tier_near") values.tierState = tierAlertState(a, bill)
           const props = {
             tone: a.status === "resolved" ? "success" : TONE[a.severity],
             title: t(`${alertKey(a)}.title`, values),

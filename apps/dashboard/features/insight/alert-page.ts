@@ -10,10 +10,12 @@ export function parsePage(raw: string | undefined): number {
   return Number.isInteger(n) && n >= 1 ? Math.min(n, MAX_PAGE) : 1
 }
 
-/** The backend's `X-Total-Count`; a missing or malformed one counts as no alerts. */
+/** The backend's required `X-Total-Count`. */
 export function parseTotal(raw: string | null): number {
   const n = Number(raw)
-  return raw && Number.isInteger(n) && n >= 0 ? n : 0
+  if (raw === null || !/^\d+$/.test(raw) || !Number.isSafeInteger(n))
+    throw new Error("Invalid X-Total-Count on /insights/alerts")
+  return n
 }
 
 export function alertPageCount(total: number): number {

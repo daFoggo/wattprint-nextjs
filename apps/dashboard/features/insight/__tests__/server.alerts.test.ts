@@ -25,10 +25,20 @@ describe("fetchAlerts", () => {
     )
   })
 
-  it("counts a missing header as 0 and rejects a body that is not alerts", async () => {
+  it("requests only open alerts when showing the overview", async () => {
+    http.apiResponse.mockResolvedValue(reply([], "19"))
+    await expect(fetchAlerts("tok", 1, "open")).resolves.toMatchObject({
+      total: 19,
+    })
+    expect(http.apiResponse.mock.calls[0]![0]).toBe(
+      "/insights/alerts?limit=5&offset=0&status=open"
+    )
+  })
+
+  it("rejects a missing count and a body that is not alerts", async () => {
     http.apiResponse.mockResolvedValueOnce(reply([]))
-    await expect(fetchAlerts("tok", 1)).resolves.toMatchObject({ total: 0 })
-    http.apiResponse.mockResolvedValueOnce(reply({ not: "a list" }))
+    await expect(fetchAlerts("tok", 1)).rejects.toThrow("Invalid X-Total-Count")
+    http.apiResponse.mockResolvedValueOnce(reply({ not: "a list" }, "0"))
     await expect(fetchAlerts("tok", 1)).rejects.toThrow()
   })
 })

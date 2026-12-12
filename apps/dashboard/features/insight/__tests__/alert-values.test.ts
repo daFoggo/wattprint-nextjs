@@ -2,7 +2,7 @@ import { createTranslator } from "next-intl"
 import { describe, expect, it } from "vitest"
 
 import vi from "../../../messages/vi/insight.json"
-import { alertValues } from "../alert-values"
+import { alertValues, tierAlertState } from "../alert-values"
 
 // A watch_hit stored before watches could repeat: its payload has no `repeat` (read from tb_alert).
 const OLD_WATCH_HIT = {
@@ -15,6 +15,29 @@ const OLD_WATCH_HIT = {
 }
 
 describe("alertValues", () => {
+  it("uses the bill to distinguish a tier reached from a projection for today", () => {
+    const t = createTranslator({ locale: "vi", messages: { insight: vi } })
+    const payload = { tier_no: 3, from_kwh: 200, price_per_kwh: 2380, days: 0 }
+    const alert = { ts: Date.parse("2026-12-12T05:00:00Z"), payload }
+    const values = alertValues(payload, "", (s) => s)
+    const title = (tier?: number) =>
+      t("insight.alerts.tier_near.title", {
+        ...values,
+        tierState: tierAlertState(
+          alert,
+          tier === undefined
+            ? null
+            : {
+                tier_no: tier,
+                period_start: "2026-12-01",
+              }
+        ),
+      })
+    expect(title(2)).toBe("Dự kiến sang bậc 3 hôm nay")
+    expect(title(3)).toBe("Kỳ này đã sang bậc 3")
+    expect(title(4)).toBe("Kỳ này đã sang bậc 3")
+    expect(title()).toBe("Ngưỡng bậc 3")
+  })
   it("reads an old watch alert as one that does not repeat", () => {
     const t = createTranslator({ locale: "vi", messages: { insight: vi } })
     const values = alertValues(OLD_WATCH_HIT, "", (s) => s)

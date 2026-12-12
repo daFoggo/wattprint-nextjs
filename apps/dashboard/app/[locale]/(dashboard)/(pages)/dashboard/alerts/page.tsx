@@ -103,12 +103,13 @@ async function Fired({
 }) {
   const { page: raw } = await searchParams
   const requested = parsePage(typeof raw === "string" ? raw : undefined)
-  const [first, watches, data, t, viewer] = await Promise.all([
+  const [first, watches, data, t, viewer, bill] = await Promise.all([
     getAlertPage(requested),
     getWatches(),
     getMeterStatus(),
     getTranslations("insight.page"),
     isDemoViewer(),
+    getCurrentBill(),
   ])
   if (!first || !data) return <NoHome />
   const pageCount = alertPageCount(first.total)
@@ -120,6 +121,7 @@ async function Fired({
     <AlertList
       title={t("fired")}
       alerts={shown.alerts}
+      bill={bill}
       footer={<AlertPager page={page} pageCount={pageCount} />}
       now={data.now}
       onSeen={viewer ? undefined : acknowledgeAlertAction}

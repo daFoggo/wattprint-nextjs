@@ -17,7 +17,7 @@
       "body": "{minutes} phút qua, phần điện chưa nhận ra thiết bị cao hơn hẳn mức thường gặp ({usual_w, number} W). Kiểm tra xem có thiết bị nào bị quên bật."
     },
     "tier_near": {
-      "title": "{days, plural, =0 {Kỳ này đã sang bậc {tier_no}} other {Khoảng # ngày nữa sang bậc {tier_no}}}",
+      "title": "{days, plural, =0 {{tierState, select, reached {Kỳ này đã sang bậc {tier_no}} today {Dự kiến sang bậc {tier_no} hôm nay} other {Ngưỡng bậc {tier_no}}}} other {Khoảng # ngày nữa sang bậc {tier_no}}}",
       "body": "Từ {from_kwh, number} kWh, mỗi kWh giá {price_per_kwh, number} đ chưa VAT."
     },
     "watch_hit": {

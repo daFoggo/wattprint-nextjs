@@ -26,7 +26,7 @@ import {
 } from "@/features/insight/actions"
 import { isDemoViewer } from "@/features/home/queries"
 import { AlertList } from "@/features/insight/components/alert-list"
-import { getAlerts, getWatches } from "@/features/insight/queries"
+import { getAlertPage, getWatches } from "@/features/insight/queries"
 import { isWatched } from "@/features/insight/schemas"
 import { WeatherCard } from "@/features/weather/components/weather-card"
 import { getWeather } from "@/features/weather/queries"
@@ -86,20 +86,23 @@ async function Bill() {
 }
 
 async function Alerts() {
-  const [data, alerts, watches, viewer] = await Promise.all([
+  const [data, alerts, watches, viewer, bill] = await Promise.all([
     getMeterStatus(),
-    getAlerts(),
+    getAlertPage(1, "open"),
     // Only decides a link: a refusal (4xx) hides it, a server failure reaches error.tsx.
     getWatches().catch((error: unknown) => {
       if (isExpectedDataError(error)) return null
       throw error
     }),
     isDemoViewer(),
+    getCurrentBill(),
   ])
   if (!data || !alerts) return null
   return (
     <AlertList
-      alerts={alerts}
+      alerts={alerts.alerts}
+      openCount={alerts.total}
+      bill={bill}
       now={data.now}
       brief
       onSeen={viewer ? undefined : acknowledgeAlertAction}

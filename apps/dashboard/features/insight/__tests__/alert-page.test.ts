@@ -21,9 +21,10 @@ describe("parsePage", () => {
 })
 
 describe("parseTotal", () => {
-  it("reads the X-Total-Count header; a missing or bad one is 0", () => {
+  it("reads a valid X-Total-Count and rejects a missing or malformed one", () => {
     expect(parseTotal("205")).toBe(205)
-    for (const raw of [null, "", "x", "-1"]) expect(parseTotal(raw)).toBe(0)
+    for (const raw of [null, "", "x", "-1", "0.5", "9007199254740992"])
+      expect(() => parseTotal(raw)).toThrow("Invalid X-Total-Count")
   })
 })
 

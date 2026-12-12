@@ -17,7 +17,7 @@
       "body": "For {minutes} min the part no device explains has been well above its usual ({usual_w, number} W). Check for something left on."
     },
     "tier_near": {
-      "title": "{days, plural, =0 {This cycle is now in tier {tier_no}} one {Tier {tier_no} in about a day} other {Tier {tier_no} in about # days}}",
+      "title": "{days, plural, =0 {{tierState, select, reached {This cycle has reached tier {tier_no}} today {Tier {tier_no} expected today} other {Tier {tier_no} threshold}}} one {Tier {tier_no} in about a day} other {Tier {tier_no} in about # days}}",
       "body": "From {from_kwh, number} kWh, each kWh costs {price_per_kwh, number} ₫ before VAT."
     },
     "watch_hit": {

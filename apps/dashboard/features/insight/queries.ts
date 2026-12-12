@@ -21,9 +21,9 @@ export const getCohort = cache(async () => {
 })
 
 /** One page of the home's alerts (unresolved first, then newest first) and the total; null without a home (the backend's 404). */
-export const getAlertPage = cache(async (page: number) => {
+export const getAlertPage = cache(async (page: number, status?: "open") => {
   const { accessToken } = await requirePermission("account:view")
-  return fetchAlerts(accessToken, page).catch((error: unknown) => {
+  return fetchAlerts(accessToken, page, status).catch((error: unknown) => {
     if (error instanceof ApiError && error.status === 404) return null
     throw error
   })
