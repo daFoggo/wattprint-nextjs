@@ -53,6 +53,7 @@ describe("verifyKeycloakJwt", () => {
     const token = await new SignJWT({
       email: "admin@next-mono-base.local",
       name: "Admin User",
+      picture: "https://lh3.googleusercontent.com/a/x",
       timezone: "Asia/Ho_Chi_Minh",
       week_start: 1,
       adopted_on: "2026-01-01",
@@ -69,12 +70,29 @@ describe("verifyKeycloakJwt", () => {
       userId: "user-123",
       name: "Admin User",
       email: "admin@next-mono-base.local",
+      picture: "https://lh3.googleusercontent.com/a/x",
       calendar: {
         timezone: "Asia/Ho_Chi_Minh",
         weekStart: 1,
         adoptedOn: "2026-01-01",
       },
     })
+  })
+
+  it("takes a photo only over https", async () => {
+    const { publicKey, privateKey } = await generateKeyPair("RS256")
+    const jwk = { ...(await exportJWK(publicKey)), kid: "k1", alg: "RS256" }
+    const jwks = createLocalJWKSet({ keys: [jwk] })
+    const issuer = "http://localhost:8080/realms/dashboard"
+    const token = await new SignJWT({ picture: "http://evil.test/a.png" })
+      .setProtectedHeader({ alg: "RS256", kid: "k1" })
+      .setSubject("user-123")
+      .setIssuer(issuer)
+      .setExpirationTime("5m")
+      .sign(privateKey)
+
+    const verified = await verifyKeycloakJwt(token, issuer, jwks)
+    expect(verified?.picture).toBeUndefined()
   })
 
   it("rejects token with mismatched azp or invalid typ", async () => {

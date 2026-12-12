@@ -6,6 +6,8 @@ export type VerifiedKeycloakClaims = {
   userId: string
   name: string | null
   email: string | null
+  /** The account photo (a Google sign-in); https only. */
+  picture?: string
   calendar?: Calendar
   exp: number
 }
@@ -81,12 +83,18 @@ export async function verifyKeycloakJwt(
         payload.preferred_username) ||
       null
     const email = typeof payload.email === "string" ? payload.email : null
+    const picture =
+      typeof payload.picture === "string" &&
+      payload.picture.startsWith("https://")
+        ? payload.picture
+        : undefined
     const calendar = extractCalendar(payload as Record<string, unknown>)
 
     return {
       userId: payload.sub,
       name,
       email,
+      picture,
       calendar,
       // requiredClaims above guarantees it
       exp: payload.exp as number,

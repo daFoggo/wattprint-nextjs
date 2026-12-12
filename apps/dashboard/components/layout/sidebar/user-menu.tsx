@@ -20,9 +20,11 @@ import { usePathname } from "@/i18n/navigation"
 export function UserMenu({
   name,
   email,
+  picture,
   children,
 }: {
   name: string
+  picture?: string
   email: string | null
   children: React.ReactNode
 }) {
@@ -53,7 +55,7 @@ export function UserMenu({
           aria-label={t("accountLabel", { name })}
           className="flex w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-xl p-1.5 text-left transition-colors duration-150 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0.5 hover:bg-accent aria-expanded:bg-accent"
         >
-          <Avatar name={name} size="sm" />
+          <Avatar name={name} src={picture} size="sm" />
           <span className="flex min-w-0 flex-1 flex-col group-data-[collapsible=icon]:hidden">
             <span className="truncate text-sm font-medium">{name}</span>
             <span className="truncate text-xs text-muted-foreground">
@@ -74,7 +76,7 @@ export function UserMenu({
         }}
       >
         <div className="flex items-center gap-3">
-          <Avatar name={name} />
+          <Avatar name={name} src={picture} />
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-sm font-medium">{name}</span>
             {email ? (

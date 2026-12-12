@@ -30,6 +30,7 @@ export async function SessionAccount() {
     <UserMenu
       name={session.name ?? session.email ?? t("account")}
       email={session.email}
+      picture={session.picture}
     >
       <Link
         href={ACCOUNT_SETTINGS_PATH}

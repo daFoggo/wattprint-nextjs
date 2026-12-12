@@ -19,7 +19,8 @@ function contentSecurityPolicy(): string {
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data:",
+    // Google account photos (the `picture` claim) are the one outside image.
+    "img-src 'self' blob: data: https://*.googleusercontent.com",
     "font-src 'self'",
     // Wappi's voice plays from a blob: URL; data: is the silent clip that unlocks playback inside the first click.
     "media-src 'self' blob: data:",

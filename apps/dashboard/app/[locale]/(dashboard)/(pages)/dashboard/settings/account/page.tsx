@@ -71,7 +71,7 @@ async function Account({
         aria-label={t("profile.title")}
         className="flex flex-wrap items-center gap-4 rounded-3xl border bg-background p-4 md:p-5"
       >
-        <Avatar name={name} size="lg" />
+        <Avatar name={name} src={session.picture} size="lg" />
         <div className="flex min-w-48 flex-1 flex-col">
           {guest ? (
             <h2 className="truncate text-lg font-medium">{name}</h2>

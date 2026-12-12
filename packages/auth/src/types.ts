@@ -13,6 +13,8 @@ export type Session = {
   accessToken: string
   name: string | null
   email: string | null
+  /** The account photo (a Google sign-in). */
+  picture?: string
   /** Set when the provider copies the calendar preferences into the token (saves a settings read). */
   calendar?: Calendar
 }
