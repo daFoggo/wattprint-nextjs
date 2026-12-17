@@ -17,7 +17,7 @@ Use when creating new files, adding pages/features, structuring components, or d
 | **Cross-Feature UI (Domain)** | `features/<owner>/components/` | Owned by primary feature; compose in `app/` via props/slots (never cross-import). |
 | **App Shell / Layout** | `apps/dashboard/components/layout/` | Global Header, Sidebar, Nav, Shell. |
 | **Global Providers** | `apps/dashboard/components/providers/` | `ThemeProvider`, `Toaster`, client context providers. |
-| **App Infrastructure** | `apps/dashboard/lib/` | `dal.ts`, `env.ts`, `http.ts`, `errors.ts`, `utils.ts`. |
+| **App Infrastructure** | `apps/dashboard/lib/` | `dal.ts`, `env.ts`, `http.ts`, `errors.ts`, `price.ts`, `settled-actions.ts`. |
 
 ---
 

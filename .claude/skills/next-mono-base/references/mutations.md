@@ -42,4 +42,4 @@ Use `useActionState(action, initial)` for form handling and `useOptimistic` for 
 
 ## 6. Source of Truth (Deep Dive)
 - Full mutation rules & error classification: [docs/data-fetching.md §8](../../../../docs/data-fetching.md#8-mutations)
-- Post-response background logging (`after()`): [docs/advanced-patterns.md §5.1](../../../../docs/advanced-patterns.md#51-non-blocking-work-with-after)
+- Post-response background logging (`after()`): [docs/advanced-patterns.md §4.1](../../../../docs/advanced-patterns.md#41-non-blocking-work-with-after)

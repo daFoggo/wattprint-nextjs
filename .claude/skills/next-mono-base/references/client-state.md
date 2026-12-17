@@ -1,7 +1,7 @@
 # Client State (Zustand)
 
 ## 1. When to Use
-Use when a feature needs client-only state shared by several distant client components (multi-step editor, audio player, canvas tool), or when asked to add Zustand, a store, `persist`, `devtools` or `immer`. Zustand is not installed by default: `pnpm --filter dashboard add zustand` (+ `immer` if used).
+Use when a feature needs client-only state shared by several distant client components (multi-step editor, audio player, canvas tool), or when asked to add Zustand, a store, `persist`, `devtools` or `immer`. Zustand is installed in `apps/dashboard` and used by Wappi (`features/copilot/store.ts`, one store per provider); add `immer` only if needed.
 
 ## 2. Decision Matrix
 
@@ -52,7 +52,7 @@ Request-derived `initState` (cookie, session): resolve in an async Server Compon
 
 ## 4. Rules and Why
 
-- **Factory + provider, never a module-level `create()` store.** A global store leaked between server requests (`global:4/5/6` vs `provider:6`).
+- **Factory + provider, never a module-level `create()` store.** A global store leaked between server requests (`global:4/5/6` vs `provider:6`). The one browser-only cross-feature exception is `lib/settled-actions.ts` (`useSyncExternalStore` with an empty server snapshot, cleared by `CopilotProvider` on user change).
 - **Server Components never read the store.** The hook throws at runtime and fails `next build`; ESLint does not catch it.
 - **One selector per value, or `useShallow` (`zustand/react/shallow`).** A selector returning a new object or function crashes the page in v5.
 - **Update through `set`, never mutate.** `set` shallow-merges; `set(next, true)` replaces everything. Use `immer` for deep updates.

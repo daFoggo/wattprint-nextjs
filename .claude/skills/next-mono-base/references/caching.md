@@ -40,4 +40,4 @@ export const getUserSettings = cache(async () => {
 
 ## 5. Source of Truth (Deep Dive)
 - Cache keys, cacheLife profiles, and invalidation: [docs/data-fetching.md §5](../../../../docs/data-fetching.md#5-caching)
-- Redis CacheHandler setup: [docs/advanced-patterns.md §2](../../../../docs/advanced-patterns.md#2-distributed-remote-cache-cachehandlers--redis--upstash)
+- Remote cache (`"use cache: remote"`): [docs/data-fetching.md §5.3](../../../../docs/data-fetching.md#53-use-cache-remote)

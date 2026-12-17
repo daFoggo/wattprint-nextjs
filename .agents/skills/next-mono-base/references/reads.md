@@ -8,6 +8,7 @@ Use when implementing data fetching for a page, layout, or passing server data i
 | Requirement | Implementation Pattern |
 | :--- | :--- |
 | **Independent reads** | Sibling Server Components behind separate `<Suspense>`, or `Promise.all([getA(), getB()])`. |
+| **Repeated GET in one request** | `apiFetch` (`lib/http.ts`) dedupes plain `GET` paths once per request with `React.cache` (keyed on write count and path, never the token; non-`GET` invalidates). |
 | **Sequential reads** | Render dependent read in a child component behind its own `<Suspense>`. |
 | **Timezone / today** | Vietnam only: `VN_TIMEZONE`, `localDate`, `localMidnight` from `@/lib/time`. Never read a timezone from the session or add `+7` by hand. |
 | **Entity + reads that need it to exist** | Start the reads, `reads.catch(() => {})`, `await` the entity and `notFound()`, then `await reads` (goal page). |

@@ -10,7 +10,7 @@ description: >
 
 # next-mono-base Conventions & Decision Router
 
-Fast decision guide for `apps/dashboard` (the dashboard; `apps/web` is only the public landing page) running on **Next.js 16.4.2** with `cacheComponents: true` and `partialPrefetching: true`.
+Fast decision guide for `apps/dashboard` (the dashboard; `apps/web` is only the public landing page) running on **Next.js 16.4.6** with `cacheComponents: true` and `partialPrefetching: true`.
 All principles derive from and link back to the Single Source of Truth in `docs/`.
 
 ---
@@ -32,7 +32,7 @@ All principles derive from and link back to the Single Source of Truth in `docs/
 | **Prevent flash / Preserve UI state** | Inline script + `suppressHydrationWarning` / `<Activity>` | [reads.md](references/reads.md) | [performance-optimization.md](../../../docs/performance-optimization.md#4-preventing-flash-before-hydration) |
 | **Authenticate / verify session** | `verifySession()` from `@/lib/dal` (inside queries/actions) | [auth-dal.md](references/auth-dal.md) | [authentication.md §2](../../../docs/authentication.md#2-architecture) |
 | **Keycloak / FastAPI stack (env, Google sign-in)** | `AUTH_PROVIDER=keycloak`; feature data in `server.ts` via `apiFetch` | [auth-dal.md](references/auth-dal.md) | [providers.md](../../../docs/providers.md) |
-| **Page feels slow (data)** | Count sequential network awaits; start reads before the first `await`; values needed first from the session \| [reads.md](references/reads.md) | [data-fetching.md](../../../docs/data-fetching.md) |
+| **Page feels slow (data)** | Count sequential network awaits; start reads before the first `await`; values needed first from the session | [reads.md](references/reads.md) | [data-fetching.md](../../../docs/data-fetching.md) |
 | **Extract code to `packages/`** | Keep in `apps/dashboard` unless 2+ apps or diff runtime; what both apps render goes in `packages/ui-patterns` | [project-structure.md](references/project-structure.md) | [project-structure.md §6](../../../docs/project-structure.md#6-monorepo-package-extraction-when-to-extract-to-packages) |
 | **Random, time, sync DB** | Today's date: `getOverview` (`features/energy/queries.ts`: `await io()`, then `Date.now()`); other: `await io()` inside `<Suspense>` | [reads.md](references/reads.md) | [data-fetching.md §1](../../../docs/data-fetching.md#1-mental-model) |
 | **Client-only shared state (Zustand)** | Per-provider store factory in `features/<name>/store.ts` + provider in `components/`, mounted in `app/` (no global store, never read in Server Components) | [client-state.md](references/client-state.md) | [client-state.md](../../../docs/client-state.md) |
