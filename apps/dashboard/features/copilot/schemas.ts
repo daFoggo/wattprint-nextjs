@@ -121,6 +121,20 @@ const WidgetSchema = z.discriminatedUnion("kind", [
     /** Set on load when the alerts page lists the watch as over (fired, expired, cancelled). */
     ended: z.boolean().optional(),
   }),
+  /** The plan running now; `id` opens its record. `verdict` stays a string: a word this client lacks only loses its badge. */
+  z.object({
+    kind: z.literal("plan_progress"),
+    id: z.string(),
+    end_on: z.string(),
+    days_measured: z.number(),
+    days_left: z.number(),
+    saved_kwh: z.number(),
+    saved_vnd: z.number().nullable(),
+    band_kwh: z.number().nullable(),
+    verdict: z.string(),
+    target_kwh: z.number(),
+    target_vnd: z.number(),
+  }),
 ])
 export type Widget = z.infer<typeof WidgetSchema>
 
@@ -178,6 +192,8 @@ export const ActionResultSchema = z.object({
   undo: z.record(z.string(), z.unknown()).nullish(),
   target: TargetSchema.nullish(),
   error: z.string().nullish(),
+  /** A new proposal the result offers (after start_plan: a budget alert); one this client cannot read is dropped. */
+  follow_up: ActionSchema.nullish().catch(undefined),
 })
 export type ActionResult = z.infer<typeof ActionResultSchema>
 

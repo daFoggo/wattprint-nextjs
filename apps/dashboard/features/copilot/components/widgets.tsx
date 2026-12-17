@@ -5,6 +5,7 @@ import { Component, type ReactNode } from "react"
 import { IconArrowRight } from "@tabler/icons-react"
 import { useLocale, useTranslations } from "next-intl"
 
+import { Badge, type BadgeTone } from "@workspace/ui/components/hairline/badge"
 import { AreaChart } from "@workspace/ui/components/hairline/area-chart"
 import { BalanceMeter } from "@workspace/ui/components/hairline/balance-meter"
 import { ComboChart } from "@workspace/ui/components/hairline/combo-chart"
@@ -23,6 +24,7 @@ import { ALERTS_PATH, PLAN_PATH } from "@/config/routes"
 import { Link } from "@/i18n/navigation"
 
 import { axisLabels, chartView, tableCell } from "../chart"
+import { targetPath } from "../target"
 import type { Widget } from "../schemas"
 
 /** Figures as the dashboard shows them: a muted label under a large value (design system, Metrics). */
@@ -353,6 +355,51 @@ const WIDGETS: WidgetComponents = {
     )
   },
   chart: ChartWidget,
+  plan_progress: function PlanProgress({ widget }) {
+    const { t, number, vnd } = useFormat()
+    const path = targetPath({ key: "plan.record", params: { id: widget.id } })
+    const verdict = isVerdict(widget.verdict) ? widget.verdict : null
+    return (
+      <Tile
+        title={t("planProgress.title")}
+        description={t("planProgress.days", {
+          measured: widget.days_measured,
+          left: widget.days_left,
+        })}
+        action={
+          path ? (
+            <CardLink href={path}>{t("planProgress.open")}</CardLink>
+          ) : undefined
+        }
+      >
+        {verdict ? (
+          <Badge tone={VERDICTS[verdict]} dot size="sm" className="self-start">
+            {t(`planProgress.verdict.${verdict}`)}
+          </Badge>
+        ) : null}
+        <Stats
+          items={[
+            {
+              label: t("planProgress.saved"),
+              value: `${number.format(widget.saved_kwh)} kWh`,
+            },
+            ...(widget.saved_vnd === null
+              ? []
+              : [
+                  {
+                    label: t("planProgress.money"),
+                    value: vnd.format(widget.saved_vnd),
+                  },
+                ]),
+            {
+              label: t("planProgress.goal"),
+              value: `${number.format(widget.target_kwh)} kWh`,
+            },
+          ]}
+        />
+      </Tile>
+    )
+  },
   watch: function Watch({ widget }) {
     const { t, locale, number, vnd } = useFormat()
     const figure = (n: number) =>
@@ -398,6 +445,14 @@ const WIDGETS: WidgetComponents = {
     )
   },
 }
+
+/** The words `plan_progress.verdict` can carry; another word shows no badge. */
+const VERDICTS = {
+  saving: "success",
+  more: "warning",
+  early: "neutral",
+} as const satisfies Record<string, BadgeTone>
+const isVerdict = (v: string): v is keyof typeof VERDICTS => v in VERDICTS
 
 /** A widget that throws while rendering shows nothing; the rest of the answer stays. */
 class WidgetBoundary extends Component<

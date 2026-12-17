@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import type { Reply, Thread } from "../schemas"
+import type { Action, Reply, Thread } from "../schemas"
 import {
   addTurn,
+  applyActionResult,
   applyEvent,
+  settledFrom,
   statusOf,
   stopLive,
   type AssistantMessage,
@@ -111,5 +113,98 @@ describe("threads", () => {
       ["new", "Hỏi", 5],
       ["old", undefined, 0],
     ])
+  })
+})
+
+describe("applyActionResult", () => {
+  const action = (id: string, status: string) =>
+    ({
+      id,
+      kind: "start_plan",
+      status,
+      preview: {},
+      expires_at: 0,
+    }) as Action
+  const follow = action("f", "proposed")
+
+  it("updates the action and adds the proposal its result offers, once", () => {
+    const list = [action("a", "proposed")]
+    const result = {
+      id: "a",
+      status: "succeeded",
+      result: { plan_id: "p" },
+      follow_up: follow,
+    } as never
+    const once = applyActionResult(list, "a", result)
+    expect(once.map((x) => [x.id, x.status])).toEqual([
+      ["a", "succeeded"],
+      ["f", "proposed"],
+    ])
+    expect(applyActionResult(once, "a", result)).toHaveLength(2)
+  })
+
+  it("leaves other actions alone and clears undo when the result has none", () => {
+    const list = [
+      { ...action("a", "succeeded"), undo: { until: "x" } } as Action,
+      action("b", "proposed"),
+    ]
+    const out = applyActionResult(list, "a", {
+      id: "a",
+      status: "undone",
+    } as never)
+    expect(out[0]).toMatchObject({ status: "undone", undo: null })
+    expect(out[1]).toBe(list[1])
+  })
+})
+
+describe("settledFrom", () => {
+  const act = (over = {}) =>
+    ({
+      id: "a",
+      kind: "create_watch",
+      status: "proposed",
+      preview: { title: "Bill alert", after: "Bill > 5" },
+      expires_at: 0,
+      ...over,
+    }) as Action
+
+  it("names the watch a confirm saved, from the result", () => {
+    expect(
+      settledFrom(act(), {
+        id: "a",
+        status: "succeeded",
+        result: { watch_id: "w" },
+      })
+    ).toEqual({
+      id: "a",
+      kind: "create_watch",
+      undone: false,
+      ref: "w",
+      title: "Bill alert",
+      detail: "Bill > 5",
+    })
+  })
+
+  it("keeps the plan of a stop from the card's target, and marks an undo", () => {
+    const stop = act({
+      kind: "stop_plan",
+      target: { key: "plan.record", params: { id: "p" } },
+    })
+    expect(settledFrom(stop, { id: "a", status: "succeeded" })?.ref).toBe("p")
+    expect(
+      settledFrom(act(), {
+        id: "a",
+        status: "undone",
+        result: { watch_id: "w" },
+      })?.undone
+    ).toBe(true)
+  })
+
+  it("says nothing for a refusal, a cancel or a card with no watch or plan", () => {
+    expect(settledFrom(act(), { id: "a", status: "failed" })).toBeNull()
+    expect(settledFrom(act(), { id: "a", status: "cancelled" })).toBeNull()
+    expect(
+      settledFrom(act({ kind: "set_theme" }), { id: "a", status: "succeeded" })
+    ).toBeNull()
   })
 })

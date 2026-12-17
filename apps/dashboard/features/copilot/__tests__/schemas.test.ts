@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { ChatEventSchema, ConversationSchema, toMessages } from "../schemas"
+import {
+  ActionResultSchema,
+  ChatEventSchema,
+  ConversationSchema,
+  toMessages,
+} from "../schemas"
 
 const done = (url: string) => ({
   event: "done",
@@ -132,6 +137,29 @@ describe("reply widgets", () => {
       ends_at: "2026-11-30T17:00:00Z",
     }
     expect(widgetsOf([watch])).toEqual([watch])
+  })
+
+  it("reads a plan progress widget, with a verdict this client does not know yet", () => {
+    const progress = {
+      kind: "plan_progress",
+      id: "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b",
+      end_on: "2026-12-31",
+      days_measured: 3,
+      days_left: 13,
+      saved_kwh: 4.2,
+      saved_vnd: 12000,
+      band_kwh: 2.1,
+      verdict: "saving",
+      target_kwh: 10.5,
+      target_vnd: 39210,
+      extra: "ignored",
+    }
+    const { extra: _extra, ...known } = progress
+    expect(widgetsOf([progress])).toEqual([known])
+    expect(widgetsOf([{ ...progress, verdict: "later" }])).toHaveLength(1)
+    expect(
+      widgetsOf([{ ...progress, saved_vnd: null, band_kwh: null }])
+    ).toHaveLength(1)
   })
 
   it("reads a chart widget", () => {
@@ -280,5 +308,29 @@ describe("reply actions", () => {
     const e = parse({})
     if (e.event !== "done") throw new Error("not done")
     expect(e.data.reply.actions).toEqual([])
+  })
+})
+
+describe("action result", () => {
+  const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"
+  it("carries the proposal it offers, and ignores fields it does not know", () => {
+    const r = ActionResultSchema.parse({
+      id: ID,
+      status: "succeeded",
+      resources: ["plan"],
+      message: "ok",
+      follow_up: {
+        id: "7f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b",
+        kind: "create_watch",
+        status: "proposed",
+        preview: { title: "Set a budget" },
+        expires_at: "2026-12-18T10:10:00+00:00",
+        brand_new: 1,
+      },
+    })
+    expect(r.follow_up?.preview.title).toBe("Set a budget")
+    expect(
+      ActionResultSchema.parse({ id: ID, status: "cancelled" }).follow_up
+    ).toBeUndefined()
   })
 })

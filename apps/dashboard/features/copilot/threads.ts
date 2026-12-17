@@ -1,4 +1,12 @@
-import type { ChatEvent, Message, Phase, Thread } from "./schemas"
+import type { Settled } from "@/lib/settled-actions"
+import type {
+  Action,
+  ActionResult,
+  ChatEvent,
+  Message,
+  Phase,
+  Thread,
+} from "./schemas"
 
 export type Status = "ready" | "submitted" | "streaming"
 export type AssistantMessage = Extract<Message, { role: "assistant" }>
@@ -108,5 +116,61 @@ export function applyEvent(
         reply: e.data.reply ?? undefined,
         duration: took,
       }
+  }
+}
+
+/**
+ * The answer's actions after a confirm, cancel or undo: the action takes the result's status, and the proposal the
+ * result offers (a budget after a plan starts) is added once, as a card of its own.
+ */
+export function applyActionResult(
+  actions: Action[],
+  actionId: string,
+  r: ActionResult
+): Action[] {
+  const next = actions.map((a) =>
+    a.id === actionId
+      ? {
+          ...a,
+          status: r.status,
+          result: r.result ?? a.result,
+          undo: r.undo ?? null,
+          target: r.target ?? a.target,
+          error: r.error ?? null,
+        }
+      : a
+  )
+  const offer = r.follow_up
+  return offer && !next.some((a) => a.id === offer.id) ? [...next, offer] : next
+}
+
+const SETTLED_KINDS = [
+  "create_watch",
+  "cancel_watch",
+  "start_plan",
+  "stop_plan",
+]
+
+/**
+ * What the page behind the chat should show of a card that just went through (see `lib/settled-actions`): null for
+ * a refusal, a cancel, a kind no page lists, or a result that names no watch or plan.
+ */
+export function settledFrom(action: Action, r: ActionResult): Settled | null {
+  if (!SETTLED_KINDS.includes(action.kind)) return null
+  if (r.status !== "succeeded" && r.status !== "undone") return null
+  const got = { ...action.result, ...r.result }
+  const params = (r.target ?? action.target)?.params ?? {}
+  const id = (v: unknown) => (typeof v === "string" ? v : null)
+  const ref =
+    id(got.watch_id) ?? id(got.plan_id) ?? id(params.id) ?? id(params.watch)
+  if (!ref) return null
+  const text = (v: unknown) => (typeof v === "string" ? v : null)
+  return {
+    id: action.id,
+    kind: action.kind,
+    undone: r.status === "undone",
+    ref,
+    title: text(action.preview.title) ?? "",
+    detail: text(action.preview.after),
   }
 }

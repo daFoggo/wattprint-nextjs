@@ -148,5 +148,9 @@
       "more": "Used {kwh} kWh more than expected, about {amount}"
     },
     "notSaved": "No saving against expected use"
+  },
+  "settled": {
+    "starting": "Starting",
+    "stopping": "Stopping"
   }
 }

@@ -24,6 +24,27 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }))
 
+// The real button needs a held pointer; the card's part is what it does when the hold completes.
+vi.mock("@workspace/ui/components/hairline/hold-to-confirm", () => ({
+  HoldToConfirm: ({
+    onConfirm,
+    labels,
+    disabled,
+  }: {
+    onConfirm: () => Promise<void>
+    labels?: { idle?: string; error?: string }
+    disabled?: boolean
+  }) => (
+    <button
+      disabled={disabled}
+      data-testid="hold"
+      onClick={() => void onConfirm().catch(() => undefined)}
+    >
+      {labels?.idle}
+    </button>
+  ),
+}))
+
 import { ActionCard } from "../components/action-card"
 import type { Action } from "../schemas"
 
@@ -86,15 +107,91 @@ describe("ActionCard", () => {
   })
 
   it("says whether a watch repeats, and stays quiet for a proposal without the field", () => {
-    setup(make({ preview: { title: "Alert", after: "Bill > 5", repeat: true } }))
+    setup(
+      make({ preview: { title: "Alert", after: "Bill > 5", repeat: true } })
+    )
     expect(screen.getByText("repeats")).toBeTruthy()
     cleanup()
-    setup(make({ preview: { title: "Alert", after: "Bill > 5", repeat: false } }))
+    setup(
+      make({ preview: { title: "Alert", after: "Bill > 5", repeat: false } })
+    )
     expect(screen.getByText("firesOnce")).toBeTruthy()
     cleanup()
     setup(make({ preview: { title: "Alert", after: "Bill > 5" } }))
     expect(screen.queryByText("repeats")).toBeNull()
     expect(screen.queryByText("firesOnce")).toBeNull()
+  })
+
+  it("stops a plan only on a hold, with the final wording from the server", async () => {
+    const { run } = setup(
+      make({
+        kind: "stop_plan",
+        preview: {
+          title: "Stop the savings plan",
+          before: "Running until 31 Dec",
+          after: "Stopped",
+          note: "This cannot be undone.",
+        },
+      })
+    )
+    expect(screen.queryByRole("button", { name: "confirm" })).toBeNull()
+    expect(screen.getByText("This cannot be undone.")).toBeTruthy()
+    await userEvent.click(screen.getByTestId("hold"))
+    expect(run).toHaveBeenCalledWith("confirm")
+    expect(screen.queryByRole("button", { name: "undo" })).toBeNull()
+  })
+
+  it("says why a held stop did not go through", async () => {
+    setup(
+      make({ kind: "stop_plan", preview: { title: "Stop", after: "Stopped" } }),
+      true,
+      vi.fn(async () => "not_found")
+    )
+    await userEvent.click(screen.getByTestId("hold"))
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "errors.not_found"
+    )
+  })
+
+  it("keeps the hold off until the answer is done", () => {
+    setup(make({ kind: "stop_plan", preview: { title: "Stop" } }), false)
+    expect((screen.getByTestId("hold") as HTMLButtonElement).disabled).toBe(
+      true
+    )
+  })
+
+  it("marks an alert as fine with a tap, and says it reaches the whole home", async () => {
+    const { run } = setup(
+      make({
+        kind: "alert_feedback",
+        preview: {
+          title: "This alert was not a problem",
+          after: "Alerts of this kind become less sensitive for the whole home",
+          note: "This cannot be undone.",
+        },
+      })
+    )
+    expect(screen.getByText(/whole home/)).toBeTruthy()
+    expect(screen.getByText("This cannot be undone.")).toBeTruthy()
+    expect(screen.queryByTestId("hold")).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: "confirm" }))
+    expect(run).toHaveBeenCalledWith("confirm")
+  })
+
+  it("offers undo for a started plan while the window is open", () => {
+    setup(
+      make({
+        kind: "start_plan",
+        status: "succeeded",
+        preview: { title: "Start a savings plan", after: "Until 31 Dec" },
+        undo: { until: "2026-12-18T10:00:00+00:00" },
+        target: { key: "plan.record", params: { id: ID } },
+      })
+    )
+    expect(screen.getByRole("button", { name: "undo" })).toBeTruthy()
+    expect(screen.getByRole("link").getAttribute("href")).toBe(
+      `/dashboard/plan/${ID}`
+    )
   })
 
   it("confirms and cancels through onRun", async () => {

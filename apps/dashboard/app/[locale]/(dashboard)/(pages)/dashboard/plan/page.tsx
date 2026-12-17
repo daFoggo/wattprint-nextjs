@@ -18,6 +18,7 @@ import {
 } from "@/features/billing/queries"
 import { backgroundLoad, localDate } from "@/features/energy/days"
 import { getDashboard, getDevice } from "@/features/energy/queries"
+import { PlanSettled } from "@/features/plan/components/plan-settled"
 import { SavingsPlan } from "@/features/plan/components/savings-plan"
 import type { PlanData } from "@/features/plan/components/plan-data"
 import { adviceRange, measuredBy } from "@/features/plan/math"
@@ -79,13 +80,16 @@ async function Content() {
   if (!bill || !dashboard || !measured) {
     const running = plan !== null && !bill // a tariff removed under a running plan: say why
     return (
-      <section className="rounded-3xl bg-card p-6">
-        <EmptyState
-          scene="inbox"
-          title={t(running ? "noTariffTitle" : "emptyTitle")}
-          description={t(running ? "noTariff" : "emptyDescription")}
-        />
-      </section>
+      <>
+        <PlanSettled planId={plan?.id ?? null} />
+        <section className="rounded-3xl bg-card p-6">
+          <EmptyState
+            scene="inbox"
+            title={t(running ? "noTariffTitle" : "emptyTitle")}
+            description={t(running ? "noTariff" : "emptyDescription")}
+          />
+        </section>
+      </>
     )
   }
   const advised = (devices?.devices ?? []).filter((d) => d.advice.length)
@@ -124,7 +128,12 @@ async function Content() {
     ),
     deviceDetails,
   }
-  return <SavingsPlan data={data} plan={plan} />
+  return (
+    <>
+      <PlanSettled planId={plan?.id ?? null} />
+      <SavingsPlan data={data} plan={plan} />
+    </>
+  )
 }
 
 /** The way to the past plans, beside the title; the page itself stays on the plan at hand. */

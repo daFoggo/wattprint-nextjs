@@ -132,7 +132,8 @@
       "cycle": "Each cycle",
       "hour": "Hourly",
       "run": "Each run"
-    }
+    },
+    "saving": "Saving"
   },
   "devices": {
     "title": "Devices on and off",

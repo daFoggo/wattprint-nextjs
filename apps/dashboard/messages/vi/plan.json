@@ -148,5 +148,9 @@
       "more": "Đã dùng nhiều hơn dự kiến {kwh} kWh, khoảng {amount}"
     },
     "notSaved": "Không tiết kiệm được so với dự kiến"
+  },
+  "settled": {
+    "starting": "Đang bắt đầu",
+    "stopping": "Đang dừng"
   }
 }

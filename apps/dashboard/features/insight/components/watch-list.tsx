@@ -11,6 +11,7 @@ import { UsageMeter } from "@workspace/ui/components/hairline/usage-meter"
 
 import { DeviceChip, PillLink } from "@/components/shared/nav-links"
 import { COPILOT_PATH, DEVICES_PATH } from "@/config/routes"
+import { useSettled } from "@/lib/settled-actions"
 
 import { formatFigure, isWatched, unitLabel, type Watch } from "../schemas"
 
@@ -67,8 +68,22 @@ export function WatchList({
     minute: "2-digit",
   })
 
-  const watched = watches.filter(isWatched)
-  if (!watched.length)
+  // What Wappi just did shows before the page has re-read it: its new alerts, and not the ones it removed.
+  const settled = useSettled()
+  const gone = new Set(
+    settled.flatMap((s) =>
+      s.ref &&
+      (s.kind === "cancel_watch" || (s.kind === "create_watch" && s.undone))
+        ? [s.ref]
+        : []
+    )
+  )
+  const watched = watches.filter(isWatched).filter((w) => !gone.has(w.id))
+  const listed = new Set(watches.map((w) => w.id))
+  const pending = settled.filter(
+    (s) => s.kind === "create_watch" && !s.undone && s.ref && !listed.has(s.ref)
+  )
+  if (!watched.length && !pending.length)
     return (
       <EmptyState
         scene="inbox"
@@ -80,6 +95,24 @@ export function WatchList({
 
   return (
     <ul className="flex flex-col divide-y divide-border">
+      {pending.map((p) => (
+        <li
+          key={p.id}
+          id={`watch-${p.ref}`}
+          aria-busy
+          className="flex flex-wrap items-start justify-between gap-3 py-4 first:pt-0 last:pb-0"
+        >
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <p className="text-sm font-medium">{p.title}</p>
+            {p.detail ? (
+              <p className="text-sm text-muted-foreground">{p.detail}</p>
+            ) : null}
+          </div>
+          <Badge tone="primary" dot>
+            {t("saving")}
+          </Badge>
+        </li>
+      ))}
       {watched.map((w) => {
         const device = devices.find((d) => d.id === w.device_id)
         // Money first: a kWh figure reads as its cost, the kWh after it.

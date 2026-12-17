@@ -28,10 +28,14 @@ import {
   type CopilotStoreApi,
   type Reaction,
 } from "../store"
+import { settle } from "@/lib/settled-actions"
+
 import { chatEvents } from "../stream"
 import {
   addTurn,
+  applyActionResult,
   applyEvent,
+  settledFrom,
   statusOf,
   stopLive,
   updateMessage,
@@ -442,18 +446,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
           m.role === "assistant"
             ? {
                 ...m,
-                actions: m.actions?.map((a) =>
-                  a.id === actionId
-                    ? {
-                        ...a,
-                        status: r.status,
-                        result: r.result ?? a.result,
-                        undo: r.undo ?? null,
-                        target: r.target ?? a.target,
-                        error: r.error ?? null,
-                      }
-                    : a
-                ),
+                actions: applyActionResult(m.actions ?? [], actionId, r),
               }
             : m
         )
@@ -461,6 +454,14 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
     const out = await runWappiAction(actionId, verb)
     if (!out.ok) return out.code
     apply(out.result)
+    const card = threads
+      .find((th) => th.id === threadId)
+      ?.messages?.flatMap((m) =>
+        m.role === "assistant" ? (m.actions ?? []) : []
+      )
+      .find((a) => a.id === actionId)
+    const settled = card ? settledFrom(card, out.result) : null
+    if (settled) settle(settled)
     return null
   }
 

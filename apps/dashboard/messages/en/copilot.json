@@ -134,6 +134,19 @@
       "until": "Watching until",
       "view": "View alert",
       "ended": "Ended"
+    },
+    "planProgress": {
+      "title": "Savings plan",
+      "days": "{measured} days measured, {left} left",
+      "open": "Open the plan",
+      "saved": "Saved so far",
+      "money": "Money saved",
+      "goal": "Goal",
+      "verdict": {
+        "saving": "On track",
+        "more": "Needs more",
+        "early": "Too early to tell"
+      }
     }
   },
   "voice": {
@@ -315,6 +328,13 @@
       "undo_expired": "It is too late to undo this.",
       "undo_failed": "Could not undo this.",
       "other": "Something went wrong. Try again."
+    },
+    "hold": {
+      "idle": "Hold to stop the plan",
+      "holding": "Keep holding",
+      "pending": "Stopping",
+      "success": "Stopped",
+      "error": "Hold to try again"
     }
   },
   "ui": {

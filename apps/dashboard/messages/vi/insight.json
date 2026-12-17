@@ -132,7 +132,8 @@
       "cycle": "Mỗi kỳ",
       "hour": "Mỗi giờ",
       "run": "Mỗi lần chạy"
-    }
+    },
+    "saving": "Đang lưu"
   },
   "devices": {
     "title": "Thiết bị bật, tắt",

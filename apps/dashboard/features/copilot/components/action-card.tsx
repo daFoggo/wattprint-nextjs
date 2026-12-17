@@ -1,11 +1,12 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { IconArrowRight } from "@tabler/icons-react"
+import { IconArrowRight, IconPlayerStop } from "@tabler/icons-react"
 import { useLocale, useTranslations } from "next-intl"
 
 import { Badge, type BadgeTone } from "@workspace/ui/components/hairline/badge"
 import { Button } from "@workspace/ui/components/hairline/button"
+import { HoldToConfirm } from "@workspace/ui/components/hairline/hold-to-confirm"
 
 import { CardLink } from "@/components/shared/nav-links"
 
@@ -113,6 +114,10 @@ export function ActionCard({
   const before = text(preview.before)
   const after = text(preview.after)
   const valueNow = text(preview.value_now_text)
+  // The server's closing words for what cannot be taken back (stop a plan, mark an alert as fine).
+  const note = text(preview.note)
+  // Stopping a plan ends its measuring for good: a hold, never a tap.
+  const hold = action.kind === "stop_plan"
   const until = dayLabel(text(preview.last_day), locale)
   // Older proposals carry no `repeat`: say nothing then, never guess.
   const repeat = typeof preview.repeat === "boolean" ? preview.repeat : null
@@ -210,6 +215,10 @@ export function ActionCard({
         </p>
       )}
 
+      {note ? (
+        <p className="text-xs font-medium text-muted-foreground">{note}</p>
+      ) : null}
+
       {status === "proposed" ? (
         <>
           {action.error === "upstream" ? (
@@ -229,13 +238,34 @@ export function ActionCard({
             >
               {t("cancel")}
             </Button>
-            <Button
-              disabled={!settled || working}
-              loading={working}
-              onClick={() => void run("confirm")}
-            >
-              {t("confirm")}
-            </Button>
+            {hold ? (
+              <HoldToConfirm
+                disabled={!settled || working}
+                onConfirm={async () => {
+                  const refused = await onRun("confirm")
+                  if (refused) {
+                    setProblem(refused)
+                    throw new Error(refused)
+                  }
+                }}
+                icon={<IconPlayerStop aria-hidden className="size-4" />}
+                labels={{
+                  idle: t("hold.idle"),
+                  holding: t("hold.holding"),
+                  pending: t("hold.pending"),
+                  success: t("hold.success"),
+                  error: t("hold.error"),
+                }}
+              />
+            ) : (
+              <Button
+                disabled={!settled || working}
+                loading={working}
+                onClick={() => void run("confirm")}
+              >
+                {t("confirm")}
+              </Button>
+            )}
           </div>
         </>
       ) : null}
