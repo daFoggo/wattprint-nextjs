@@ -23,15 +23,12 @@ const widget = (
   ({
     kind: "plan_progress",
     id: ID,
-    end_on: "2026-12-31",
     days_measured: 3,
     days_left: 13,
     saved_kwh: 4.2,
     saved_vnd: 12000,
-    band_kwh: 2.1,
     verdict: "saving",
     target_kwh: 10.5,
-    target_vnd: 39210,
     ...over,
   }) as Widget
 

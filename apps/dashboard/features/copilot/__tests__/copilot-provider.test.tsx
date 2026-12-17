@@ -3,6 +3,7 @@ import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+vi.mock("@/i18n/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock("next-intl", () => ({ useLocale: () => "en" }))
 vi.mock("../actions", () => ({
   deleteConversationsAction: vi.fn(),

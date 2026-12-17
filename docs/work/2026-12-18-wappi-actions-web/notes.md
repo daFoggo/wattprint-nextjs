@@ -34,3 +34,7 @@ Live, dev server, owner session: 15 reads then, 7 now in one wave (`/homes/curre
 - Cards: `stop_plan` is a hold (`HoldToConfirm`), `alert_feedback` a tap; both show the server's `note` ("This cannot be undone."). `start_plan` keeps Undo while `undo` is set. The `plan_progress` widget links `plan.record{id}`; a confirm result's `follow_up` joins the answer as its own card (`applyActionResult`).
 - Settled actions: `lib/settled-actions.ts` (shared layer, browser-only) carries what a card just did to `WatchList` (new row "Saving", undone/cancelled row removed) and `PlanSettled` (starting / stopping notice). An entry is dropped once the page lists it.
 - Plan page reads (running plan): 11, each once: `/homes/current`, `/insights/plans/current`, `/insights/plans/history` (behind its own Suspense), `/billing/current`, `/billing/forecast`, `/billing/devices/forecast`, `/insights/plans/basis`, `/energy/overview`, `/energy/series` (90 days, after the overview), and one `/energy/devices/{id}` per planned device (a promise the comparison panels await, not the page). No duplicate. Slowest are backend compute (overview 0.4-4 s, basis and forecast about 1 s under load).
+
+## Build tooling in a80bf3c (2026-12-18)
+
+Kept: owner asked for the pnpm 12.29 bump; `next typegen` before tsc fixes a CI-only failure (docs ci-audit.md). `pnpm/action-setup@v6` verified to exist and to read `packageManager`.

@@ -143,23 +143,28 @@ describe("reply widgets", () => {
     const progress = {
       kind: "plan_progress",
       id: "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b",
-      end_on: "2026-12-31",
       days_measured: 3,
       days_left: 13,
       saved_kwh: 4.2,
       saved_vnd: 12000,
-      band_kwh: 2.1,
       verdict: "saving",
       target_kwh: 10.5,
+      // sent by the backend, not read here: dropped
+      end_on: "2026-12-31",
+      band_kwh: 2.1,
       target_vnd: 39210,
       extra: "ignored",
     }
-    const { extra: _extra, ...known } = progress
+    const {
+      extra: _a,
+      end_on: _b,
+      band_kwh: _c,
+      target_vnd: _d,
+      ...known
+    } = progress
     expect(widgetsOf([progress])).toEqual([known])
     expect(widgetsOf([{ ...progress, verdict: "later" }])).toHaveLength(1)
-    expect(
-      widgetsOf([{ ...progress, saved_vnd: null, band_kwh: null }])
-    ).toHaveLength(1)
+    expect(widgetsOf([{ ...progress, saved_vnd: null }])).toHaveLength(1)
   })
 
   it("reads a chart widget", () => {

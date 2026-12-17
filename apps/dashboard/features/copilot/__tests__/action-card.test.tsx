@@ -153,6 +153,18 @@ describe("ActionCard", () => {
     )
   })
 
+  it("says something went wrong when the held stop throws", async () => {
+    setup(
+      make({ kind: "stop_plan", preview: { title: "Stop" } }),
+      true,
+      vi.fn(async () => {
+        throw new Error("network")
+      })
+    )
+    await userEvent.click(screen.getByTestId("hold"))
+    expect((await screen.findByRole("alert")).textContent).toBe("errors.other")
+  })
+
   it("keeps the hold off until the answer is done", () => {
     setup(make({ kind: "stop_plan", preview: { title: "Stop" } }), false)
     expect((screen.getByTestId("hold") as HTMLButtonElement).disabled).toBe(

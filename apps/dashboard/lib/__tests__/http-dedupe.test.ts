@@ -8,6 +8,7 @@ vi.mock("next-intl/server", () => ({ getLocale: async () => "vi" }))
 vi.mock("@/i18n/navigation", () => ({ getPathname: () => "/" }))
 vi.mock("../auth", () => ({ getAuthProvider: async () => ({}) }))
 vi.mock("../dal", () => ({ sessionExpiredPath: async () => "/x" }))
+const cacheArgs = vi.hoisted(() => [] as string[])
 // React.cache only memoizes inside a server render: stand in for one request with a Map.
 vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
@@ -15,6 +16,7 @@ vi.mock("react", async (importOriginal) => ({
     const seen = new Map<string, R>()
     return (...args: A) => {
       const key = JSON.stringify(args)
+      cacheArgs.push(key)
       if (!seen.has(key)) seen.set(key, fn(...args))
       return seen.get(key) as R
     }
@@ -28,7 +30,9 @@ const json = (body: unknown) => new Response(JSON.stringify(body))
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock)
-  fetchMock.mockImplementation(async () => json({ n: fetchMock.mock.calls.length }))
+  fetchMock.mockImplementation(async () =>
+    json({ n: fetchMock.mock.calls.length })
+  )
 })
 afterEach(() => {
   fetchMock.mockReset()
@@ -54,10 +58,22 @@ describe("apiFetch within one request", () => {
 
   it("reads again after a write in the same request, so a refresh sees it", async () => {
     await apiFetch("/insights/watches", { token: "t3" })
-    await apiFetch("/insights/watches", { token: "t3", method: "POST", body: "{}" })
+    await apiFetch("/insights/watches", {
+      token: "t3",
+      method: "POST",
+      body: "{}",
+    })
     fetchMock.mockClear()
     await apiFetch("/insights/watches", { token: "t3" })
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it("never puts a token in a cache key, yet does not hand one token's read to another", async () => {
+    cacheArgs.length = 0
+    const a = await apiFetch("/secret/a", { token: "tok-secret-1" })
+    const b = await apiFetch("/secret/a", { token: "tok-secret-2" })
+    expect(a).not.toEqual(b)
+    expect(cacheArgs.join("|")).not.toContain("tok-secret")
   })
 
   it("never shares a failed read as data", async () => {

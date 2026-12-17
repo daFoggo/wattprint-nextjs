@@ -252,7 +252,12 @@ export function ActionCard({
               <HoldToConfirm
                 disabled={!settled || working}
                 onConfirm={async () => {
-                  const refused = await onRun("confirm")
+                  let refused: string | null
+                  try {
+                    refused = await onRun("confirm")
+                  } catch {
+                    refused = "other"
+                  }
                   if (refused) {
                     setProblem(refused)
                     throw new Error(refused)

@@ -13,6 +13,7 @@ import { useLocale } from "next-intl"
 import { useStore } from "zustand"
 
 import { DASHBOARD_PATH } from "@/config/routes"
+import { useRouter } from "@/i18n/navigation"
 
 import {
   deleteConversationsAction,
@@ -28,7 +29,7 @@ import {
   type CopilotStoreApi,
   type Reaction,
 } from "../store"
-import { settle } from "@/lib/settled-actions"
+import { clearSettled, settle } from "@/lib/settled-actions"
 
 import { actionResultEvent, chatEvents } from "../stream"
 import {
@@ -185,6 +186,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
   const abortRef = useRef<AbortController>(undefined)
   const loadingRef = useRef(false)
   const readsRef = useRef(new Set<AbortController>()) // history and consent reads in flight
+  const router = useRouter()
   const reactTimer = useRef<number>(undefined)
 
   // Another user signed in: the store emptied itself, so what was read for the last one is read again.
@@ -197,6 +199,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
         readsRef.current.clear()
         consentsRef.current = false
         loadingRef.current = false
+        clearSettled() // what one user just did is not the next one's to see
       }),
     [store]
   )
@@ -441,7 +444,9 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
     threadId: string,
     actionId: string
   ): Promise<
-    { kind: "result"; result: ActionResult } | { kind: "refetched" } | null
+    | { kind: "result"; result: ActionResult }
+    | { kind: "refetched"; running: boolean }
+    | null
   > => {
     const ctl = new AbortController()
     readsRef.current.add(ctl)
@@ -472,7 +477,14 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
       )
       if (!refetchCtl.signal.aborted) {
         setThread(threadId, { messages, failed: false })
-        return { kind: "refetched" }
+        const running = messages.some(
+          (m) =>
+            m.role === "assistant" &&
+            m.actions?.some(
+              (a) => a.id === actionId && a.status === "executing"
+            )
+        )
+        return { kind: "refetched", running }
       }
     } catch (error) {
       if (!refetchCtl.signal.aborted) console.error(error)
@@ -514,11 +526,15 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
     if (!out.ok) {
       if (out.code !== "action_running") return out.code
       const waited = await waitActionResult(threadId, actionId)
+      // The other tab's write changed the page behind the chat, which this tab's own action never re-read.
+      if (waited) router.refresh()
       if (waited?.kind === "result") {
         apply(waited.result)
         return null
       }
-      return waited?.kind === "refetched" ? null : "action_running"
+      return waited?.kind === "refetched" && !waited.running
+        ? null
+        : "action_running"
     }
     apply(out.result)
     return null

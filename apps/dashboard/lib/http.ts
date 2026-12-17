@@ -25,11 +25,23 @@ type ApiFetchOptions = Omit<RequestInit, "headers"> & {
 /** Counts the writes of this request: a read made after one is not the read made before it. */
 const writes = cache(() => ({ n: 0 }))
 
-/** One request, one read of a path per token and write count (the same render asks for `/homes/current` more than once). */
-const readOnce = cache(
-  (path: string, token: string | undefined, _writes: number) =>
-    fetchJson<unknown>(path, { token })
+/**
+ * One request, one read of a path per write count (the same render asks for `/homes/current` more than once).
+ * The token is kept in the record and compared, never a cache argument (dashboard-data.md): a read made with another
+ * token is fetched again.
+ */
+const reads = cache(
+  () => new Map<string, { token: string | undefined; read: Promise<unknown> }>()
 )
+
+function readOnce(path: string, token: string | undefined) {
+  const key = `${writes().n}:${path}`
+  const held = reads().get(key)
+  if (held && held.token === token) return held.read
+  const read = fetchJson<unknown>(path, { token })
+  reads().set(key, { token, read })
+  return read
+}
 
 /**
  * Thin fetch wrapper for the backend. Resolves with parsed JSON or throws
@@ -45,7 +57,7 @@ export async function apiFetch<T>(
   if (method !== "GET") {
     writes().n++
   } else if (Object.keys(options).every((k) => k === "token")) {
-    return (await readOnce(path, options.token, writes().n)) as T
+    return (await readOnce(path, options.token)) as T
   }
   return fetchJson<T>(path, options)
 }

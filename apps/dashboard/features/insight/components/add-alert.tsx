@@ -105,7 +105,10 @@ export function AddAlert({
   const data = loaded === "failed" ? null : loaded
   const onOpenChange = (next: boolean) => {
     setOpen(next)
-    if (!next) setPicked(null)
+    if (!next) {
+      setPicked(null)
+      setLoaded((l) => (l === "failed" ? null : l)) // the next open reads again
+    }
   }
   return (
     <>

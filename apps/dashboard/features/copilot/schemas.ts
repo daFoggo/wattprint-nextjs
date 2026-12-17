@@ -125,15 +125,12 @@ const WidgetSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("plan_progress"),
     id: z.string(),
-    end_on: z.string(),
     days_measured: z.number(),
     days_left: z.number(),
     saved_kwh: z.number(),
     saved_vnd: z.number().nullable(),
-    band_kwh: z.number().nullable(),
     verdict: z.string(),
     target_kwh: z.number(),
-    target_vnd: z.number(),
   }),
 ])
 export type Widget = z.infer<typeof WidgetSchema>
