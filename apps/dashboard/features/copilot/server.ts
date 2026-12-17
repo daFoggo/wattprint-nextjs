@@ -121,6 +121,19 @@ export async function postAction(
   )
 }
 
+/** One action's `action_result` SSE stream: waits while `executing`, then sends the final state and closes. */
+export async function streamActionEvents(
+  token: string,
+  id: string,
+  signal?: AbortSignal
+) {
+  return apiResponse(`/copilot/actions/${encodeURIComponent(id)}/events`, {
+    token,
+    headers: { Accept: "text/event-stream" },
+    signal,
+  })
+}
+
 export async function transcribe(
   token: string,
   audio: ArrayBuffer,

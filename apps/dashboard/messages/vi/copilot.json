@@ -282,6 +282,7 @@
   },
   "actions": {
     "now": "Hiện tại:",
+    "suggestedByWappi": "Wappi đề xuất",
     "confirm": "Xác nhận",
     "cancel": "Hủy",
     "undo": "Hoàn tác",
@@ -290,6 +291,8 @@
     "repeats": "Báo lại mỗi lần xảy ra",
     "firesOnce": "Báo một lần rồi dừng",
     "timeLeft": "Xác nhận trong {minutes} phút",
+    "timeLeftHours": "Xác nhận trong {hours} giờ",
+    "expiredHint": "Đề xuất này đã hết hạn.",
     "open": "Mở trong {page}",
     "adjust": "Mở {page} để chỉnh",
     "pages": {

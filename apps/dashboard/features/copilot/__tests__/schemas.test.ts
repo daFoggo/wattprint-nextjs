@@ -309,6 +309,27 @@ describe("reply actions", () => {
     if (e.event !== "done") throw new Error("not done")
     expect(e.data.reply.actions).toEqual([])
   })
+
+  it("keeps system provenance on a proposal and allows absent or null provenance", () => {
+    const e = parse({
+      actions: [
+        {
+          ...action,
+          provenance: { source: "system", alert: ID, future_field: true },
+        },
+        {
+          ...action,
+          id: "7f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b",
+          provenance: null,
+        },
+        { ...action, id: "8f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b" },
+      ],
+    })
+    if (e.event !== "done") throw new Error("not done")
+    expect(e.data.reply.actions[0]?.provenance?.source).toBe("system")
+    expect(e.data.reply.actions[1]?.provenance).toBeNull()
+    expect(e.data.reply.actions[2]?.provenance).toBeUndefined()
+  })
 })
 
 describe("action result", () => {

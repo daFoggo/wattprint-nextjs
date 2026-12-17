@@ -30,11 +30,12 @@ import {
 } from "../store"
 import { settle } from "@/lib/settled-actions"
 
-import { chatEvents } from "../stream"
+import { actionResultEvent, chatEvents } from "../stream"
 import {
   addTurn,
   applyActionResult,
   applyEvent,
+  mergeThreads,
   settledFrom,
   statusOf,
   stopLive,
@@ -224,14 +225,8 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
     readJson<Thread[]>("/api/copilot/conversations", ctl.signal)
       .then((list) => {
         if (ctl.signal.aborted) return
-        // Keep what this session already holds (a conversation open or just asked).
-        setThreads((held) => [
-          ...held.filter((h) => !list.some((l) => l.id === h.id)),
-          ...list.map((l) => ({
-            ...l,
-            messages: held.find((h) => h.id === l.id)?.messages,
-          })),
-        ])
+        // Keep what this session already holds (a conversation open or just asked), newest first.
+        setThreads((held) => mergeThreads(held, list))
         setLoaded(true)
       })
       .catch((error) => {
@@ -421,16 +416,70 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
     [panelOpen]
   )
 
-  const setThread = (threadId: string, patch: Partial<Thread>) =>
-    setThreads((all) =>
-      all.map((th) => (th.id === threadId ? { ...th, ...patch } : th))
-    )
+  const setThread = useCallback(
+    (threadId: string, patch: Partial<Thread>) =>
+      setThreads((all) =>
+        all.some((th) => th.id === threadId)
+          ? all.map((th) => (th.id === threadId ? { ...th, ...patch } : th))
+          : [{ id: threadId, updatedAt: Date.now(), ...patch }, ...all]
+      ),
+    [setThreads]
+  )
 
   /** A history change the backend refused: show its list again rather than one it does not hold. */
   const resync = (error: unknown) => {
     console.error(error)
     loadingRef.current = false
     loadThreads()
+  }
+
+  /**
+   * Waits for an already-running action's `action_result` SSE event; if the stream fails, closes without a
+   * result, or still reports `executing`, falls back to refetching the conversation so the card never spins forever.
+   */
+  const waitActionResult = async (
+    threadId: string,
+    actionId: string
+  ): Promise<
+    { kind: "result"; result: ActionResult } | { kind: "refetched" } | null
+  > => {
+    const ctl = new AbortController()
+    readsRef.current.add(ctl)
+    try {
+      const res = await fetch(
+        `/api/copilot/actions/${encodeURIComponent(actionId)}/events`,
+        { signal: ctl.signal, cache: "no-store", redirect: "manual" }
+      )
+      const isStream = res.headers
+        .get("content-type")
+        ?.startsWith("text/event-stream")
+      if (res.ok && res.body && isStream) {
+        const result = await actionResultEvent(res.body)
+        if (result && result.status !== "executing")
+          return { kind: "result", result }
+      }
+    } catch {
+      if (ctl.signal.aborted) return null
+    } finally {
+      readsRef.current.delete(ctl)
+    }
+    const refetchCtl = new AbortController()
+    readsRef.current.add(refetchCtl)
+    try {
+      const messages = await readJson<Message[]>(
+        `/api/copilot/conversations/${encodeURIComponent(threadId)}`,
+        refetchCtl.signal
+      )
+      if (!refetchCtl.signal.aborted) {
+        setThread(threadId, { messages, failed: false })
+        return { kind: "refetched" }
+      }
+    } catch (error) {
+      if (!refetchCtl.signal.aborted) console.error(error)
+    } finally {
+      readsRef.current.delete(refetchCtl)
+    }
+    return null
   }
 
   const runAction: CopilotState["runAction"] = async (
@@ -440,7 +489,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
   ) => {
     const threadId = activeId
     if (!threadId) return "error"
-    const apply = (r: ActionResult) =>
+    const apply = (r: ActionResult) => {
       setThreads((all) =>
         updateMessage(all, threadId, messageId, (m) =>
           m.role === "assistant"
@@ -451,19 +500,62 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
             : m
         )
       )
+      const card = store
+        .getState()
+        .threads.find((th) => th.id === threadId)
+        ?.messages?.flatMap((m) =>
+          m.role === "assistant" ? (m.actions ?? []) : []
+        )
+        .find((a) => a.id === actionId)
+      const settled = card ? settledFrom(card, r) : null
+      if (settled) settle(settled)
+    }
     const out = await runWappiAction(actionId, verb)
-    if (!out.ok) return out.code
+    if (!out.ok) {
+      if (out.code !== "action_running") return out.code
+      const waited = await waitActionResult(threadId, actionId)
+      if (waited?.kind === "result") {
+        apply(waited.result)
+        return null
+      }
+      return waited?.kind === "refetched" ? null : "action_running"
+    }
     apply(out.result)
-    const card = threads
-      .find((th) => th.id === threadId)
-      ?.messages?.flatMap((m) =>
-        m.role === "assistant" ? (m.actions ?? []) : []
-      )
-      .find((a) => a.id === actionId)
-    const settled = card ? settledFrom(card, out.result) : null
-    if (settled) settle(settled)
     return null
   }
+
+  const select = useCallback(
+    (threadId?: string) => {
+      const current = store.getState()
+      const currentActive = current.threads.find(
+        (th) => th.id === current.activeId
+      )
+      if (statusOf(currentActive) !== "ready") stop()
+      setActiveId(threadId)
+      if (!threadId) return
+      const th = current.threads.find((t) => t.id === threadId)
+      if (!th?.messages) {
+        setThread(threadId, { failed: false })
+        const ctl = new AbortController()
+        readsRef.current.add(ctl)
+        readJson<Message[]>(
+          `/api/copilot/conversations/${encodeURIComponent(threadId)}`,
+          ctl.signal
+        )
+          .then((messages) => {
+            if (!ctl.signal.aborted)
+              setThread(threadId, { messages, failed: false })
+          })
+          .catch((error) => {
+            if (ctl.signal.aborted) return
+            console.error(error)
+            setThread(threadId, { failed: true })
+          })
+          .finally(() => readsRef.current.delete(ctl))
+      }
+    },
+    [setActiveId, setThread, stop, store]
+  )
 
   const value: CopilotState = {
     runAction,
@@ -476,22 +568,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
     stop,
     loadThreads,
     react,
-    select: (threadId) => {
-      if (status !== "ready") stop()
-      setActiveId(threadId)
-      const th = threads.find((t) => t.id === threadId)
-      if (threadId && !th?.messages) {
-        setThread(threadId, { failed: false })
-        readJson<Message[]>(
-          `/api/copilot/conversations/${encodeURIComponent(threadId)}`
-        )
-          .then((messages) => setThread(threadId, { messages, failed: false }))
-          .catch((error) => {
-            console.error(error)
-            setThread(threadId, { failed: true })
-          })
-      }
-    },
+    select,
     rename: (threadId, title) => {
       setThread(threadId, { title })
       updateConversationAction(threadId, { title }).catch(resync)

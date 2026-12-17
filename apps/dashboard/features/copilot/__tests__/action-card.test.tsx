@@ -270,4 +270,31 @@ describe("ActionCard", () => {
       "errors.undo_expired"
     )
   })
+
+  it("shows a suggested-by-Wappi provenance label and hours left for a system proposal", () => {
+    setup(
+      make({
+        provenance: { source: "system", alert: ID },
+        expires_at: Date.now() + 24 * 60 * 60_000,
+      })
+    )
+    expect(screen.getByText("suggestedByWappi")).toBeTruthy()
+    expect(screen.getByText("timeLeftHours")).toBeTruthy()
+    cleanup()
+    setup(make({ provenance: { source: "chat" } }))
+    expect(screen.queryByText("suggestedByWappi")).toBeNull()
+  })
+
+  it("shows clear expired text and disables confirmation when a system proposal expires", () => {
+    setup(
+      make({
+        provenance: { source: "system", alert: ID },
+        expires_at: Date.now() - 1000,
+      })
+    )
+    expect(screen.getByText("suggestedByWappi")).toBeTruthy()
+    expect(screen.getByText("status.expired")).toBeTruthy()
+    expect(screen.getByText("expiredHint")).toBeTruthy()
+    expect(screen.queryByRole("button", { name: "confirm" })).toBeNull()
+  })
 })

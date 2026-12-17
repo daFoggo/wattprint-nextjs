@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { chatEvents } from "../stream"
+import { actionResultEvent, chatEvents } from "../stream"
 
 const body = (...pieces: string[]) =>
   new ReadableStream<Uint8Array>({
@@ -79,5 +79,37 @@ describe("chatEvents", () => {
       "ui_command",
     ])
     expect(events[0]?.data).toMatchObject({ id: ID, status: "proposed" })
+  })
+})
+
+describe("actionResultEvent", () => {
+  it("waits past keep-alive lines and unknown events, and ignores unknown fields", async () => {
+    const result = await actionResultEvent(
+      body(
+        ": waiting\n\n",
+        'event: other\ndata: {"x": 1}\n\n',
+        ": waiting\n\n",
+        `event: action_result\ndata: ${JSON.stringify({
+          id: ID,
+          status: "succeeded",
+          result: { plan_id: ID },
+          resources: ["plan"],
+          message: "ok",
+          future_field: 42,
+        })}\n\n`
+      )
+    )
+    expect(result).toEqual({
+      id: ID,
+      status: "succeeded",
+      result: { plan_id: ID },
+    })
+  })
+
+  it("returns null when the stream ends without a valid action_result", async () => {
+    expect(await actionResultEvent(body(": waiting\n\n"))).toBeNull()
+    expect(
+      await actionResultEvent(body("event: action_result\ndata: bad json\n\n"))
+    ).toBeNull()
   })
 })

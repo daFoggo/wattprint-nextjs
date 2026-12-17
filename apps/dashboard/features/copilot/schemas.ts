@@ -181,6 +181,7 @@ export const ActionSchema = z.object({
   undo: z.record(z.string(), z.unknown()).nullish(),
   target: TargetSchema.nullish(),
   error: z.string().nullish(),
+  provenance: z.record(z.string(), z.unknown()).nullish(),
 })
 export type Action = z.infer<typeof ActionSchema>
 

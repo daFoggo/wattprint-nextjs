@@ -23,6 +23,10 @@ describe("targetPath", () => {
     expect(targetPath({ key: "settings.privacy", params: {} })).toBe(
       "/dashboard/settings/privacy"
     )
+    expect(targetPath({ key: "wappi", params: {} })).toBe("/dashboard/copilot")
+    expect(targetPath({ key: "wappi", params: { conversation_id: ID } })).toBe(
+      `/dashboard/copilot?conversation=${ID}`
+    )
   })
 
   it("falls back where the web has no page of its own", () => {
@@ -59,6 +63,12 @@ describe("targetPath", () => {
     ).toBeNull()
     expect(
       targetPath({ key: "plan.new", params: { add: [ID], id: ID } })
+    ).toBeNull()
+    expect(
+      targetPath({ key: "wappi", params: { conversation_id: "bad" } })
+    ).toBeNull()
+    expect(
+      targetPath({ key: "wappi", params: { conversation_id: ID, extra: 1 } })
     ).toBeNull()
     expect(targetPath(null)).toBeNull()
   })

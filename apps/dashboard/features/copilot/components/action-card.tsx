@@ -122,6 +122,7 @@ export function ActionCard({
   // Older proposals carry no `repeat`: say nothing then, never guess.
   const repeat = typeof preview.repeat === "boolean" ? preview.repeat : null
 
+  const fromSystem = action.provenance?.source === "system"
   // The server flips a late proposal to `expired` on the next confirm; an upstream miss is retried, never expired.
   const lapsed =
     action.status === "proposed" &&
@@ -132,6 +133,7 @@ export function ActionCard({
   const path = targetPath(action.target)
   const page = action.target ? pageOf(action.target.key) : "settings"
   const minutes = Math.max(1, Math.ceil((action.expires_at - now) / 60_000))
+  const hours = Math.ceil(minutes / 60)
 
   const run = async (verb: ActionVerb) => {
     setBusy(true)
@@ -173,6 +175,12 @@ export function ActionCard({
       aria-busy={working}
       className="flex flex-col gap-3 rounded-xl border bg-background p-4"
     >
+      {fromSystem ? (
+        <p className="text-xs font-medium text-muted-foreground">
+          {t("suggestedByWappi")}
+        </p>
+      ) : null}
+
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-medium">{title}</p>
         {status !== "proposed" ? (
@@ -227,7 +235,9 @@ export function ActionCard({
             </p>
           ) : (
             <p className="text-xs text-muted-foreground">
-              {t("timeLeft", { minutes })}
+              {minutes >= 60
+                ? t("timeLeftHours", { hours })
+                : t("timeLeft", { minutes })}
             </p>
           )}
           <div className="flex justify-end gap-1">
@@ -277,7 +287,8 @@ export function ActionCard({
       ) : null}
 
       {status === "expired" ? (
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-muted-foreground">{t("expiredHint")}</p>
           <Button variant="outline" onClick={onAskAgain}>
             {t("askAgain")}
           </Button>

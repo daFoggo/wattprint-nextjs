@@ -282,6 +282,7 @@
   },
   "actions": {
     "now": "Now:",
+    "suggestedByWappi": "Suggested by Wappi",
     "confirm": "Confirm",
     "cancel": "Cancel",
     "undo": "Undo",
@@ -290,6 +291,8 @@
     "repeats": "Alerts again each time it happens",
     "firesOnce": "Alerts once, then stops",
     "timeLeft": "Confirm within {minutes, plural, one {# minute} other {# minutes}}",
+    "timeLeftHours": "Confirm within {hours, plural, one {# hour} other {# hours}}",
+    "expiredHint": "This proposal has expired.",
     "open": "Open in {page}",
     "adjust": "Open {page} to adjust",
     "pages": {

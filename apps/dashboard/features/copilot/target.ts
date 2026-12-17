@@ -2,6 +2,7 @@ import {
   ACCOUNT_SETTINGS_PATH,
   ALERTS_PATH,
   BILL_PATH,
+  COPILOT_PATH,
   DEVICES_PATH,
   NOTIFICATIONS_PATH,
   PLAN_PATH,
@@ -61,6 +62,13 @@ export function targetPath(target: Target | null | undefined): string | null {
       return add.length
         ? `${PLAN_PATH}?${add.map((a) => `add=${a}`).join("&")}`
         : PLAN_PATH
+    }
+    case "wappi": {
+      if (!only("conversation_id")) return null
+      if (params.conversation_id === undefined) return COPILOT_PATH
+      return isId(params.conversation_id)
+        ? `${COPILOT_PATH}?conversation=${params.conversation_id}`
+        : null
     }
     default:
       return names.length === 0 ? (PAGES[key] ?? null) : null

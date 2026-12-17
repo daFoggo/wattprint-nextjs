@@ -1,6 +1,12 @@
 "use client"
 
-import { startTransition, useEffect, useSyncExternalStore } from "react"
+import {
+  startTransition,
+  Suspense,
+  useEffect,
+  useSyncExternalStore,
+} from "react"
+import { useSearchParams } from "next/navigation"
 import { IconArrowsMinimize, IconHistory } from "@tabler/icons-react"
 import { useTranslations } from "next-intl"
 
@@ -19,6 +25,19 @@ import { useCopilot, usePanel } from "./copilot-provider"
 // card is there in the same commit as the navigation (the panel morph needs that).
 const subscribeNever = () => () => {}
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Opens a conversation named by `?conversation=<uuid>` (e.g. a proactive Wappi proposal link). */
+function OpenRequestedConversation() {
+  const searchParams = useSearchParams()
+  const { select } = useCopilot()
+  const requested = searchParams.get("conversation")
+  useEffect(() => {
+    if (requested && UUID.test(requested)) select(requested)
+  }, [requested, select])
+  return null
+}
+
 /** Hairline's ChatHistory over Wappi's threads: grouped by day, searchable, rename, pin, delete with Undo. */
 function History({ onPicked }: { onPicked?: () => void }) {
   const { threads, loaded, loadThreads, active, select, rename, remove, pin } =
@@ -30,8 +49,8 @@ function History({ onPicked }: { onPicked?: () => void }) {
     () => false
   )
   useEffect(() => {
-    if (!loaded) loadThreads()
-  }, [loaded, loadThreads])
+    loadThreads()
+  }, [loadThreads])
   if (!client) return null
   if (loaded === "failed")
     return (
@@ -84,6 +103,9 @@ export function CopilotWorkspace() {
     // One tray for the whole assistant (design system, Surfaces): the history lies on the plate, the conversation is
     // the card on it (border starts at the card; p-2 + rounded-xl keeps the corners concentric with rounded-3xl).
     <div className="flex min-h-0 flex-1 gap-2 rounded-3xl bg-card p-2">
+      <Suspense fallback={null}>
+        <OpenRequestedConversation />
+      </Suspense>
       <aside
         aria-label={t("history")}
         className="no-scrollbar hidden w-72 shrink-0 overflow-y-auto lg:block"

@@ -37,6 +37,26 @@ export const stopLive = (threads: Thread[]): Thread[] =>
       : th
   )
 
+/**
+ * Merges fetched conversation summaries with locally held messages, pinned first then newest first,
+ * so a proactive system conversation created on the backend shows at the top of the list.
+ */
+export function mergeThreads(held: Thread[], list: Thread[]): Thread[] {
+  const byId = new Map(held.map((h) => [h.id, h]))
+  const merged = [
+    ...held.filter((h) => !list.some((l) => l.id === h.id)),
+    ...list.map((l) => ({
+      ...l,
+      messages: byId.get(l.id)?.messages,
+    })),
+  ]
+  return merged.sort(
+    (a, b) =>
+      Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) ||
+      (b.updatedAt ?? 0) - (a.updatedAt ?? 0)
+  )
+}
+
 /** A question and its answer appended to the thread, or to a new one (titled by the question) put first. */
 export function addTurn(
   threads: Thread[],
