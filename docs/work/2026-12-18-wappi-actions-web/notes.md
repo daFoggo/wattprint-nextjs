@@ -13,3 +13,7 @@ Decisions:
 ## Live check (2026-12-18)
 
 Throwaway user, dev stack. Propose, confirm, watch in Alerts, undo all passed in vi/dark and en/light (screenshots in `docs/work/2026-12-17-wappi-actions/screenshots/`). Test user, watches, consent and home membership were deleted afterwards. The undo refresh of the Alerts page lags about 2 s behind the card state.
+
+## Alerts refresh lag (2026-12-18)
+
+Cause: the alerts page read every device's detail (`/energy/devices/{id}`, about 2.5 s each in dev) while rendering, only to feed the Add alert preview. `refresh()` re-renders the page, so every confirm and undo waited for those reads. The preview now reads a device's runs through a server action when it is shown. Measured in dev with a seeded owner account: confirm POST 2.7 s to 2.1 s, undo POST 10 to 14 s to 1.4 s; the page still renders about 1 s after the card (14 backend reads, dev build).

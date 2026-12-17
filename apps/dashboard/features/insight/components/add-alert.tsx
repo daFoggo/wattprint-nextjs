@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, use, useState, useTransition } from "react"
+import { useEffect, useState, useTransition } from "react"
 import {
   IconBolt,
   IconCalendarDollar,
@@ -57,8 +57,6 @@ export type AlertDevice = {
   id: string
   name: string
   type: string
-  /** The longest run of each day this month (minutes), for the run-length preview. */
-  longest: Promise<number[]>
   /** kWh of each of the last 7 days, for how often it ran. */
   week: number[]
 }
@@ -73,9 +71,12 @@ export function AddAlert({
   price,
   save,
   setEvent,
+  readLongest,
 }: {
   sources: AlertSource[]
   devices: AlertDevice[]
+  /** The longest run of each day this month (minutes) of a device, for the run-length preview. */
+  readLongest: (deviceId: string) => Promise<number[]>
   price: number | null
   save: (input: unknown) => Promise<SaveResult>
   setEvent: (
@@ -115,6 +116,7 @@ export function AddAlert({
                 price={price}
                 save={save}
                 setEvent={setEvent}
+                readLongest={readLongest}
                 onBack={() => setPicked(null)}
                 onSaved={() => onOpenChange(false)}
               />
@@ -194,11 +196,13 @@ function Sentence({
   price,
   save,
   setEvent,
+  readLongest,
   onBack,
   onSaved,
 }: {
   template: Template
   devices: AlertDevice[]
+  readLongest: (deviceId: string) => Promise<number[]>
   price: number | null
   save: (input: unknown) => Promise<SaveResult>
   setEvent: (
@@ -317,9 +321,12 @@ function Sentence({
         ) : null}
         <p className="text-sm text-muted-foreground">
           {template.key === "device_run_min" && device ? (
-            <Suspense fallback={<Skeleton width={168} height={16} />}>
-              <RunPreview longest={device.longest} value={value} />
-            </Suspense>
+            <RunPreview
+              key={device.id}
+              deviceId={device.id}
+              read={readLongest}
+              value={value}
+            />
           ) : template.key === "device_on" || template.key === "device_off" ? (
             t("ran", { device: device?.name ?? "", count: ran })
           ) : preview === null ? (
@@ -357,15 +364,30 @@ function Sentence({
   )
 }
 
+/** Reads the device's runs when shown (the key restarts it per device), so the page never waits on them. */
 function RunPreview({
-  longest,
+  deviceId,
+  read,
   value,
 }: {
-  longest: Promise<number[]>
+  deviceId: string
+  read: (deviceId: string) => Promise<number[]>
   value: number
 }) {
   const t = useTranslations("insight.add")
-  const count = previewCount(use(longest), value)
+  const [longest, setLongest] = useState<number[] | null>(null)
+  useEffect(() => {
+    let live = true
+    read(deviceId).then(
+      (runs) => live && setLongest(runs),
+      () => live && setLongest([]) // no preview, not a broken sheet
+    )
+    return () => {
+      live = false
+    }
+  }, [deviceId, read])
+  if (longest === null) return <Skeleton width={168} height={16} />
+  const count = previewCount(longest, value)
   return count === null
     ? t("noPreview")
     : t("preview", { period: t("period.device_run_min"), count })

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it } from "vitest"
 
 import { alertDevices } from "../alert-devices"
 
@@ -10,21 +10,15 @@ const device = (id: string, type: "fridge" | "other") => ({
 })
 
 describe("alertDevices", () => {
-  it("offers nothing and reads nothing for a by-day home", () => {
-    const get = vi.fn()
-    expect(alertDevices([device("a", "fridge")], true, get)).toEqual([])
-    expect(get).not.toHaveBeenCalled()
+  it("offers nothing for a by-day home", () => {
+    expect(alertDevices([device("a", "fridge")], true)).toEqual([])
   })
 
-  it("leaves out unnamed devices and resolves each longest run", async () => {
-    const get = vi.fn(async () => ({ days: [{ longest_min: 7 }] }))
+  it("leaves out unnamed devices and reads nothing while building the list", () => {
     const out = alertDevices(
       [device("a", "fridge"), device("b", "other")],
-      false,
-      get
+      false
     )
-    expect(out.map((d) => d.id)).toEqual(["a"])
-    await expect(out[0]!.longest).resolves.toEqual([7])
-    expect(get).toHaveBeenCalledTimes(1)
+    expect(out).toEqual([{ id: "a", name: "a", type: "fridge", week: [1] }])
   })
 })

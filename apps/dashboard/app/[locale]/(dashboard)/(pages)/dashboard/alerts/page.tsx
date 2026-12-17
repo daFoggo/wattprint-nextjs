@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { useTranslations } from "next-intl"
+import { z } from "zod"
 import { getLocale, getTranslations } from "next-intl/server"
 
 import { Skeleton } from "@workspace/ui/components/hairline/skeleton"
@@ -58,7 +59,15 @@ export async function generateMetadata(): Promise<Metadata> {
 async function readAlertDevices(): Promise<AlertDevice[] | null> {
   const [devices, meter] = await Promise.all([getDevices(), getMeterStatus()])
   if (!devices || !meter) return null
-  return alertDevices(devices, meter.byDay, getDevice)
+  return alertDevices(devices, meter.byDay)
+}
+
+/** One device's longest run of each day this month, read when the add sheet shows its preview. */
+async function readLongest(deviceId: string): Promise<number[]> {
+  "use server"
+  const id = z.uuid().parse(deviceId)
+  const detail = await getDevice(id)
+  return detail?.days.map((day) => day.longest_min) ?? []
 }
 
 /** The add button shares its template sources with the lists below. */
@@ -89,6 +98,7 @@ async function Add() {
       price={price}
       save={saveWatchAction}
       setEvent={setDeviceEventAction}
+      readLongest={readLongest}
     />
   )
 }
