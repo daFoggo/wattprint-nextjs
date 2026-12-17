@@ -22,7 +22,7 @@
 
 Bảng 1.1. Năm vai trò người dùng.
 
-Dashboard có tổng quan, thiết bị, hóa đơn, dự báo, thống kê, cảnh báo, kế hoạch tiết kiệm và cài đặt. Wappi trả lời qua SSE và hỗ trợ giọng nói. Ứng dụng Android dùng cùng API và có đầy đủ chức năng tương ứng. Web nhận email, Android nhận thông báo đẩy qua FCM khi có bất thường, sắp sang bậc giá hoặc có tóm tắt tuần.
+Dashboard có tổng quan, thiết bị, hóa đơn, dự báo, thống kê, cảnh báo, kế hoạch tiết kiệm và cài đặt. Wappi trả lời qua SSE, hỗ trợ giọng nói và đề xuất thẻ hành động có xác nhận, hoàn tác (watch, kế hoạch tiết kiệm, phản hồi cảnh báo, tùy chọn thông báo, lệnh giao diện) cùng đề xuất chủ động khi watch tiền điện nổ. Ứng dụng Android dùng cùng API và có đầy đủ chức năng tương ứng. Web nhận email, Android nhận thông báo đẩy qua FCM cho cảnh báo, bậc giá, tóm tắt tuần, nhắc giữa kỳ kế hoạch và đề xuất Wappi.
 
 ## 1.2 Bản đồ yêu cầu
 

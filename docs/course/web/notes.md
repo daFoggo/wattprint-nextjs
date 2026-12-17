@@ -51,7 +51,7 @@ Chỉ ghi chi tiết **không có** trong [báo cáo](report/) (`report/ch01..ch
 
 ## Đề tự chọn và nộp bài
 
-- Wappi gọi 17 công cụ dữ liệu, có kiểm quyền và đồng ý.
+- Wappi gọi 19 công cụ năng lượng, 2 công cụ dữ liệu và văn bản, cùng 4 công cụ giao diện và thông báo (25 công cụ khi client bật `actions_v1`), có kiểm quyền, đồng ý và luồng đề xuất, xác nhận, hoàn tác hành động.
 - **Còn thiếu:** repo chưa lưu bằng chứng giảng viên duyệt đề tự chọn; video 5–10 phút.
 
 ## Quyết định kiến trúc W1–W11

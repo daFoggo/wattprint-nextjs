@@ -149,7 +149,7 @@ def s04_wappi(d):
                 "của chính nhà đó. Trước khi câu hỏi tới mô hình: kiểm đồng ý, che dữ liệu cá nhân, lọc prompt "
                 "injection và câu hỏi nguy hại.")
     flow = [("Câu hỏi", "chữ · giọng nói", "service"), ("Đồng ý", "chưa thì dừng", "external"),
-            ("Che và lọc", "PII · injection", "service"), ("Agent", "17 công cụ", "focal"),
+            ("Che và lọc", "PII · injection", "service"), ("Agent", "25 công cụ", "focal"),
             ("Dữ liệu nhà", "SQL chỉ đọc · RAG", "service"), ("Trả lời", "SSE · thẻ · biểu đồ", "service")]
     gap = 32
     w = (RIGHT - M - gap * 5) / 6
@@ -159,7 +159,7 @@ def s04_wappi(d):
         if i:
             edge(d, [(x - gap, 300), (x, 300)], color=BRAND)
     cols = [("Ý tưởng", [("Hỏi bằng lời, trả bằng số của nhà", "Câu trả lời kèm thẻ thiết bị, biểu đồ và nguồn."),
-                         ("Từ câu trả lời tới việc làm", "Một bấm tạo kế hoạch tiết kiệm, theo dõi tới cuối kỳ."),
+                         ("Từ câu trả lời tới việc làm", "Đề xuất thẻ xác nhận và hoàn tác cho watch, kế hoạch, cảnh báo và cài đặt."),
                          ("Ở mọi trang", "Panel mở bằng Ctrl+J; chế độ giọng nói nghe liên tục.")]),
             ("Kỹ thuật", [("Agent gọi công cụ", "Mô hình chọn công cụ và diễn đạt; số do code tính, không do mô hình đoán."),
                           ("Text2SQL và RAG", "SQL chỉ đọc trong phạm vi nhà; tra biểu giá, luật bằng từ khóa "
@@ -310,7 +310,7 @@ def s12_architecture(d):
     edge(d, [(668, 488), (668, 392)], dash="dash", label="JWKS · cache 1 giờ")
     boundary(d, 920, 248, 520, 680, "Services · FastAPI", logo="fastapi")
     svcs = [("energy", "điện · hóa đơn · cảnh báo", "service"), ("account", "người dùng · nhà · authz", "service"),
-            ("copilot", "Wappi · 17 công cụ", "service"), ("notification", "Email · Telegram · FCM", "service"),
+            ("copilot", "Wappi · 25 công cụ", "service"), ("notification", "Email · Telegram · FCM", "service"),
             ("text2sql", "nội bộ · SQL chỉ đọc", "muted"), ("nilm", "worker của core", "muted")]
     for i, (n, s, k) in enumerate(svcs):
         node(d, 960, 296 + i * 104, 440, 88, n, s, k)
@@ -895,10 +895,10 @@ def b15_wappi(d):
           notes="Số trong câu trả lời đến từ công cụ đọc dữ liệu của hộ, không phải mô hình tự nhớ.")
     chain(d, 248, [("Kiểm tra", "Đồng ý wappi, 20 câu mỗi phút, che email, CCCD, số thẻ"),
                    ("Chặn lách luật", "Mẫu chặn trước, Llama Guard chấm song song"),
-                   ("Gọi công cụ", "17 công cụ, tối đa 4 vòng, giới hạn trong hộ"),
+                   ("Gọi công cụ", "25 công cụ, tối đa 4 vòng, giới hạn trong hộ"),
                    ("Stream SSE", "meta, step, token rồi done hoặc error")])
     ledger(d, M, 440, [520, 1208], ["Quy tắc", "Cách làm"], [
-        ["Lệnh ghi", "Khóa idempotent {reply_id}:{vòng}:{thứ tự}; thử lại chỉ chạy một lần"],
+        ["Lệnh ghi", "Chạy thử và lưu thẻ đề xuất ở ai.ai_action; xác nhận mới chạy với khóa idempotent, hỗ trợ hoàn tác và SSE action_result"],
         ["Mức chi tiết", "Hộ chọn theo ngày thì công cụ trả detail_note, Wappi nói rõ giới hạn"],
         ["Nhà cung cấp hỏng", "Chuyển sang nhà kế tiếp, nhà hỏng nghỉ 60 giây"],
         ["Một công cụ lỗi", "Vẫn trả lời từ phần còn lại; widget hỏng bị bỏ riêng"],
