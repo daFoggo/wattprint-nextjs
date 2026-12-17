@@ -9,3 +9,7 @@ Decisions:
 - `ui_command`: `fresh` (set only on `done` of a live stream) lets the page open by itself for a lone `navigate` with `auto`, and applies a theme once. `set_language` shows only after `done` and runs only on a tap, through `i18n/switch-locale.ts` (the path `LocaleSwitch` uses, now shared).
 - Added `next-themes` to the dashboard (it was only in `ui-patterns`) to call `useTheme` from the chip.
 - Not exercised in a live browser: the card needs the signed-in app and an LLM proposal that would write a real watch.
+
+## Live check (2026-12-18)
+
+Throwaway user, dev stack. Propose, confirm, watch in Alerts, undo all passed in vi/dark and en/light (screenshots in `docs/work/2026-12-17-wappi-actions/screenshots/`). Test user, watches, consent and home membership were deleted afterwards. The undo refresh of the Alerts page lags about 2 s behind the card state.
