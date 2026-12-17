@@ -3,6 +3,7 @@ import "server-only"
 import { getLocale } from "next-intl/server"
 import { io } from "next/cache"
 import { headers } from "next/headers"
+import { cache } from "react"
 // eslint-disable-next-line no-restricted-imports -- redirects to getPathname({ locale }) or /auth/expired (outside [locale]) (docs/internationalization.md)
 import { redirect } from "next/navigation"
 
@@ -21,15 +22,35 @@ type ApiFetchOptions = Omit<RequestInit, "headers"> & {
   headers?: Record<string, string>
 }
 
+/** Counts the writes of this request: a read made after one is not the read made before it. */
+const writes = cache(() => ({ n: 0 }))
+
+/** One request, one read of a path per token and write count (the same render asks for `/homes/current` more than once). */
+const readOnce = cache(
+  (path: string, token: string | undefined, _writes: number) =>
+    fetchJson<unknown>(path, { token })
+)
+
 /**
  * Thin fetch wrapper for the backend. Resolves with parsed JSON or throws
- * `ApiError`; it never returns fallback data for failures.
+ * `ApiError`; it never returns fallback data for failures. A plain GET is read once per
+ * request (`React.cache`); any other method counts as a write and makes later reads fetch again.
  * Only feature `server.ts` files may import this module.
  */
 export async function apiFetch<T>(
   path: string,
   options: ApiFetchOptions = {}
 ): Promise<T> {
+  const method = (options.method ?? "GET").toUpperCase()
+  if (method !== "GET") {
+    writes().n++
+  } else if (Object.keys(options).every((k) => k === "token")) {
+    return (await readOnce(path, options.token, writes().n)) as T
+  }
+  return fetchJson<T>(path, options)
+}
+
+async function fetchJson<T>(path: string, options: ApiFetchOptions) {
   const res = await apiResponse(path, {
     ...options,
     headers: { Accept: "application/json", ...options.headers },

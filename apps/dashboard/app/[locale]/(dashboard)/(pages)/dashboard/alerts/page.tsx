@@ -70,32 +70,41 @@ async function readLongest(deviceId: string): Promise<number[]> {
   return detail?.days.map((day) => day.longest_min) ?? []
 }
 
-/** The add button shares its template sources with the lists below. */
-async function Add() {
-  if (await isDemoViewer()) return null // a demo home is read-only
-  const [devices, data, power, bill, bills, locale] = await Promise.all([
-    readAlertDevices(),
+/** The template sources and cycle price, read when the add sheet opens (six reads the page never waits on). */
+async function loadSources() {
+  "use server"
+  const [data, power, bill, bills, locale] = await Promise.all([
     getDashboard(),
     getPower(),
     getCurrentBill(),
     getBillHistory(),
     getLocale(),
   ])
-  if (!devices || !data) return null
+  if (!data) throw new Error("no home")
   const price = cyclePrice(bill)
+  return {
+    price,
+    sources: alertSources({
+      days: data.days,
+      bills: bills ?? [],
+      power: power?.ranges.week ?? [],
+      price,
+      locale,
+      billNow: bill?.amount_total ?? null,
+      powerNow: data.live,
+    }).filter((s) => !(data.byDay && s.key === "power")),
+  }
+}
+
+/** The add button: only the devices are read with the page. */
+async function Add() {
+  if (await isDemoViewer()) return null // a demo home is read-only
+  const devices = await readAlertDevices()
+  if (!devices) return null
   return (
     <AddAlert
-      sources={alertSources({
-        days: data.days,
-        bills: bills ?? [],
-        power: power?.ranges.week ?? [],
-        price,
-        locale,
-        billNow: bill?.amount_total ?? null,
-        powerNow: data.live,
-      }).filter((s) => !(data.byDay && s.key === "power"))}
+      loadSources={loadSources}
       devices={devices}
-      price={price}
       save={saveWatchAction}
       setEvent={setDeviceEventAction}
       readLongest={readLongest}

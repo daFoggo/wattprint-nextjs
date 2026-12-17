@@ -177,6 +177,7 @@
     "anomalies": "Bất thường gần đây của thiết bị này"
   },
   "add": {
+    "loadFailed": "Chưa tải được các lựa chọn. Thử lại sau ít phút.",
     "button": "Thêm cảnh báo",
     "title": "Thêm cảnh báo",
     "pick": "Bạn muốn được báo khi nào?",

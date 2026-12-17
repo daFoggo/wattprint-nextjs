@@ -66,18 +66,17 @@ export type AlertDevice = {
  * about, step 2 reads it back as one sentence whose parts change in place, with how often it would have fired.
  */
 export function AddAlert({
-  sources,
+  loadSources,
   devices,
-  price,
   save,
   setEvent,
   readLongest,
 }: {
-  sources: AlertSource[]
+  /** The template sources and the cycle price, read when the sheet opens so the page never waits on them. */
+  loadSources: () => Promise<{ sources: AlertSource[]; price: number | null }>
   devices: AlertDevice[]
   /** The longest run of each day this month (minutes) of a device, for the run-length preview. */
   readLongest: (deviceId: string) => Promise<number[]>
-  price: number | null
   save: (input: unknown) => Promise<SaveResult>
   setEvent: (
     deviceId: string,
@@ -89,7 +88,21 @@ export function AddAlert({
   const t = useTranslations("insight.add")
   const [open, setOpen] = useState(false)
   const [picked, setPicked] = useState<Template | null>(null)
-  const templates = templatesFor(sources, devices.length > 0)
+  const [loaded, setLoaded] = useState<
+    { sources: AlertSource[]; price: number | null } | "failed" | null
+  >(null)
+  useEffect(() => {
+    if (!open || loaded !== null) return
+    let live = true
+    loadSources().then(
+      (data) => live && setLoaded(data),
+      () => live && setLoaded("failed")
+    )
+    return () => {
+      live = false
+    }
+  }, [open, loaded, loadSources])
+  const data = loaded === "failed" ? null : loaded
   const onOpenChange = (next: boolean) => {
     setOpen(next)
     if (!next) setPicked(null)
@@ -108,12 +121,16 @@ export function AddAlert({
             </SheetTitle>
           </DetailSheetHeader>
           <div className="flex flex-col gap-6 overflow-y-auto p-4 md:p-6">
-            {picked ? (
+            {loaded === "failed" ? (
+              <Alert tone="danger" title={t("loadFailed")} />
+            ) : data === null ? (
+              <Skeleton shape="block" width={320} height={160} />
+            ) : picked ? (
               <Sentence
                 key={picked.key}
                 template={picked}
                 devices={devices}
-                price={price}
+                price={data.price}
                 save={save}
                 setEvent={setEvent}
                 readLongest={readLongest}
@@ -121,7 +138,10 @@ export function AddAlert({
                 onSaved={() => onOpenChange(false)}
               />
             ) : (
-              <Pick templates={templates} onPick={setPicked} />
+              <Pick
+                templates={templatesFor(data.sources, devices.length > 0)}
+                onPick={setPicked}
+              />
             )}
           </div>
         </DetailSheetContent>

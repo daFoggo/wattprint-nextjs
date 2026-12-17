@@ -177,6 +177,7 @@
     "anomalies": "What this device did unusually"
   },
   "add": {
+    "loadFailed": "Could not load the options. Try again in a moment.",
     "button": "Add alert",
     "title": "Add alert",
     "pick": "What do you want to know about?",

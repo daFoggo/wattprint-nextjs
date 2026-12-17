@@ -17,3 +17,14 @@ Throwaway user, dev stack. Propose, confirm, watch in Alerts, undo all passed in
 ## Alerts refresh lag (2026-12-18)
 
 Cause: the alerts page read every device's detail (`/energy/devices/{id}`, about 2.5 s each in dev) while rendering, only to feed the Add alert preview. `refresh()` re-renders the page, so every confirm and undo waited for those reads. The preview now reads a device's runs through a server action when it is shown. Measured in dev with a seeded owner account: confirm POST 2.7 s to 2.1 s, undo POST 10 to 14 s to 1.4 s; the page still renders about 1 s after the card (14 backend reads, dev build).
+
+## Alerts render: 15 backend reads to 7 (2026-12-18)
+
+Cause: `apiFetch` read the same path again for each caller (`/homes/current` twice), and the add-alert button read 6 more (`/billing/history`, 5 `/energy/series`, `/expected`) on every render, though they only fill a sheet.
+
+| Fix | Where | Test (seen failing first) |
+|---|---|---|
+| A plain GET is read once per request (`React.cache`, new write invalidates) | `lib/http.ts` | `lib/__tests__/http-dedupe.test.ts` |
+| Sheet sources and price load when it opens (server action) | `alerts/page.tsx`, `add-alert.tsx` | `features/insight/__tests__/add-alert-load.test.tsx` |
+
+Live, dev server, owner session: 15 reads then, 7 now in one wave (`/homes/current`, `/users/me/preferences`, `/insights/watches`, `/insights/alerts`, `/billing/current`, `/energy/devices`, `/energy/overview`). Confirm and undo each re-render with the same 7. Per-user data stays fresh and is not tagged (docs/data-fetching.md §5.2); the write's `refresh()` is the invalidation. Not done: an optimistic row (needs a cross-feature store), the Plan page audit.
