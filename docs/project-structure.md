@@ -24,11 +24,11 @@ next-mono-base/
 │   ├── dashboard/                          # The dashboard: auth, the app shell, everything signed-in
 │   │   ├── app/                            # Routing & composition only
 │   │   │   ├── [locale]/                   # layout.tsx (root HTML), error, forbidden, not-found, [...rest]
-│   │   │   │   ├── (auth)/sign-in/         # Route group: sign-in
+│   │   │   │   ├── (auth)/                 # Route group: sign-in, forgot-password
 │   │   │   │   └── (dashboard)/            # Authenticated shell (sidebar, Wappi panel)
 │   │   │   │       ├── (pages)/dashboard/  # Main column with the breadcrumb
 │   │   │   │       └── (chat)/dashboard/copilot/  # Wappi's full-height page
-│   │   │   ├── api/copilot/                # Route Handlers: chat, consents, conversations, voice
+│   │   │   ├── api/copilot/                # Route Handlers: actions/[id]/events, chat, consents, conversations, voice
 │   │   │   ├── auth/                       # callback, expired
 │   │   │   ├── global-error.tsx            # Root layout fatal error boundary
 │   │   │   └── robots.ts
@@ -36,7 +36,7 @@ next-mono-base/
 │   │   ├── components/
 │   │   │   ├── layout/                     # sidebar/, header/, column-header, page-head
 │   │   │   └── shared/                     # Presentational pieces used by several features
-│   │   ├── lib/                            # action-result, auth, dal, env, env.public, errors, http, time, url, use-landing-href, zod-config
+│   │   ├── lib/                            # action-result, auth, dal, env, env.public, errors, http, price, settled-actions, time, url, use-landing-href, zod-config
 │   │   ├── config/                         # Navigation, routes, auth
 │   │   ├── hooks/                          # Client-only hooks: use-media-query and the typed generics use-virtual-rows (Wappi thread) and use-debounced-value (members search)
 │   │   ├── i18n/, messages/                # next-intl
@@ -212,7 +212,7 @@ UI components consume this interface via `use(Context)`. This allows swapping th
 ### Client State Rules
 - **URL First**: Filter state, search queries, pagination, and active tabs live in URL `searchParams`. Do not duplicate URL state into React state or client stores.
 - **Component State**: Transient UI state (menu open/close, active hover, input focus) lives in standard React `useState`.
-- **Global client store**: one, for Wappi (`features/copilot/store.ts`, Zustand store factory; see [client-state.md](client-state.md)). Everything else lives in the URL, cookies, Context or the component tree. Add a store only when client-only state cannot be represented there, and write its doc with it.
+- **Global client store**: one, for Wappi (`features/copilot/store.ts`, Zustand store factory; see [client-state.md](client-state.md)). For cross-feature optimistic feedback after a Wappi action settles, `lib/settled-actions.ts` exposes a small browser-only `useSyncExternalStore` bridge (empty server snapshot, cleared on user change) that `WatchList` and `PlanSettled` read until the refreshed page lists the change. Everything else lives in the URL, cookies, Context or the component tree. Add a store only when client-only state cannot be represented there, and write its doc with it.
 
 ---
 

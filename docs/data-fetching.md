@@ -111,8 +111,9 @@ it guards. The timezone is not one of them: the app shows Vietnam time only (`VN
 early, then call it again where it renders; the second call reuses the first because the read is deduplicated.
 
 Device reads start alongside billing. Only the display of monetary amounts needs the current bill. Statistics streams
-forecast marks separately from room costs. Alert run-length previews and running-plan device comparisons read the
-device detail promises where they render.
+forecast marks separately from room costs. Running-plan device comparisons read the device detail promises where they
+render. On the alerts page, the add-alert sheet loads its template sources, cycle price (`loadSources`), and per-device
+run-length previews (`readLongest`) on open through Server Actions instead of during every page render.
 
 Overview keeps alerts first in the mobile reading order so the device mix can render without waiting for their status.
 Settings waits for the current home and then starts the province list and household in separate boundaries. The home
@@ -121,6 +122,9 @@ read supplies the role and keeps the cached province request out of the build, w
 ### 4.3 Deduplicating within a request
 
 - `fetch` `GET` calls with the same URL and options are memoized for one render pass (not in Route Handlers).
+- `apiFetch` (`lib/http.ts`) deduplicates plain `GET` requests once per request with `React.cache`, keyed on write count
+  and path. The bearer token sits inside the per-request record and is compared, never passed as a cache key, so a
+  different token fetches again. Any non-`GET` call increments the write count so later reads in that request refetch.
 - Other reads: wrap in `React.cache`. Scope is one request; nothing is shared across requests.
 - The DAL's `getSession` uses `"use cache: private"` for the session-aware shell. `verifySession` and
   `requirePermission` share the session and permission checks within the React render.
@@ -351,7 +355,7 @@ components** with background revalidation (polling, focus or reconnect refetch, 
 
 `app/**/route.ts` are public HTTP endpoints: authenticate, validate, rate-limit, and never forward incoming headers to the
 response. Use them for webhooks (`revalidateTag(tag, "max")` or `{ expire: 0 }`), OAuth callbacks and non-UI responses, not
-for standard page UI reads (Server Components call `queries.ts` directly). The explicit exception is Wappi (`/api/copilot/*`), which reads on demand when the user opens the chat panel (see `docs/performance-optimization.md` §1.1) and calls `connection()` so each request runs dynamically with the caller's session. With Cache Components a `GET` handler prerenders
+for standard page UI reads (Server Components call `queries.ts` directly). The explicit exception is Wappi (`/api/copilot/*`), which reads on demand when the user opens the chat panel (see `docs/performance-optimization.md` §1.1), streams chat answers (`POST /api/copilot/chat`, declaring `capabilities: ["actions_v1"]`), and streams in-flight action settlement (`GET /api/copilot/actions/[id]/events`, returning `action_result` SSE after a `409 action_running` response). Each handler calls `connection()` and authorizes with `requireApiPermission` so requests run dynamically with the caller's session. With Cache Components a `GET` handler prerenders
 like a page unless it reads the request, uncached data, `connection()`, or `Math.random()`; `"use cache"` must go on a helper.
 
 `proxy.ts` also runs on `/api/` so that a handler reading the session gets the same token refresh as page requests (it skips

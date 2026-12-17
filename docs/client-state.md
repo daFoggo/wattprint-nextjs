@@ -191,6 +191,11 @@ The maintainers' discussion (`pmndrs/zustand#2740`, which the guide's banner lin
 isolate a store to a page or route. This repository keeps the provider pattern because it accepts server or request values as
 `initState`, can be keyed or reset, and cannot leak between requests.
 
+One small cross-feature exception exists in `lib/settled-actions.ts`: a browser-only `useSyncExternalStore` bridge that
+carries a settled Wappi action from the chat card to `WatchList` and `PlanSettled` until the refreshed page lists it.
+It is written only in the browser, returns an empty server snapshot so requests never share it, and is cleared by
+`CopilotProvider` (`clearSettled()`) when another user signs in.
+
 ### 5.2 Server Components cannot use the hook
 
 Calling the hook from a Server Component fails: `Attempted to call useXStore() from the server but useXStore is on the client`.
@@ -227,7 +232,7 @@ export function ResetOnPush({ children }: { children: React.ReactNode }) {
 State also survives authentication changes. For logout use a full reload (`window.location.href`) or key the subtree by user id
 (`<Provider key={userId}>`). A store that holds user-scoped data must be keyed by user id, and a persisted store's `name`
 should include it. Where the layout cannot await the session (so no `key`), the store may expose `adoptUser(userId)`, which
-empties it when another user signs in; the provider must also abort requests in flight for the old user. Hidden routes stay in the DOM with `display: none`, so end-to-end selectors must be visibility-aware.
+empties it when another user signs in; the provider must also abort requests in flight for the old user and call `clearSettled()` for `lib/settled-actions.ts`. Hidden routes stay in the DOM with `display: none`, so end-to-end selectors must be visibility-aware.
 
 ### 5.4 Hydration
 

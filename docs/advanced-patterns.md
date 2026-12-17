@@ -136,6 +136,10 @@ When a real-time event arrives on the client (via SSE), instead of keeping paral
 2. Next.js re-executes the route's Server Components in the background.
 3. React reconciles and updates the DOM in-place without losing client state (form inputs, focus, scroll position).
 
+In `apps/dashboard`, two Route Handlers use this SSE pattern with `await connection()` and `requireApiPermission("account:view")`:
+- `POST /api/copilot/chat` streams Wappi's answer, including optional `action_proposal` and `ui_command` events (unknown or unreadable optional events are skipped so they never break the answer).
+- `GET /api/copilot/actions/[id]/events` proxies one action's `action_result` stream after a `409 action_running` response. `CopilotProvider` reads the first valid `action_result` via `actionResultEvent` (`features/copilot/stream.ts`), applies it to the card, and calls `router.refresh()` so the alerts or plan page updates.
+
 ---
 
 ## 4. Observability, Background Tasks & Error Telemetry
