@@ -85,6 +85,18 @@ describe("ActionCard", () => {
     expect(screen.queryByText(/^until/)).toBeNull()
   })
 
+  it("says whether a watch repeats, and stays quiet for a proposal without the field", () => {
+    setup(make({ preview: { title: "Alert", after: "Bill > 5", repeat: true } }))
+    expect(screen.getByText("repeats")).toBeTruthy()
+    cleanup()
+    setup(make({ preview: { title: "Alert", after: "Bill > 5", repeat: false } }))
+    expect(screen.getByText("firesOnce")).toBeTruthy()
+    cleanup()
+    setup(make({ preview: { title: "Alert", after: "Bill > 5" } }))
+    expect(screen.queryByText("repeats")).toBeNull()
+    expect(screen.queryByText("firesOnce")).toBeNull()
+  })
+
   it("confirms and cancels through onRun", async () => {
     const { run } = setup(make())
     await userEvent.click(screen.getByRole("button", { name: "confirm" }))

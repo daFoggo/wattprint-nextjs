@@ -274,6 +274,8 @@
     "undo": "Undo",
     "askAgain": "Ask again",
     "until": "Watches until {date}",
+    "repeats": "Alerts again each time it happens",
+    "firesOnce": "Alerts once, then stops",
     "timeLeft": "Confirm within {minutes, plural, one {# minute} other {# minutes}}",
     "open": "Open in {page}",
     "adjust": "Open {page} to adjust",

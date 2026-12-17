@@ -274,6 +274,8 @@
     "undo": "Hoàn tác",
     "askAgain": "Hỏi lại",
     "until": "Theo dõi đến {date}",
+    "repeats": "Báo lại mỗi lần xảy ra",
+    "firesOnce": "Báo một lần rồi dừng",
     "timeLeft": "Xác nhận trong {minutes} phút",
     "open": "Mở trong {page}",
     "adjust": "Mở {page} để chỉnh",

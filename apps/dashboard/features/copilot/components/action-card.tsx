@@ -114,6 +114,8 @@ export function ActionCard({
   const after = text(preview.after)
   const valueNow = text(preview.value_now_text)
   const until = dayLabel(text(preview.last_day), locale)
+  // Older proposals carry no `repeat`: say nothing then, never guess.
+  const repeat = typeof preview.repeat === "boolean" ? preview.repeat : null
 
   // The server flips a late proposal to `expired` on the next confirm; an upstream miss is retried, never expired.
   const lapsed =
@@ -201,6 +203,12 @@ export function ActionCard({
           {t("until", { date: until })}
         </p>
       ) : null}
+
+      {repeat === null ? null : (
+        <p className="text-xs text-muted-foreground">
+          {t(repeat ? "repeats" : "firesOnce")}
+        </p>
+      )}
 
       {status === "proposed" ? (
         <>
