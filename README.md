@@ -44,7 +44,7 @@ Backend dùng FastAPI, Envoy 1.34.1, RabbitMQ 4, PostgreSQL 18, TimescaleDB 2.31
 
 ### Yêu cầu
 
-- Node.js 22 (`.nvmrc`) và pnpm 11.25 (`corepack enable`; `packageManager` trong `package.json`).
+- Node.js 22 (`.nvmrc`) và pnpm 12.29 (`corepack enable`; `packageManager` trong `package.json`).
 - Backend đang chạy: `docker compose up -d` trong `wattprint-fastapi` (API `:21093`, Keycloak `:21095`).
 - Java 21 và Maven, chỉ khi build lại giao diện Keycloak (`pnpm --filter keycloak-theme build:jar`).
 
