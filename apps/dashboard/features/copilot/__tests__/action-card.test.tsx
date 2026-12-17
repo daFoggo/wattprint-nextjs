@@ -94,6 +94,20 @@ describe("ActionCard", () => {
     expect((confirm as HTMLButtonElement).disabled).toBe(true)
   })
 
+  it("keeps Cancel and the stop hold off too until the answer is done", () => {
+    // The backend answers 404 action_not_found until the row is committed, just before `done`.
+    setup(make(), false)
+    expect(
+      (screen.getByRole("button", { name: "cancel" }) as HTMLButtonElement)
+        .disabled
+    ).toBe(true)
+    cleanup()
+    setup(make({ kind: "stop_plan" }), false)
+    expect((screen.getByTestId("hold") as HTMLButtonElement).disabled).toBe(
+      true
+    )
+  })
+
   it("says until when a watch runs, from the server's last day", () => {
     setup(
       make({
