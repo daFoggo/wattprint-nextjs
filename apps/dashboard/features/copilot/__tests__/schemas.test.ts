@@ -83,7 +83,13 @@ const stored = [
   },
   { kind: "peers", you: 9.1, median: 7.4, days: 30, homes: 12 },
   { kind: "standby", watts: [80, 82], kwh: 59, vnd: 180000 },
-  { kind: "links", links: [{ key: "bill", href: "/dashboard/bill" }] },
+  {
+    kind: "links",
+    links: [
+      { key: "bill", href: "/dashboard/bill" },
+      { key: "alerts", href: "/dashboard/alerts" },
+    ],
+  },
 ]
 const chart = {
   kind: "chart",

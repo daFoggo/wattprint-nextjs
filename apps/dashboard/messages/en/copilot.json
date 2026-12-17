@@ -120,7 +120,8 @@
       "devices": "See each device",
       "bill": "See the bill",
       "statistics": "See statistics",
-      "settings": "Edit home details"
+      "settings": "Edit home details",
+      "alerts": "See alerts"
     },
     "chart": {
       "untitled": "Query result",

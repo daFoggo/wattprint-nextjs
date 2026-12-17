@@ -120,7 +120,8 @@
       "devices": "Xem từng thiết bị",
       "bill": "Xem hóa đơn",
       "statistics": "Xem thống kê",
-      "settings": "Sửa thông tin nhà"
+      "settings": "Sửa thông tin nhà",
+      "alerts": "Xem cảnh báo"
     },
     "chart": {
       "untitled": "Kết quả truy vấn",

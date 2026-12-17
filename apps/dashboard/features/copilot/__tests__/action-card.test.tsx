@@ -115,8 +115,8 @@ describe("ActionCard", () => {
     expect(screen.queryByRole("button", { name: "confirm" })).toBeNull()
   })
 
-  it("lets a call that did not reach the service be confirmed again", () => {
-    setup(make({ error: "upstream" }))
+  it("lets a call that did not reach the service be confirmed again, even past its time", () => {
+    setup(make({ error: "upstream", expires_at: Date.now() - 1000 }))
     expect(screen.getByText("errors.upstream")).toBeTruthy()
     expect(
       (screen.getByRole("button", { name: "confirm" }) as HTMLButtonElement)

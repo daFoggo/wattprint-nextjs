@@ -67,6 +67,12 @@ describe("UiCommands", () => {
     expect(push).not.toHaveBeenCalled()
   })
 
+  it("does not open a page by itself unless the backend said auto", () => {
+    render(<UiCommands commands={[nav(false)]} settled fresh />)
+    expect(screen.getByRole("link")).toBeTruthy()
+    expect(push).not.toHaveBeenCalled()
+  })
+
   it("ignores a navigate whose target is not in the allowlist", () => {
     const bad = cmd({
       kind: "navigate",

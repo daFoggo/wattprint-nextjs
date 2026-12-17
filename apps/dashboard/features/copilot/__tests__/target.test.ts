@@ -51,6 +51,15 @@ describe("targetPath", () => {
     expect(targetPath({ key: "alerts", params: { watch: "x" } })).toBeNull()
     expect(targetPath({ key: "plan.new", params: { add: ["x"] } })).toBeNull()
     expect(targetPath({ key: "devices", params: { id: ID } })).toBeNull()
+    expect(
+      targetPath({ key: "alerts", params: { watch: ID, id: ID } })
+    ).toBeNull()
+    expect(
+      targetPath({ key: "device", params: { id: ID, watch: ID } })
+    ).toBeNull()
+    expect(
+      targetPath({ key: "plan.new", params: { add: [ID], id: ID } })
+    ).toBeNull()
     expect(targetPath(null)).toBeNull()
   })
 })
