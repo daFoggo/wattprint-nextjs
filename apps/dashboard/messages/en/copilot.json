@@ -273,6 +273,7 @@
     "cancel": "Cancel",
     "undo": "Undo",
     "askAgain": "Ask again",
+    "until": "Watches until {date}",
     "timeLeft": "Confirm within {minutes, plural, one {# minute} other {# minutes}}",
     "open": "Open in {page}",
     "adjust": "Open {page} to adjust",

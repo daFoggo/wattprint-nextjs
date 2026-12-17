@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("next-intl", () => ({
-  useTranslations: () => (key: string) => key,
+  useTranslations: () => (key: string, values?: { date?: string }) =>
+    values?.date ? `${key} ${values.date}` : key,
   useLocale: () => "en",
 }))
 vi.mock("@/i18n/navigation", () => ({
@@ -70,6 +71,18 @@ describe("ActionCard", () => {
     expect(screen.getByText("1.2 million")).toBeTruthy()
     const confirm = screen.getByRole("button", { name: "confirm" })
     expect((confirm as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it("says until when a watch runs, from the server's last day", () => {
+    setup(
+      make({
+        preview: { title: "Alert", after: "Bill > 5", last_day: "2027-12-18" },
+      })
+    )
+    expect(screen.getByText("until Dec 18, 2027")).toBeTruthy()
+    cleanup()
+    setup(make({ preview: { title: "Alert", after: "Bill > 5" } }))
+    expect(screen.queryByText(/^until/)).toBeNull()
   })
 
   it("confirms and cancels through onRun", async () => {

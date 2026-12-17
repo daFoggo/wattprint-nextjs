@@ -365,7 +365,7 @@ function Sentence({
 }
 
 /** Reads the device's runs when shown (the key restarts it per device), so the page never waits on them. */
-function RunPreview({
+export function RunPreview({
   deviceId,
   read,
   value,

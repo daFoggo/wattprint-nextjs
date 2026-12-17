@@ -273,6 +273,7 @@
     "cancel": "Hủy",
     "undo": "Hoàn tác",
     "askAgain": "Hỏi lại",
+    "until": "Theo dõi đến {date}",
     "timeLeft": "Xác nhận trong {minutes} phút",
     "open": "Mở trong {page}",
     "adjust": "Mở {page} để chỉnh",

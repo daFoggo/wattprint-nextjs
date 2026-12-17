@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { IconArrowRight } from "@tabler/icons-react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 
 import { Badge, type BadgeTone } from "@workspace/ui/components/hairline/badge"
 import { Button } from "@workspace/ui/components/hairline/button"
@@ -64,6 +64,18 @@ const pageOf = (key: string) => {
 
 const text = (v: unknown) => (typeof v === "string" ? v : undefined)
 
+/** The server's `last_day` (YYYY-MM-DD, the home's calendar day) as a date in the reader's language. */
+const dayLabel = (day: string | undefined, locale: string) => {
+  const [y, m, d] = (day ?? "").split("-").map(Number)
+  if (!y || !m || !d) return undefined
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(Date.UTC(y, m - 1, d))
+}
+
 /** Re-reads the clock on an interval, so the time left and an expiry show without a user action. */
 function useNow(every = 15_000) {
   const [now, setNow] = useState(Date.now)
@@ -92,6 +104,7 @@ export function ActionCard({
   onAskAgain: () => void
 }) {
   const t = useTranslations("copilot.actions")
+  const locale = useLocale()
   const now = useNow()
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string>()
@@ -100,6 +113,7 @@ export function ActionCard({
   const before = text(preview.before)
   const after = text(preview.after)
   const valueNow = text(preview.value_now_text)
+  const until = dayLabel(text(preview.last_day), locale)
 
   // The server flips a late proposal to `expired` on the next confirm; an upstream miss is retried, never expired.
   const lapsed =
@@ -179,6 +193,12 @@ export function ActionCard({
       {valueNow ? (
         <p className="text-xs text-muted-foreground">
           {t("now")} <span className="tabular-nums">{valueNow}</span>
+        </p>
+      ) : null}
+
+      {until ? (
+        <p className="text-xs text-muted-foreground">
+          {t("until", { date: until })}
         </p>
       ) : null}
 
