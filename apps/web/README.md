@@ -17,6 +17,6 @@ pnpm --filter web dev
 
 ## Multi-zone
 
-`next.config.ts` chuyển `sign-in`, `dashboard`, `auth` và `/dashboard-static/*` sang `DASHBOARD_ORIGIN`, nên dưới một tên miền người dùng thấy cả trang giới thiệu lẫn dashboard.
+`next.config.ts` chuyển `sign-in`, `forgot-password`, `dashboard`, `auth`, `/api/copilot/*` và `/dashboard-static/*` sang `DASHBOARD_ORIGIN`, nên dưới một tên miền người dùng thấy cả trang giới thiệu lẫn dashboard.
 
 Route: `app/[locale]/page.tsx` (trang chủ), `privacy`, `terms`. Lệnh: `pnpm --filter web build`, `typecheck`, `test`.

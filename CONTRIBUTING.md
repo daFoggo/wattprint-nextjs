@@ -23,6 +23,6 @@
 - Unit tests use Vitest (`pnpm test`, or `pnpm turbo run test --filter=@workspace/ui`).
 - E2E specs (Playwright, `apps/dashboard/e2e`) run with `pnpm --filter dashboard test:e2e` against a running app (`BASE_URL`). The instant navigation gate (`docs/advanced-patterns.md` §1) has no spec in the repo at the moment.
 - Commit messages follow Conventional Commits, enforced by commitlint via a husky `commit-msg` hook.
-- CI runs `lint typecheck test build` with `--affected` on a full-history checkout.
+- CI (`.github/workflows/ci.yml`) checks skill parity (`diff`), routing parity (`cmp`), then runs `pnpm turbo run lint typecheck test --affected` and `pnpm turbo run build --affected` in separate steps on a full-history checkout. `typecheck` in `apps/dashboard` and `apps/web` runs `next typegen && tsc --noEmit`.
   `next build` needs `KEYCLOAK_CLIENT_SECRET` to exist; CI sets a placeholder (`ci.yml`).
 - Only pnpm is allowed (`only-allow` in `preinstall`).

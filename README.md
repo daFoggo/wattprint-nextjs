@@ -16,7 +16,7 @@ Dashboard và trang giới thiệu của WattPrint: Next.js 16 và React 19 tron
 | Thư mục | Là gì | Cổng dev / prod |
 |---|---|---|
 | [`apps/dashboard`](apps/dashboard) | Đăng nhập và dashboard (tổng quan, thống kê, thiết bị, cảnh báo, kế hoạch, hóa đơn, cài đặt, Wappi) | 11092 / 11082 |
-| [`apps/web`](apps/web) | Trang giới thiệu công khai; chuyển tiếp `sign-in`, `dashboard`, `auth` sang dashboard (multi-zone) | 11091 / 11081 |
+| [`apps/web`](apps/web) | Trang giới thiệu công khai. Chuyển tiếp `sign-in`, `forgot-password`, `dashboard`, `auth`, `/api/copilot/*` và `/dashboard-static/*` sang dashboard (multi-zone) | 11091 / 11081 |
 | [`apps/keycloak-theme`](apps/keycloak-theme) | Giao diện đăng nhập, đăng ký và xử lý liên kết đặt lại mật khẩu của Keycloak 26.4.7. Build thành file jar | 11098 (xem trước) |
 | [`wattprint-expo`](https://github.com/daFoggo/wattprint-expo) | Android với Expo SDK 58, React Native 0.88.2, React 19.3, Hermes, Expo Router, TanStack Query, Zod, Zustand và MMKV | API production |
 | [`packages/auth`](packages/auth) | `@workspace/auth`: Keycloak OIDC, cookie phiên, kiểm tra JWT; chỉ dashboard import | |
@@ -35,7 +35,7 @@ Backend dùng FastAPI, Envoy 1.34.1, RabbitMQ 4, PostgreSQL 18, TimescaleDB 2.31
 ![Đăng nhập PKCE: dashboard chuyển trình duyệt sang Keycloak, đổi code lấy token, lưu cookie httpOnly rồi gọi API bằng Bearer token](docs/diagrams/web-sign-in.svg)
 
 - Chỉ hỗ trợ `AUTH_PROVIDER=keycloak`. Token nằm trong cookie `httpOnly` (`.access`, `.refresh`, `.id`, `.pkce`); `proxy.ts` làm mới token và chuyển người chưa đăng nhập khỏi `/dashboard`. JavaScript trong trình duyệt không đọc được cookie phiên.
-- Dữ liệu: `features/<tên>/server.ts` gọi `apiFetch` (`lib/http.ts`) với Bearer token rồi kiểm bằng schema Zod; lỗi 401 từ API đưa người dùng tới `/auth/expired` để xóa cookie. Chat Wappi đi qua `/api/copilot/chat` (SSE).
+- Dữ liệu: `features/<tên>/server.ts` gọi `apiFetch` (`lib/http.ts`, gộp mỗi đường dẫn GET một lần trong một request qua `React.cache`) với Bearer token rồi kiểm bằng schema Zod. Lỗi 401 từ API đưa người dùng tới `/auth/expired` để xóa cookie. Wappi phát trực tuyến chat qua `/api/copilot/chat` (SSE, kèm khả năng `actions_v1`), thực thi đề xuất qua Server Action `runWappiAction` (`confirm`, `cancel`, `undo`) và nhận kết quả hành động qua `/api/copilot/actions/[id]/events` (SSE `action_result`).
 - **Xem nhà demo** (không cần tài khoản): dashboard gọi `POST /demo/homes/{key}/guest` của backend với `X-Demo-Secret` (chính là `KEYCLOAK_CLIENT_SECRET`); tài khoản khách bị xóa sau khoảng một ngày.
 - Dashboard dùng Hairline UI cho `/dashboard/settings/account`. Người dùng đổi tên, email, mật khẩu, quản lý phiên, xác thực hai lớp và liên kết Google. Yêu cầu đặt lại mật khẩu bắt đầu ở `/forgot-password`. FastAPI gọi Keycloak Admin API cho các thao tác tài khoản.
 - Chi tiết: [docs/providers.md](docs/providers.md), [docs/authentication.md](docs/authentication.md).

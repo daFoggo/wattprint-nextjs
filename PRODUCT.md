@@ -12,7 +12,7 @@ Households in Vietnam that want to see what uses their electricity, what the bil
 
 ## What it does
 
-Splits a home's power use by device (NILM), forecasts the bill by tariff tier, raises alerts, tracks saving plans, and answers questions through the assistant Wappi.
+Splits a home's power use by device (NILM), forecasts the bill by tariff tier, raises alerts, tracks saving plans, and answers questions or runs confirmed actions through the assistant Wappi.
 
 ## Constraints
 
