@@ -138,6 +138,71 @@ const WidgetsSchema = z.array(z.unknown()).transform((items) =>
   })
 )
 
+// What Wappi proposes to do in the app (wattprint_common.actions): the card renders `preview`, which the
+// server computed, never the model's words.
+
+const TargetSchema = z.object({
+  key: z.string(),
+  params: z.record(z.string(), z.unknown()).default({}),
+})
+
+const ACTION_STATUSES = [
+  "proposed",
+  "executing",
+  "succeeded",
+  "failed",
+  "cancelled",
+  "expired",
+  "undone",
+] as const
+export type ActionStatus = (typeof ACTION_STATUSES)[number]
+
+export const ActionSchema = z.object({
+  id: z.string(),
+  kind: z.string(),
+  status: z.enum(ACTION_STATUSES),
+  preview: z.record(z.string(), z.unknown()),
+  expires_at: z.iso.datetime({ offset: true }).transform((v) => Date.parse(v)),
+  result: z.record(z.string(), z.unknown()).nullish(),
+  undo: z.record(z.string(), z.unknown()).nullish(),
+  target: TargetSchema.nullish(),
+  error: z.string().nullish(),
+})
+export type Action = z.infer<typeof ActionSchema>
+
+/** Body of confirm, cancel and undo. */
+export const ActionResultSchema = z.object({
+  id: z.string(),
+  status: z.enum(ACTION_STATUSES),
+  result: z.record(z.string(), z.unknown()).nullish(),
+  undo: z.record(z.string(), z.unknown()).nullish(),
+  target: TargetSchema.nullish(),
+  error: z.string().nullish(),
+})
+export type ActionResult = z.infer<typeof ActionResultSchema>
+
+/** A change only this client can make: open a page, switch the theme or the language. */
+export const UiCommandSchema = z.object({
+  id: z.string(),
+  kind: z.enum(["navigate", "set_theme", "set_language"]),
+  target: TargetSchema.nullish(),
+  value: z.string().nullish(),
+  auto: z.boolean().default(false),
+})
+export type UiCommand = z.infer<typeof UiCommandSchema>
+
+/** Items one by one, like widgets: one this client cannot read is dropped, never the whole answer. */
+const tolerant = <T extends z.ZodType>(item: T) =>
+  z
+    .array(z.unknown())
+    .nullish()
+    .transform((items): z.output<T>[] =>
+      (items ?? []).flatMap((x) => {
+        const parsed = item.safeParse(x)
+        return parsed.success ? [parsed.data] : []
+      })
+    )
+
 /** What left WattPrint for one answer: party and data ids, and how fine the home's figures were. */
 const SentSchema = z.object({
   parties: z.array(z.string()),
@@ -159,6 +224,9 @@ const ReplySchema = z.object({
   followUps: z.array(z.string()),
   /** Absent on answers stored before the backend recorded it. */
   sent: SentSchema.nullish(),
+  /** Absent on answers stored before actions existed. */
+  actions: tolerant(ActionSchema),
+  ui_commands: tolerant(UiCommandSchema),
 })
 export type Reply = z.infer<typeof ReplySchema>
 
@@ -211,6 +279,8 @@ export const ChatEventSchema = z.discriminatedUnion("event", [
     event: z.literal("done"),
     data: z.object({ message_id: z.string(), reply: ReplySchema }),
   }),
+  z.object({ event: z.literal("action_proposal"), data: ActionSchema }),
+  z.object({ event: z.literal("ui_command"), data: UiCommandSchema }),
   z.object({
     event: z.literal("error"),
     data: z.object({
@@ -242,6 +312,12 @@ export type Message =
       /** Why there is no answer: the backend's error code. */
       error?: string
       feedback: "up" | "down" | null
+      /** What Wappi proposed to do: live from the stream, then the reply's. */
+      actions?: Action[]
+      /** What this client does for it (open a page, theme, language). */
+      uiCommands?: UiCommand[]
+      /** True for an answer that just streamed here: its automatic commands run once, a stored one never. */
+      fresh?: boolean
       startedAt?: number
       duration?: number
     }
@@ -286,6 +362,8 @@ export function toMessages(
           steps: m.reply?.steps ?? [],
           text: m.content,
           reply: m.reply ? withStatus(m.reply) : undefined,
+          actions: m.reply?.actions,
+          uiCommands: m.reply?.ui_commands,
           feedback: m.feedback,
         }
   )

@@ -17,10 +17,11 @@ import { DASHBOARD_PATH } from "@/config/routes"
 import {
   deleteConversationsAction,
   rateAnswerAction,
+  runWappiAction,
   setConsentAction,
   updateConversationAction,
 } from "../actions"
-import type { Message, Purpose, Thread } from "../schemas"
+import type { ActionResult, Message, Purpose, Thread } from "../schemas"
 import {
   createCopilotStore,
   type Consents,
@@ -56,6 +57,12 @@ type CopilotState = {
     onText?: (answerSoFar: string) => void
   ) => Promise<string | null>
   stop: () => void
+  /** Confirm, cancel or undo a proposal of an answer; resolves with the backend's refusal code, or null when it went through. */
+  runAction: (
+    messageId: string,
+    actionId: string,
+    verb: "confirm" | "cancel" | "undo"
+  ) => Promise<string | null>
   select: (id?: string) => void
   loadThreads: () => void
   rename: (id: string, title: string) => void
@@ -342,6 +349,8 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
           conversation_id: threadId.startsWith(NEW) ? undefined : threadId,
           question: text,
           lang: locale === "en" ? "en" : "vi",
+          // This client shows Wappi's proposals as cards: it may be offered the tools that write.
+          capabilities: ["actions_v1"],
         }),
         signal: controller.signal,
         redirect: "manual", // an ended session redirects to /auth/expired: say so, never POST there
@@ -420,7 +429,43 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
     loadThreads()
   }
 
+  const runAction: CopilotState["runAction"] = async (
+    messageId,
+    actionId,
+    verb
+  ) => {
+    const threadId = activeId
+    if (!threadId) return "error"
+    const apply = (r: ActionResult) =>
+      setThreads((all) =>
+        updateMessage(all, threadId, messageId, (m) =>
+          m.role === "assistant"
+            ? {
+                ...m,
+                actions: m.actions?.map((a) =>
+                  a.id === actionId
+                    ? {
+                        ...a,
+                        status: r.status,
+                        result: r.result ?? a.result,
+                        undo: r.undo ?? null,
+                        target: r.target ?? a.target,
+                        error: r.error ?? null,
+                      }
+                    : a
+                ),
+              }
+            : m
+        )
+      )
+    const out = await runWappiAction(actionId, verb)
+    if (!out.ok) return out.code
+    apply(out.result)
+    return null
+  }
+
   const value: CopilotState = {
+    runAction,
     threads,
     loaded,
     active,

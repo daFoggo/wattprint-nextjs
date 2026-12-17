@@ -4,8 +4,9 @@ import { useLocale, useTranslations } from "next-intl"
 
 import { SegmentedControl } from "@workspace/ui/components/hairline/segmented-control"
 
-import { getPathname, usePathname } from "@/i18n/navigation"
+import { usePathname } from "@/i18n/navigation"
 import { routing } from "@/i18n/routing"
+import { switchLocale } from "@/i18n/switch-locale"
 
 // Each language is named in itself, so it reads right whatever language the page is in.
 const NAMES = { vi: "Tiếng Việt", en: "English" } as const
@@ -23,12 +24,7 @@ export function LocaleSwitch() {
     <SegmentedControl
       label={t("language")}
       value={locale}
-      onValueChange={(next) =>
-        window.location.assign(
-          getPathname({ href: pathname, locale: next as typeof locale }) +
-            window.location.search
-        )
-      }
+      onValueChange={(next) => switchLocale(pathname, next as typeof locale)}
       options={routing.locales.map((value) => ({
         value,
         label: value.toUpperCase(),

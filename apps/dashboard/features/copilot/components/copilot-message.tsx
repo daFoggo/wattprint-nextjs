@@ -29,6 +29,8 @@ import type { AssistantMessage } from "../threads"
 import { speechUrl } from "../voice"
 import { useCopilot } from "./copilot-provider"
 import { SentOutside } from "./sent-outside"
+import { ActionCard } from "./action-card"
+import { UiCommands } from "./ui-commands"
 import { WappiAvatar } from "./wappi-avatar"
 import { CopilotWidget } from "./widgets"
 
@@ -158,7 +160,7 @@ export function AssistantMessageView({
   const t = useTranslations("copilot.message")
   const name = useTranslations("copilot")("name")
   const locale = useLocale()
-  const { send, rate } = useCopilot()
+  const { send, rate, runAction } = useCopilot()
   // A thumbs-down waits here until the user says whether the content goes with it.
   const [rating, setRating] = useState(false)
   const { reply, phase } = message
@@ -282,6 +284,30 @@ export function AssistantMessageView({
       {reply?.widgets.map((widget, i) => (
         <CopilotWidget key={`${widget.kind}-${i}`} widget={widget} />
       ))}
+
+      {message.actions?.map((action) => (
+        <ActionCard
+          key={action.id}
+          action={action}
+          settled={settled}
+          onRun={(verb) => runAction(message.id, action.id, verb)}
+          onAskAgain={() =>
+            void send(
+              t("actions.askAgain", {
+                title: String(action.preview.title ?? ""),
+              })
+            )
+          }
+        />
+      ))}
+
+      {message.uiCommands?.length ? (
+        <UiCommands
+          commands={message.uiCommands}
+          settled={settled}
+          fresh={message.fresh === true}
+        />
+      ) : null}
 
       {settled && reply ? (
         <div className="flex items-center gap-1">

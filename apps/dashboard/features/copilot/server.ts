@@ -5,6 +5,7 @@ import { z } from "zod"
 import { apiFetch, apiResponse } from "@/lib/http"
 
 import {
+  ActionResultSchema,
   ConsentSchema,
   ConversationSchema,
   ConversationSummarySchema,
@@ -104,6 +105,20 @@ export async function streamChat(token: string, body: unknown) {
     ...json(body),
     headers: { ...json(body).headers, Accept: "text/event-stream" },
   })
+}
+
+/** Confirm, cancel or undo what Wappi proposed: the server runs it (never the model) and answers with the result. */
+export async function postAction(
+  token: string,
+  id: string,
+  verb: "confirm" | "cancel" | "undo"
+) {
+  return ActionResultSchema.parse(
+    await apiFetch(`/copilot/actions/${encodeURIComponent(id)}/${verb}`, {
+      token,
+      method: "POST",
+    })
+  )
 }
 
 export async function transcribe(

@@ -1,0 +1,11 @@
+# Wappi actions on the web (T7)
+
+Plan: `wattprint-fastapi/docs/work/2026-12-17-wappi-actions/` (spec, plan T7, research 3.4 and 3.5).
+
+Decisions:
+- Confirm, cancel and undo are one Server Action, `runWappiAction` (`features/copilot/actions.ts`). A backend 4xx comes back as `{ ok: false, code }`, because a thrown error loses its body in production; anything else is rethrown. `refresh()` runs after confirm and undo, not cancel.
+- Cards are fed from `message.actions`: events first, then the stored `reply.actions` at `done` (it wins). History reads the same field, so a reopened chat shows each card's last state. Status changes are applied locally from the `ActionResult`.
+- Unknown SSE events and unreadable `action_proposal` / `ui_command` are skipped; a core event that does not parse still fails the answer.
+- `ui_command`: `fresh` (set only on `done` of a live stream) lets the page open by itself for a lone `navigate` with `auto`, and applies a theme once. `set_language` shows only after `done` and runs only on a tap, through `i18n/switch-locale.ts` (the path `LocaleSwitch` uses, now shared).
+- Added `next-themes` to the dashboard (it was only in `ui-patterns`) to call `useTheme` from the chip.
+- Not exercised in a live browser: the card needs the signed-in app and an LLM proposal that would write a real watch.

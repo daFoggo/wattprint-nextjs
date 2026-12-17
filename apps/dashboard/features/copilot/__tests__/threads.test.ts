@@ -28,6 +28,8 @@ const reply: Reply = {
   sources: [{ title: "EVN", url: "https://evn.com.vn" }],
   widgets: [],
   followUps: [],
+  actions: [],
+  ui_commands: [],
 }
 
 describe("applyEvent", () => {

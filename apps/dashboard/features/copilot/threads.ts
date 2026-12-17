@@ -80,9 +80,19 @@ export function applyEvent(
       return { ...m, phase: "working", steps: [...m.steps, e.data] }
     case "token":
       return { ...m, phase: "streaming", text: m.text + e.data.text }
+    case "action_proposal":
+      return { ...m, actions: [...(m.actions ?? []), e.data] }
+    case "ui_command":
+      return { ...m, uiCommands: [...(m.uiCommands ?? []), e.data] }
     case "done":
       return {
         ...m,
+        fresh: true,
+        // The stored reply is the whole truth; the events only came first.
+        actions: e.data.reply.actions.length ? e.data.reply.actions : m.actions,
+        uiCommands: e.data.reply.ui_commands.length
+          ? e.data.reply.ui_commands
+          : m.uiCommands,
         id: e.data.message_id,
         phase: "done",
         reply: e.data.reply,

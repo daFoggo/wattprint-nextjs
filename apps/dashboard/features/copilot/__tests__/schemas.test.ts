@@ -217,12 +217,9 @@ describe("toMessages", () => {
     ])
     const widgets = m?.role === "assistant" ? m.reply?.widgets : undefined
     // w2 is broken but still listed on the alerts page; w3 is unknown (newer than the list): both stay live.
-    expect(widgets?.map((w) => (w.kind === "watch" ? w.ended : w.kind))).toEqual([
-      true,
-      undefined,
-      undefined,
-      "forecast",
-    ])
+    expect(
+      widgets?.map((w) => (w.kind === "watch" ? w.ended : w.kind))
+    ).toEqual([true, undefined, undefined, "forecast"])
   })
 
   it("leaves widgets alone without statuses", () => {
@@ -242,5 +239,40 @@ describe("reply sent", () => {
       const parsed = ChatEventSchema.parse(event)
       expect(parsed.event === "done" && parsed.data.reply.sent).toEqual(value)
     }
+  })
+})
+
+describe("reply actions", () => {
+  const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"
+  const action = {
+    id: ID,
+    kind: "create_watch",
+    status: "proposed",
+    preview: { title: "Set an alert" },
+    expires_at: "2026-12-18T10:10:00+00:00",
+    target: { key: "alerts" },
+  }
+  const parse = (extra: object) => {
+    const event = done("/dashboard/bill")
+    Object.assign(event.data.reply, extra)
+    return ChatEventSchema.parse(event)
+  }
+
+  it("keeps readable actions and drops the ones it cannot read", () => {
+    const e = parse({
+      actions: [action, { ...action, status: "teleported" }, 3],
+      ui_commands: [{ id: ID, kind: "dance" }],
+    })
+    if (e.event !== "done") throw new Error("not done")
+    expect(e.data.reply.actions).toHaveLength(1)
+    expect(e.data.reply.actions[0]).toMatchObject({ status: "proposed" })
+    expect(e.data.reply.actions[0]?.target?.params).toEqual({})
+    expect(e.data.reply.ui_commands).toEqual([])
+  })
+
+  it("reads an answer stored before actions existed", () => {
+    const e = parse({})
+    if (e.event !== "done") throw new Error("not done")
+    expect(e.data.reply.actions).toEqual([])
   })
 })

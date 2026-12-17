@@ -11,6 +11,11 @@ const Body = z
     conversation_id: z.uuid().optional(),
     question: z.string().trim().min(1).max(2000),
     lang: z.enum(["vi", "en"]),
+    // What this client can show: without "actions_v1" the backend offers Wappi no tool that writes.
+    capabilities: z
+      .array(z.enum(["actions_v1"]))
+      .max(4)
+      .optional(),
   })
   .strict()
 

@@ -7,6 +7,7 @@ vi.mock("next-intl", () => ({ useLocale: () => "en" }))
 vi.mock("../actions", () => ({
   deleteConversationsAction: vi.fn(),
   rateAnswerAction: vi.fn(),
+  runWappiAction: vi.fn(),
   setConsentAction: vi.fn(),
   updateConversationAction: vi.fn(),
 }))
@@ -103,10 +104,10 @@ describe("CopilotProvider on the store", () => {
       </CopilotProvider>
     )
     await userEvent.click(screen.getByTestId("consents"))
-    await waitFor(() => 
-      expect(
-        (screen.getByTestId("ask") as HTMLButtonElement).disabled
-      ).toBe(false)
+    await waitFor(() =>
+      expect((screen.getByTestId("ask") as HTMLButtonElement).disabled).toBe(
+        false
+      )
     )
     await userEvent.click(screen.getByTestId("ask"))
     await waitFor(() =>

@@ -65,7 +65,10 @@
       }
     },
     "aiNote": "AI-generated from your home's data; it may be inaccurate.",
-    "sources": "Sources"
+    "sources": "Sources",
+    "actions": {
+      "askAgain": "Please set this up again: {title}"
+    }
   },
   "widgets": {
     "devices": "Energy by device (estimated)",
@@ -262,5 +265,65 @@
     "share": "Also send the question and answer to the maintainers",
     "send": "Send rating",
     "cancel": "Discard"
+  },
+  "actions": {
+    "now": "Now:",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "undo": "Undo",
+    "askAgain": "Ask again",
+    "timeLeft": "Confirm within {minutes, plural, one {# minute} other {# minutes}}",
+    "open": "Open in {page}",
+    "adjust": "Open {page} to adjust",
+    "pages": {
+      "alerts": "Alerts",
+      "devices": "Devices",
+      "bill": "Bill",
+      "stats": "Statistics",
+      "plan": "Plan",
+      "settings": "Settings"
+    },
+    "status": {
+      "proposed": "Waiting for you",
+      "executing": "Working…",
+      "succeeded": "Done",
+      "failed": "Not done",
+      "cancelled": "Dismissed",
+      "expired": "Expired",
+      "undone": "Undone"
+    },
+    "errors": {
+      "invalid_args": "This proposal no longer matches what was asked. Ask Wappi again.",
+      "forbidden": "You may no longer do this.",
+      "action_forbidden": "You may no longer do this.",
+      "needs_hourly": "This needs hourly detail (Settings > Privacy).",
+      "already_crossed": "The figure is already past this limit.",
+      "duplicate": "This alert already exists.",
+      "plan_exists": "A plan is already running.",
+      "too_many": "You have the most alerts allowed.",
+      "not_found": "This item no longer exists.",
+      "action_not_found": "This proposal was not found.",
+      "expired": "This proposal expired. Ask Wappi again.",
+      "conflict": "This can no longer be done.",
+      "action_conflict": "This proposal changed. Reload the chat.",
+      "action_running": "Still running. Try again in a moment.",
+      "upstream": "Could not reach the service. Confirm again.",
+      "undo_expired": "It is too late to undo this.",
+      "undo_failed": "Could not undo this.",
+      "other": "Something went wrong. Try again."
+    }
+  },
+  "ui": {
+    "open": "Open page",
+    "undo": "Undo",
+    "theme": {
+      "light": "Switch to light theme",
+      "dark": "Switch to dark theme",
+      "system": "Follow the device theme"
+    },
+    "language": {
+      "vi": "Switch to Tiếng Việt",
+      "en": "Switch to English"
+    }
   }
 }

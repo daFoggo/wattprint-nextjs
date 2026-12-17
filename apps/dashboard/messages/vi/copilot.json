@@ -65,7 +65,10 @@
       }
     },
     "aiNote": "Nội dung do AI tạo từ dữ liệu nhà bạn, có thể chưa chính xác.",
-    "sources": "Nguồn"
+    "sources": "Nguồn",
+    "actions": {
+      "askAgain": "Hãy đề xuất lại giúp tôi: {title}"
+    }
   },
   "widgets": {
     "devices": "Điện theo thiết bị (ước tính)",
@@ -262,5 +265,65 @@
     "share": "Gửi kèm nội dung câu hỏi và câu trả lời cho người bảo trì",
     "send": "Gửi đánh giá",
     "cancel": "Bỏ"
+  },
+  "actions": {
+    "now": "Hiện tại:",
+    "confirm": "Xác nhận",
+    "cancel": "Hủy",
+    "undo": "Hoàn tác",
+    "askAgain": "Hỏi lại",
+    "timeLeft": "Xác nhận trong {minutes} phút",
+    "open": "Mở trong {page}",
+    "adjust": "Mở {page} để chỉnh",
+    "pages": {
+      "alerts": "Cảnh báo",
+      "devices": "Thiết bị",
+      "bill": "Hóa đơn",
+      "stats": "Thống kê",
+      "plan": "Kế hoạch",
+      "settings": "Cài đặt"
+    },
+    "status": {
+      "proposed": "Chờ bạn",
+      "executing": "Đang thực hiện…",
+      "succeeded": "Đã xong",
+      "failed": "Chưa làm được",
+      "cancelled": "Đã bỏ qua",
+      "expired": "Đã hết hạn",
+      "undone": "Đã hoàn tác"
+    },
+    "errors": {
+      "invalid_args": "Đề xuất này không còn khớp với yêu cầu. Hãy hỏi lại Wappi.",
+      "forbidden": "Bạn không còn quyền làm việc này.",
+      "action_forbidden": "Bạn không còn quyền làm việc này.",
+      "needs_hourly": "Cần mức chi tiết theo giờ (Cài đặt > Quyền riêng tư).",
+      "already_crossed": "Con số đã vượt ngưỡng này rồi.",
+      "duplicate": "Cảnh báo này đã có.",
+      "plan_exists": "Đang có một kế hoạch chạy.",
+      "too_many": "Đã đủ số cảnh báo tối đa.",
+      "not_found": "Không còn mục này.",
+      "action_not_found": "Không tìm thấy đề xuất này.",
+      "expired": "Đề xuất đã hết hạn. Hãy hỏi lại Wappi.",
+      "conflict": "Không thể làm việc này nữa.",
+      "action_conflict": "Đề xuất đã thay đổi. Hãy tải lại cuộc trò chuyện.",
+      "action_running": "Đang chạy. Thử lại sau giây lát.",
+      "upstream": "Chưa kết nối được. Hãy bấm xác nhận lại.",
+      "undo_expired": "Đã quá hạn để hoàn tác.",
+      "undo_failed": "Chưa hoàn tác được.",
+      "other": "Có lỗi xảy ra. Hãy thử lại."
+    }
+  },
+  "ui": {
+    "open": "Mở trang",
+    "undo": "Hoàn tác",
+    "theme": {
+      "light": "Đổi sang giao diện sáng",
+      "dark": "Đổi sang giao diện tối",
+      "system": "Theo giao diện thiết bị"
+    },
+    "language": {
+      "vi": "Đổi sang Tiếng Việt",
+      "en": "Đổi sang English"
+    }
   }
 }
