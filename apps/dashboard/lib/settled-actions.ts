@@ -22,7 +22,26 @@ let items = EMPTY
 const readers = new Set<() => void>()
 
 export function settle(entry: Settled) {
-  items = [...items.filter((i) => i.id !== entry.id), entry].slice(-KEEP)
+  items = [
+    ...items.filter(
+      (i) =>
+        i.id !== entry.id &&
+        // A stopped plan is no longer "starting".
+        !(
+          entry.kind === "stop_plan" &&
+          i.kind === "start_plan" &&
+          i.ref === entry.ref
+        )
+    ),
+    entry,
+  ].slice(-KEEP)
+  readers.forEach((notify) => notify())
+}
+
+/** A page that now lists what an entry told drops it, so it never comes back when that changes later. */
+export function dismissSettled(id: string) {
+  if (!items.some((i) => i.id === id)) return
+  items = items.filter((i) => i.id !== id)
   readers.forEach((notify) => notify())
 }
 

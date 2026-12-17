@@ -4,7 +4,9 @@ import { useTranslations } from "next-intl"
 
 import { Badge } from "@workspace/ui/components/hairline/badge"
 
-import { useSettled } from "@/lib/settled-actions"
+import { useEffect } from "react"
+
+import { dismissSettled, useSettled } from "@/lib/settled-actions"
 
 /**
  * What Wappi just did to the plan, shown at once while the page re-reads it: a started plan the page does not
@@ -13,7 +15,18 @@ import { useSettled } from "@/lib/settled-actions"
  */
 export function PlanSettled({ planId }: { planId: string | null }) {
   const t = useTranslations("plan.settled")
-  const entry = useSettled()
+  const all = useSettled()
+  // The page agrees with an entry: it has done its work and must not return when the plan changes again.
+  useEffect(() => {
+    for (const s of all) {
+      if (
+        (s.kind === "start_plan" && s.ref === planId) ||
+        (s.kind === "stop_plan" && s.ref !== planId)
+      )
+        dismissSettled(s.id)
+    }
+  }, [all, planId])
+  const entry = all
     .filter(
       (s) =>
         !s.undone &&

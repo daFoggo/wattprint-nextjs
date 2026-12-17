@@ -69,6 +69,14 @@ describe("WatchList with what Wappi just did", () => {
     expect(screen.getAllByText("New bill alert")).toHaveLength(1)
   })
 
+  it("does not bring the row back when the page later stops listing the alert", () => {
+    const { rerender } = render(<WatchList {...props([])} />)
+    act(() => settle(done()))
+    rerender(<WatchList {...props([watch("w-new", "New bill alert")])} />)
+    rerender(<WatchList {...props([])} />)
+    expect(screen.queryByText("New bill alert")).toBeNull()
+  })
+
   it("drops the row of an alert Wappi saved and then undid", () => {
     render(<WatchList {...props([watch("w1", "Old"), watch("w2", "Gone")])} />)
     act(() => settle(done({ ref: "w2", undone: true })))

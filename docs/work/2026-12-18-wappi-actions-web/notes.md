@@ -28,3 +28,9 @@ Cause: `apiFetch` read the same path again for each caller (`/homes/current` twi
 | Sheet sources and price load when it opens (server action) | `alerts/page.tsx`, `add-alert.tsx` | `features/insight/__tests__/add-alert-load.test.tsx` |
 
 Live, dev server, owner session: 15 reads then, 7 now in one wave (`/homes/current`, `/users/me/preferences`, `/insights/watches`, `/insights/alerts`, `/billing/current`, `/energy/devices`, `/energy/overview`). Confirm and undo each re-render with the same 7. Per-user data stays fresh and is not tagged (docs/data-fetching.md §5.2); the write's `refresh()` is the invalidation. Not done: an optimistic row (needs a cross-feature store), the Plan page audit.
+
+## Phase 2 cards, settled actions, plan reads (2026-12-18)
+
+- Cards: `stop_plan` is a hold (`HoldToConfirm`), `alert_feedback` a tap; both show the server's `note` ("This cannot be undone."). `start_plan` keeps Undo while `undo` is set. The `plan_progress` widget links `plan.record{id}`; a confirm result's `follow_up` joins the answer as its own card (`applyActionResult`).
+- Settled actions: `lib/settled-actions.ts` (shared layer, browser-only) carries what a card just did to `WatchList` (new row "Saving", undone/cancelled row removed) and `PlanSettled` (starting / stopping notice). An entry is dropped once the page lists it.
+- Plan page reads (running plan): 11, each once: `/homes/current`, `/insights/plans/current`, `/insights/plans/history` (behind its own Suspense), `/billing/current`, `/billing/forecast`, `/billing/devices/forecast`, `/insights/plans/basis`, `/energy/overview`, `/energy/series` (90 days, after the overview), and one `/energy/devices/{id}` per planned device (a promise the comparison panels await, not the page). No duplicate. Slowest are backend compute (overview 0.4-4 s, basis and forecast about 1 s under load).

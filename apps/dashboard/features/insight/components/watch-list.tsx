@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useMemo } from "react"
 import { VN_TIMEZONE } from "@/lib/time"
 import { IconX } from "@tabler/icons-react"
 import { useLocale, useTranslations } from "next-intl"
@@ -11,7 +12,7 @@ import { UsageMeter } from "@workspace/ui/components/hairline/usage-meter"
 
 import { DeviceChip, PillLink } from "@/components/shared/nav-links"
 import { COPILOT_PATH, DEVICES_PATH } from "@/config/routes"
-import { useSettled } from "@/lib/settled-actions"
+import { dismissSettled, useSettled } from "@/lib/settled-actions"
 
 import { formatFigure, isWatched, unitLabel, type Watch } from "../schemas"
 
@@ -79,7 +80,13 @@ export function WatchList({
     )
   )
   const watched = watches.filter(isWatched).filter((w) => !gone.has(w.id))
-  const listed = new Set(watches.map((w) => w.id))
+  const listed = useMemo(() => new Set(watches.map((w) => w.id)), [watches])
+  // Once the page lists an alert Wappi saved, the entry has done its work.
+  useEffect(() => {
+    for (const s of settled)
+      if (s.kind === "create_watch" && !s.undone && s.ref && listed.has(s.ref))
+        dismissSettled(s.id)
+  }, [settled, listed])
   const pending = settled.filter(
     (s) => s.kind === "create_watch" && !s.undone && s.ref && !listed.has(s.ref)
   )

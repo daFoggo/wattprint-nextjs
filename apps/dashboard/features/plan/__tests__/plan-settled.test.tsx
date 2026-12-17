@@ -52,4 +52,22 @@ describe("PlanSettled", () => {
     act(() => settle(done("start_plan", { undone: true })))
     expect(container.textContent).toBe("")
   })
+
+  it("does not bring a started plan back when it later ends, and a stop does not leave the start behind", () => {
+    const { container, rerender } = render(<PlanSettled planId={null} />)
+    act(() => settle(done("start_plan")))
+    rerender(<PlanSettled planId="plan-1" />)
+    expect(container.textContent).toBe("")
+    rerender(<PlanSettled planId={null} />) // it ended some other way
+    expect(container.textContent).toBe("")
+  })
+
+  it("shows only the stop once a started plan is stopped before the page caught up", () => {
+    const { container } = render(<PlanSettled planId={null} />)
+    act(() => settle(done("start_plan", { id: "a1" })))
+    act(() =>
+      settle(done("stop_plan", { id: "a2", title: "Stop the savings plan" }))
+    )
+    expect(container.textContent).not.toContain("Until 31 Dec")
+  })
 })
