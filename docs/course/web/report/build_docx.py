@@ -39,7 +39,7 @@ ABSTRACT = (
     "WattPrint theo dõi điện năng theo thiết bị và hỗ trợ hộ gia đình tiết kiệm điện. "
     "Báo cáo trình bày dashboard Next.js, xác thực Keycloak, phân quyền trong nhà và API FastAPI. "
     "Ứng dụng Android chạy trên cùng API và nhận thông báo đẩy qua FCM.",
-    "Bộ kiểm thử web có 528 test và độ phủ logic chính 90,98%. "
+    "Bộ kiểm thử web có 623 test và độ phủ logic chính 91,50%. "
     "Với 240 tin nhắn mô phỏng, thời gian mở hội thoại Wappi giảm từ 3 916 ms xuống 550 ms "
     "khi nhóm chỉ dựng các hàng gần vùng đang xem.",
 )
@@ -65,7 +65,7 @@ REFERENCES = (
     "TypeScript Handbook, Utility Types. https://www.typescriptlang.org/docs/handbook/utility-types.html",
     "Zod. https://zod.dev/",
 )
-FIG_WIDTHS = {"h2-1-kien-truc.png": 10, "h2-3-er.png": 10, "h5-lighthouse.png": 11, "h6-hinh.png": 14}
+FIG_WIDTHS = {"h2-1-kien-truc.png": 10, "h2-3-er.png": 10, "h5-lighthouse.png": 10, "h6-hinh.png": 12.5}
 TABLE_WIDTHS = {
     "Điều kiện": (6.32, 9.58),
     "Vai trò": (4.47, 11.43),

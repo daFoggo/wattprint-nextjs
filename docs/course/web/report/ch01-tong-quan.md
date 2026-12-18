@@ -22,21 +22,21 @@
 
 Bảng 1.1. Năm vai trò người dùng.
 
-Dashboard có tổng quan, thiết bị, hóa đơn, dự báo, thống kê, cảnh báo, kế hoạch tiết kiệm và cài đặt. Wappi trả lời qua SSE, hỗ trợ giọng nói và đề xuất thẻ hành động có xác nhận, hoàn tác (watch, kế hoạch tiết kiệm, phản hồi cảnh báo, tùy chọn thông báo, lệnh giao diện) cùng đề xuất chủ động khi watch tiền điện nổ. Ứng dụng Android dùng cùng API và có đầy đủ chức năng tương ứng. Web nhận email, Android nhận thông báo đẩy qua FCM cho cảnh báo, bậc giá, tóm tắt tuần, nhắc giữa kỳ kế hoạch và đề xuất Wappi.
+Dashboard có tổng quan, thiết bị, hóa đơn, dự báo, thống kê, cảnh báo, kế hoạch tiết kiệm và cài đặt. Wappi trả lời qua SSE, hỗ trợ giọng nói và đề xuất thẻ hành động có xác nhận, hoàn tác (watch, kế hoạch tiết kiệm, phản hồi cảnh báo, tùy chọn thông báo, lệnh giao diện) cùng đề xuất chủ động khi watch tiền điện nổ. Ứng dụng Android dùng cùng API và có đầy đủ chức năng tương ứng. Web nhận email, Android nhận thông báo đẩy qua FCM cho các cảnh báo trên.
 
 ## 1.2 Bản đồ yêu cầu
 
 | # | Nhóm yêu cầu của đề | Trạng thái | Chương | Điểm chính |
 |---|---|---|---|---|
 | 1 | TypeScript | Có | 2.3 | `strict: true`; không `any` trong mã nhóm; generic, utility type, type guard; kiểu suy từ Zod |
-| 2 | Kiến trúc và pattern React | Có | 2.2, 4.2 | Thư mục theo 9 feature, ESLint ép ranh giới; 2 hook generic; component ghép phần (Compound) ở 7 tệp, trong đó `DetailSheet` 8 phần do nhóm viết |
+| 2 | Kiến trúc và pattern React | Có | 2.2, 4.2 | 9 feature, ESLint ép ranh giới; 2 hook generic; Compound ở 9 tệp, `DetailSheet` 8 phần do nhóm viết |
 | 3 | Quản lý state | Có | 4.1 | Zustand cho hội thoại Wappi, Context cho theme và sidebar; thí nghiệm rò state khi SSR |
-| 4 | Hiệu năng | Có | 5.1 đến 5.3 | Code-splitting, phân trang, virtualization; Lighthouse hiệu năng 98–100 ở cả 9 trang; chat Wappi mở 3 916 → 550 ms |
-| 5 | Kiểm thử | Có | 5.4 | 528 test, độ phủ logic chính 90,98% (đề: 50%) |
+| 4 | Hiệu năng | Có | 5.1 đến 5.3 | Code-splitting, phân trang, virtualization, đọc một lần mỗi request (Cảnh báo 15 → 7 lần đọc); Lighthouse 98–100 ở 9 trang; chat Wappi mở 3 916 → 550 ms |
+| 5 | Kiểm thử | Có | 5.4 | 623 test, độ phủ logic chính 91,50% (đề: 50%) |
 | 6 | Xác thực và phân quyền | Có | 3 | Keycloak OIDC; ma trận 4 cột quyền; 3 lớp bảo vệ |
 | 7 | Backend và API | Có | 2.3 | Zod ở web, Pydantic ở FastAPI; mã 401, 403, 404, 409, 422; lỗi `{code, detail}` |
 | 8 | Render và SEO | Có | 4.3 | SSG, PPR, CSR theo từng trang; Metadata API, sitemap, robots, JSON-LD |
 
 Bảng 1.2. Trạng thái của tám nhóm yêu cầu kỹ thuật.
 
-Repo Web có 201 commit tại mốc thống kê ở chương 7. README hướng dẫn cài đặt, nạp dữ liệu mẫu và đăng nhập theo vai trò. Nhóm kiểm tra bố cục 375 px ở chương 6. Trang giới thiệu và dashboard chạy trên Vercel. Dashboard gọi `api-wattprint.ript.vn` và đăng nhập qua `auth-wattprint.ript.vn`.
+Repo Web có 227 commit (`git rev-list --count HEAD`) và README hướng dẫn cài đặt, nạp dữ liệu mẫu, đăng nhập theo vai trò. Trang giới thiệu và dashboard chạy trên Vercel, gọi `api-wattprint.ript.vn` và đăng nhập qua `auth-wattprint.ript.vn`.

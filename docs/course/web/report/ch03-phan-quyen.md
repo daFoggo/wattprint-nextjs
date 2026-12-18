@@ -34,6 +34,6 @@ WattPrint có ba lớp, mỗi lớp đúng một việc.
 
 Bảng 3.2. Ba lớp bảo vệ.
 
-Lớp 1 không đọc vai trò nhà vì nó chạy trước mỗi lần render, thêm một lời gọi mạng sẽ làm chậm mọi trang; các action ghi (`features/privacy/actions.ts:71-107`) chỉ yêu cầu `account:view`, nên backend là nơi từ chối. Ví dụ: một `member-daily` mở thẳng `/dashboard/settings/members` thấy trang 403; nếu tự gọi `removeMemberAction`, web cho đi tiếp và backend trả 403 `home_owner_required`.
+Lớp 1 không đọc vai trò nhà vì nó chạy trước mỗi lần render và thêm một lời gọi mạng sẽ làm chậm mọi trang; các action ghi (`features/privacy/actions.ts:71-107`) chỉ yêu cầu `account:view`, backend là nơi từ chối. Ví dụ: một `member-daily` mở thẳng `/dashboard/settings/members` thấy trang 403; nếu tự gọi `removeMemberAction`, web cho đi tiếp và backend trả 403 `home_owner_required`.
 
 Hạn chế của phân quyền ở web nằm ở mục 8.2.

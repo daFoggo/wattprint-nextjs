@@ -6,10 +6,11 @@ Dữ liệu nghiệp vụ (tổng quan, hóa đơn, thiết bị, cảnh báo) t
 
 | State | Công cụ | Vì sao | Vị trí (từ `apps/dashboard/`) |
 |---|---|---|---|
-| Hội thoại Wappi: danh sách, hội thoại đang mở, đồng ý | **Zustand**, store factory | Đổi liên tục theo gói SSE, nhiều component cùng đọc; selector chỉ render lại phần đọc đúng lát cắt | `features/copilot/store.ts:64`, `copilot-provider.tsx:150` |
-| Mở/đóng panel Wappi | Context + `useMemo` | Chỉ đổi khi bấm; tách khỏi luồng tin | `copilot-provider.tsx:397` |
+| Hội thoại Wappi: danh sách, hội thoại đang mở, đồng ý | **Zustand**, store factory | Đổi liên tục theo gói SSE, nhiều component cùng đọc; selector chỉ render lại phần đọc đúng lát cắt | `features/copilot/store.ts:64`, `components/copilot-provider.tsx:167` |
+| Mở/đóng panel Wappi | Context + `useMemo` | Chỉ đổi khi bấm; tách khỏi luồng tin | `components/copilot-provider.tsx:417` |
 | Theme, ngôn ngữ | Context (`next-themes`, `NextIntlClientProvider`) | Ít đổi, áp toàn app | `packages/ui-patterns/src/theme-provider.tsx` |
 | Sidebar | Context | State UI cục bộ | `components/layout/sidebar/sidebar.tsx:22` |
+| Hành động Wappi vừa xong (hàng "đang lưu", hàng bị hoàn tác) | `useSyncExternalStore` chỉ ghi ở trình duyệt, snapshot server rỗng | Thẻ chat và trang Cảnh báo, Kế hoạch ở hai feature khác nhau; hàng mới hiện ngay, xóa khi trang đã liệt kê hoặc khi đổi người dùng | `lib/settled-actions.ts:59` |
 
 Bảng 4.1. Mỗi loại state một công cụ [2][3].
 
@@ -17,7 +18,7 @@ Chọn Zustand thay Redux Toolkit vì dashboard chỉ có một vùng state clie
 
 ### 4.1.1 Thí nghiệm: rò state giữa hai người dùng khi SSR
 
-Server dùng một tiến trình cho nhiều request, nên store cấp module là *một* đối tượng chung cho mọi người dùng. Mã tránh điều này bằng factory, mỗi provider một store (`store.ts:63-64`). Script `evidence/ssr-leak.mjs` chạy hai "request" đồng thời trong một tiến trình Node rồi cho khách thứ ba đọc `getState()` (dữ liệu giả): store cấp module để lại `["bob-chat"]` (**rò**), store mỗi request trả `[]`. HTML của hai người không lẫn nhau ở cả hai cách vì Zustand v5 dùng `getInitialState()` làm snapshot phía server. Thí nghiệm chạy trong một tiến trình Node, chưa qua `next start` với hai trình duyệt.
+Server dùng một tiến trình cho nhiều request, nên store cấp module là một đối tượng chung cho mọi người dùng. Mã dùng factory, mỗi provider một store (`store.ts:63-64`). Script `evidence/ssr-leak.mjs` chạy hai "request" đồng thời trong một tiến trình Node rồi cho khách thứ ba đọc `getState()` (dữ liệu giả): store cấp module để lại `["bob-chat"]` (**rò**), store mỗi request trả `[]`. HTML của hai người không lẫn nhau ở cả hai cách vì Zustand v5 dùng `getInitialState()` làm snapshot phía server.
 
 Rò giữa hai người dùng *trong cùng một trình duyệt* (đăng xuất, người khác đăng nhập) được chặn bằng `adoptUser(userId)`: khi `userId` đổi, store về `getInitialState()` và provider hủy request đang chạy (`store.ts:76-80`; 4 test ở `__tests__/store.test.ts`, `copilot-provider.test.tsx`). Cơ chế giữ/đặt lại state theo [4].
 
@@ -32,7 +33,7 @@ Rò giữa hai người dùng *trong cùng một trình duyệt* (đăng xuất,
 
 Bảng 4.2. Hook generic do nhóm viết; `T` là kiểu phần tử.
 
-**Compound Component và composition.** Nhóm ghép phần (composition) thay vì một component to nhận nhiều prop: Dialog, Sheet và Breadcrumb của `@workspace/ui` là bộ phần ghép, và 7 tệp trong `apps/dashboard` ghép chúng trực tiếp. Phần nhóm tự viết là `components/shared/detail-sheet.tsx`, xuất 8 phần ghép quanh `DetailSheetContent` (`:82`) để nơi gọi tự đặt tiêu đề, nút đóng và thân; biểu mẫu tạo cảnh báo dùng nó (`features/insight/components/add-alert.tsx:102-125`). Nhóm bỏ HOC vì React 19 ưu tiên hook, bỏ Render Props vì làm JSX khó đọc.
+**Compound Component và composition.** Nhóm ghép phần (composition) thay vì một component to nhận nhiều prop: Dialog, Sheet và Breadcrumb của `@workspace/ui` là bộ phần ghép, và 9 tệp trong `apps/dashboard` ghép chúng trực tiếp. Phần nhóm tự viết là `components/shared/detail-sheet.tsx`, xuất 8 phần ghép quanh `DetailSheetContent` (`:82`) để nơi gọi tự đặt tiêu đề, nút đóng và thân; biểu mẫu tạo cảnh báo dùng nó (`features/insight/components/add-alert.tsx:119-126`). Nhóm bỏ HOC (React 19 ưu tiên hook) và Render Props (JSX khó đọc).
 
 ## 4.3 Chiến lược render từng trang
 
@@ -48,18 +49,8 @@ Với `cacheComponents` bật ở cả hai app (`apps/web/next.config.ts:39`, `a
 
 Bảng 4.3. Kiểu render từng trang.
 
-- **Không dùng ISR theo URL.** ISR hợp với trang công khai nhiều URL [7]; landing chỉ có ba URL nên SSG đủ, còn cache theo URL ở dashboard sẽ lẫn dữ liệu giữa các nhà. ISR chỉ ở mức *dữ liệu* (`cacheLife`, bảng 4.4).
+- **Không dùng ISR theo URL.** ISR hợp với trang công khai nhiều URL [7]; landing chỉ có ba URL nên SSG đủ, còn cache theo URL ở dashboard sẽ lẫn dữ liệu giữa các nhà. ISR chỉ ở mức *dữ liệu* (`cacheLife`, bên dưới).
 - **Không dùng loading.tsx.** Mỗi ô dữ liệu có `<Suspense>` riêng với skeleton đúng kích thước nên ô nhanh hiện ngay, còn `loading.tsx` thay cả trang bằng một khung chung tới khi ô chậm nhất xong; tài liệu Next.js cho đặt `<Suspense>` quanh từng component [8]. Nếu một trang `await` dữ liệu động ở cấp trên cùng, `next build` báo "blocking route" và khi đó mới thêm `loading.tsx`.
 
-## 4.4 Kỹ thuật nền cho hiệu năng và chuẩn Next.js
-
-Ngoài các yêu cầu của đề, Bảng 4.4 liệt kê các kỹ thuật nền đang chạy trong mã, theo bộ quy ước của repo (`docs/`, viết dựa trên tài liệu đi kèm Next.js 16.4); mỗi dòng có vị trí để kiểm.
-
-| Kỹ thuật | Nhóm áp dụng thế nào | Vị trí |
-|---|---|---|
-| Cache Components và prefetch từng phần | Phần không đọc dữ liệu theo request dựng sẵn; ô động stream sau `<Suspense>` | `apps/dashboard/next.config.ts:43-44` |
-| Lớp truy cập dữ liệu (DAL) | Chỉ `queries.ts`, `server.ts`, `lib/dal.ts` chạm backend và token; tệp đánh dấu `server-only`, phản hồi parse bằng Zod rồi trả đúng trường giao diện cần; ESLint chặn import sai tầng | `lib/dal.ts:1`, `lib/http.ts` |
-| Cache có chủ ý | Mặc định không cache. `"use cache"` kèm `cacheLife` cho dữ liệu dùng chung (danh sách nhà demo 1 giờ, 34 tỉnh 1 ngày); `"use cache: private"` cho phiên | `features/auth/queries.ts:10-11`, `features/home/queries.ts:41-42`, `lib/dal.ts:27-28` |
-| Bỏ đọc trùng trong một request | `React.cache` bọc truy vấn nên nhiều ô cùng đọc chỉ gọi backend một lần | `features/energy/queries.ts:46-48` |
-
-Bảng 4.4. Kỹ thuật nền của dự án và nơi dùng.
+- **Cache có chủ ý.** Mặc định không cache. `"use cache"` kèm `cacheLife` cho dữ liệu dùng chung (danh sách nhà demo 1 giờ, 34 tỉnh 1 ngày), `"use cache: private"` cho phiên (`features/auth/queries.ts:13-14`, `features/home/queries.ts:41-42`, `lib/dal.ts:27-28`).
+- **Một lần đọc mỗi request.** `React.cache` bọc truy vấn nên nhiều ô cùng đọc chỉ gọi backend một lần (`features/energy/queries.ts:47`). `apiFetch` còn đọc mỗi đường dẫn GET một lần; một lần ghi làm các lần đọc sau tải lại, và token được so sánh chứ không làm khóa cache (`lib/http.ts:26-63`).

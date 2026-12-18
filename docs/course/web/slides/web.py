@@ -288,7 +288,7 @@ def s11_stack(d):
             d.text(x + 56, y + 8, cw - 56, 32, P(R(n, 19, INK, font=SEMI)), inset=False)
             d.text(x + 56, y + 40, cw - 56, 28, P(mono(v, 11)), inset=False)
             d.shape(x, y + 79, cw, 1, fill=RULE)
-    d.text(M, 952, RIGHT - M, 28, P(mono("Vercel · Docker Compose · GitHub Actions · Turborepo 2.11 · pnpm 11 · Vitest 5 · pytest · ESLint 10 · Mailpit (dev)", 10)), inset=False)
+    d.text(M, 952, RIGHT - M, 28, P(mono("Vercel · Docker Compose · GitHub Actions · Turborepo 2.11 · pnpm 12.29 · Vitest 5 · pytest · ESLint 10 · Mailpit (dev)", 10)), inset=False)
 
 
 def s12_architecture(d):
@@ -467,7 +467,7 @@ def s17_render_state(d):
     focus_edge(d, x, 248, 320)
     d.text(x + 40, 272, 460, 24, P(mono("Zustand · đổi liên tục", 11, BRAND_T)), inset=False)
     for j, t in enumerate(["Hội thoại Wappi, trạng thái hỏi", "Store tạo theo provider",
-                           "Đổi người dùng thì làm mới store"]):
+                           "Đổi người dùng thì làm mới store và hành động vừa xong"]):
         d.text(x + 40, 320 + j * 76, 460, 64, P(R(t, 19, INK, font=SEMI), line=26), inset=False)
     card(d, x, 600, 528, 248, fill=PAPER2, line=None)
     d.text(x + 40, 624, 460, 24, P(mono("Context · ít đổi", 11)), inset=False)
@@ -533,7 +533,7 @@ def s19_perf(d):
 
 def s20_tests(d):
     frame(d, "Chất lượng", "Kiểm thử và CI",
-          "528 test qua trong 105 tệp.",
+          "623 test qua trong 119 tệp.",
           notes="Test tập trung vào logic: hàm thuần, schema, store, action. Ngưỡng độ phủ trong CI là 60 %.")
     levels = [("Tương tác", "React Testing Library", 320, MUTED, PAPER2),
               ("Bất đồng bộ", "mock API", 640, INK2, TINT2),
@@ -545,12 +545,12 @@ def s20_tests(d):
                 adj=radius(w, 112), anchor="ctr",
                 paras=[P(R(n, 24, ink if fill != BRAND else PAPER, font=SEMI), align="ctr"),
                        P(mono(s, 10, ink if fill != BRAND else TINT, 1), align="ctr", line=20)], inset=False)
-    rail(d, 1136, 248, 688, [("528 test web", "Dashboard 457, auth 38, landing 22, ui 11."),
-                             ("Độ phủ logic 90,98 %", "666 trên 732 dòng trong math, schemas, actions, store, queries và lib."),
+    rail(d, 1136, 248, 688, [("623 test web", "Dashboard 549, auth 39, landing 24, ui 11."),
+                             ("Độ phủ logic 91,50 %", "722 trên 789 dòng trong math, schemas, actions, store, queries và lib."),
                              ("Backend và Android", "Backend chạy 1 496 test trong image API. Android có 1 363 test trong 160 bộ.")])
     d.text(M, 664, 800, 24, P(mono("Bốn cổng CI mỗi lần đẩy code", 11, BRAND_T)), inset=False)
     gates = [("Lint", "eslint --max-warnings 0", "eslint"), ("Typecheck", "tsc --noEmit", "typescript"),
-             ("Test", "vitest · 528 test", "vitest"), ("Build", "next build", "nextdotjs")]
+             ("Test", "vitest · 623 test", "vitest"), ("Build", "next build", "nextdotjs")]
     span = (RIGHT - M - 48) / 4
     d.shape(M + 24, 728, span * 3, 2, fill=BRAND)
     for i, (n, s, lg) in enumerate(gates):
@@ -588,13 +588,13 @@ def s23_team(d):
     # theo wattprint-fastapi/docs/course/phan-cong.md
     people = [("Nguyễn Trường Giang", "B23DCCC055 · trưởng nhóm · AI/Data",
                "Wappi, Tổng quan, Thống kê, Thiết bị; service energy, copilot, text2sql",
-               "Quản lý dự án, soát toàn bộ tài liệu, cung cấp số liệu kỹ thuật", "62,2"),
+               "Quản lý dự án, soát toàn bộ tài liệu, cung cấp số liệu kỹ thuật", "69,7"),
               ("Lê Thị Hà", "B23DCCC056 · full-stack · tester",
                "Hóa đơn, Cài đặt; service account",
-               "Báo cáo Web, slide, bài toán và nghiệp vụ, thiết kế kiến trúc", "19,2"),
+               "Báo cáo Web, slide, bài toán và nghiệp vụ, thiết kế kiến trúc", "15,0"),
               ("Nguyễn Thị Quỳnh Trang", "B23DCCC160 · trưởng kiểm thử",
                "Cảnh báo, Kế hoạch tiết kiệm; service notification",
-               "Thiết kế API, kiểm thử, triển khai, README, hướng dẫn sử dụng", "18,6")]
+               "Thiết kế API, kiểm thử, triển khai, README, hướng dẫn sử dụng", "15,3")]
     for i, (n, sid, product, docs, pct) in enumerate(people):
         x = M + i * 584
         card(d, x, 248, 560, 488, fill=PAPER2, line=None)
@@ -642,13 +642,13 @@ def b0_coverage(d):
         ["2 · Kiến trúc React", "feature-based, ESLint chặn import chéo, hook generic, compound", "13 · 14 · 27"],
         ["3 · State", "Zustand factory cho Wappi, Context cho thứ ít đổi", "17"],
         ["4 · Hiệu năng", "Virtualization, code-splitting, phân trang server", "19 · 30"],
-        ["5 · Kiểm thử", "528 test, độ phủ logic 90,98 %", "20"],
+        ["5 · Kiểm thử", "623 test, độ phủ logic 91,50 %", "20"],
         ["6 · Xác thực, phân quyền", "Keycloak OIDC + PKCE, ma trận quyền, ba lớp kiểm", "18"],
         ["7 · Backend, API", "Zod ở Next.js, Pydantic ở FastAPI, lỗi {detail, code}", "15 · 28 · 29"],
         ["8 · Render, SEO", "SSG, PPR, cache, metadata, sitemap, trang lỗi", "17 · 31"],
     ], row_h=64, size=17, mono_cols=(2,))
     d.text(M, 840, 400, 24, P(mono("Ngoài ra", 11, BRAND_T)), inset=False)
-    pills(d, M + 160, 836, ["201 commit ở repo web", "commitlint + husky",
+    pills(d, M + 160, 836, ["227 commit ở repo web", "commitlint + husky",
                             "CI lint · typecheck · test · build", ".env.example", "Vercel"])
 
 
@@ -721,7 +721,7 @@ def b4_errors(d):
         ["422", "validation_error", "Dữ liệu sai kiểu (Pydantic)"],
         ["503", "", "DB ngừng, kèm Retry-After"],
     ], row_h=64, size=16, mono_cols=(0, 1))
-    rail(d, M, 640, 800, [("Phía Next.js", "Route Handler trả cùng dạng; Server Action trả ActionResult<T>."),
+    rail(d, M, 640, 800, [("Phía Next.js", "Route Handler trả cùng dạng; Server Action trả ActionResult<T>; thẻ Wappi trả {ok: false, code}."),
                           ("429", "Tạo khách demo quá nhanh bị chặn, kèm code demo_rate_limited.")])
 
 
@@ -780,7 +780,7 @@ def b8_cache(d):
         ["\"use cache\" · hours", "Danh sách nhà demo", "Giống nhau với mọi khách"],
         ["\"use cache\" · days", "34 tỉnh, thành", "Gần như không đổi"],
         ["\"use cache: private\"", "Phiên trong DAL", "Không lưu ở server; trình duyệt giữ 5 phút"],
-        ["React.cache", "Số liệu theo nhà", "Nhiều ô cùng đọc chỉ gọi backend một lần"],
+        ["React.cache, apiFetch", "Số liệu theo nhà", "Mỗi đường dẫn GET đọc một lần mỗi request; trang Cảnh báo 15 → 7 lần đọc"],
         ["refresh()", "Sau Server Action sửa dữ liệu", "Vẽ lại route bằng dữ liệu mới"],
     ], row_h=80, size=17, mono_cols=(0,))
     d.text(M, 840, 400, 24, P(mono("Quy tắc", 11, BRAND_T)), inset=False)

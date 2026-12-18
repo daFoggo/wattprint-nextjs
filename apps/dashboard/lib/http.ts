@@ -109,7 +109,7 @@ export async function apiResponse(
     // A token the session still holds was rejected: end the session.
     if (res.status === 401 && token) await endRejectedSession()
     const body = await res.json().catch(() => undefined)
-    // The backend answers with RFC 7807 problem details ({ title, detail, status }).
+    // The backend answers with { detail, code }; `detail` is the message, `code` a stable id (errorCode in ./errors).
     const detail =
       body &&
       typeof body === "object" &&
