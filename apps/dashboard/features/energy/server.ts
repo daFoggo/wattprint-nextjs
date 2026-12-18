@@ -7,6 +7,7 @@ import { apiFetch } from "@/lib/http"
 
 import {
   ActivitySchema,
+  AwayPeriodSchema,
   DeviceApiSchema,
   DeviceDetailApiSchema,
   ExpectedHourSchema,
@@ -75,4 +76,14 @@ export async function fetchExpected(token: string, from: Date, to: Date) {
   return z
     .array(ExpectedHourSchema)
     .parse(await apiFetch(`/expected?${query}`, { token }))
+}
+
+export async function fetchAway(token: string, since: Date, until: Date) {
+  const query = new URLSearchParams({
+    since: since.toISOString(),
+    until: until.toISOString(),
+  })
+  return z
+    .array(AwayPeriodSchema)
+    .parse(await apiFetch(`/energy/away?${query}`, { token }))
 }

@@ -2123,6 +2123,67 @@ export const PATCHES = [
     '<Words key={mounted ? "client" : "server"} n={p.n} unit={p.unit} />',
     '{/* patched (hairline/patch.mjs) */}\n      <Words key={mounted ? "client" : "server"} n={p.n} unit={p.n !== null ? t(p.unit) : p.unit === "just now" ? t(p.unit) : p.unit} />'
   ),
+
+  {
+    file: "trend-chart.tsx",
+    why: "Energy history charts shade away periods behind the line with a short semantic-token label.",
+    from: "  /** For dates and numbers; the viewer's own by default. */\n  locale?: string;\n  className?: string;\n}",
+    to: "  /** For dates and numbers; the viewer's own by default. */\n  locale?: string;\n  /** Shaded time bands behind the line (epoch ms), e.g. away periods (patched (hairline/patch.mjs)). */\n  bands?: { start: number; end: number; label?: string }[];\n  className?: string;\n}",
+  },
+  {
+    file: "trend-chart.tsx",
+    why: "Takes the `bands` prop of the patch above.",
+    from: '  label,\n  locale,\n  className = "",\n}: TrendChartProps) {',
+    to: '  label,\n  locale,\n  bands, // patched (hairline/patch.mjs)\n  className = "",\n}: TrendChartProps) {',
+  },
+  {
+    file: "trend-chart.tsx",
+    why: "Renders shaded time bands behind the line using semantic tokens, clamped to the plot edges.",
+    from: '              className="absolute inset-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/40"\n            >\n              <div\n                className="absolute inset-0"',
+    to: '              className="absolute inset-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/40"\n            >\n              {/* patched (hairline/patch.mjs): shaded time bands behind the line */}\n              {width > 0 &&\n                bands?.map((b, bi) => {\n                  const left = Math.max(0, Math.min(width, x(b.start)));\n                  const right = Math.max(0, Math.min(width, x(b.end)));\n                  const w = right - left;\n                  if (w < 1) return null;\n                  const mid = left + w / 2;\n                  const shift = mid < 36 ? "0%" : mid > width - 36 ? "-100%" : "-50%";\n                  const labelX = mid < 36 ? left : mid > width - 36 ? right : mid;\n                  return (\n                    <React.Fragment key={`${b.start}-${b.end}-${bi}`}>\n                      <div\n                        aria-hidden="true"\n                        className="pointer-events-none absolute border-x border-dashed border-border bg-muted/80"\n                        style={{ left, width: w, top: TOP, height: plotH - TOP }}\n                      />\n                      {b.label ? (\n                        <span\n                          aria-hidden="true"\n                          className="pointer-events-none absolute whitespace-nowrap rounded-sm bg-muted px-1.5 py-0.5 text-[10.5px] font-medium leading-none text-muted-foreground"\n                          style={{ left: labelX, top: TOP + 4, transform: `translateX(${shift})` }}\n                        >\n                          {b.label}\n                        </span>\n                      ) : null}\n                    </React.Fragment>\n                  );\n                })}\n              <div\n                className="absolute inset-0"',
+  },
+  {
+    file: "combo-chart.tsx",
+    why: "Daily energy history charts shade away periods behind the bars and show a one-line note below the chart.",
+    from: "  format?: Intl.NumberFormatOptions;\n  locales?: string | string[];\n}",
+    to: "  format?: Intl.NumberFormatOptions;\n  locales?: string | string[];\n  /** Shaded slot bands behind the bars (0..days.length), e.g. away periods (patched (hairline/patch.mjs)). */\n  bands?: { from: number; to: number; label?: string }[];\n  /** One-line note under the chart, e.g. explaining away bands (patched (hairline/patch.mjs)). */\n  note?: string;\n}",
+  },
+  {
+    file: "combo-chart.tsx",
+    why: "Takes the `bands` and `note` props of the patch above.",
+    from: '  unit, // patched (hairline/patch.mjs)\n  format,\n  locales,\n  className = "",',
+    to: '  unit, // patched (hairline/patch.mjs)\n  format,\n  locales,\n  bands, // patched (hairline/patch.mjs)\n  note, // patched (hairline/patch.mjs)\n  className = "",',
+  },
+  {
+    file: "combo-chart.tsx",
+    why: "Renders shaded slot bands behind the bars using semantic tokens, clamped to the plot edges.",
+    from: '            style={{ left: "var(--gutter)" }}\n          >\n            {days.map((d, i) => {',
+    to: '            style={{ left: "var(--gutter)" }}\n          >\n            {/* patched (hairline/patch.mjs): shaded slot bands behind the bars */}\n            {width > 0 &&\n              bands?.map((b, bi) => {\n                const left = Math.max(0, Math.min(width, b.from * slot));\n                const right = Math.max(0, Math.min(width, b.to * slot));\n                const w = right - left;\n                if (w < 1) return null;\n                const mid = left + w / 2;\n                const shift = mid < 36 ? "0%" : mid > width - 36 ? "-100%" : "-50%";\n                const labelX = mid < 36 ? left : mid > width - 36 ? right : mid;\n                return (\n                  <React.Fragment key={`${b.from}-${b.to}-${bi}`}>\n                    <div\n                      aria-hidden="true"\n                      className="pointer-events-none absolute border-x border-dashed border-border bg-muted/80"\n                      style={{ left, width: w, top: TOP, height: plotH - TOP }}\n                    />\n                    {b.label ? (\n                      <span\n                        aria-hidden="true"\n                        className="pointer-events-none absolute whitespace-nowrap rounded-sm bg-muted px-1.5 py-0.5 text-[10.5px] font-medium leading-none text-muted-foreground"\n                        style={{ left: labelX, top: TOP + 4, transform: `translateX(${shift})` }}\n                      >\n                        {b.label}\n                      </span>\n                    ) : null}\n                  </React.Fragment>\n                );\n              })}\n            {days.map((d, i) => {',
+  },
+  {
+    file: "combo-chart.tsx",
+    why: "Renders the optional one-line note under the chart.",
+    from: '          ))}\n        </dl>\n\n        <p aria-live="polite" className="sr-only">',
+    to: '          ))}\n        </dl>\n        {/* patched (hairline/patch.mjs): one-line note under the chart */}\n        {note ? <p className="mt-3 text-xs text-muted-foreground">{note}</p> : null}\n\n        <p aria-live="polite" className="sr-only">',
+  },
+  {
+    file: "combo-chart.tsx",
+    why: "Plan away days render their bar greyed out and stay out of the chart's own sum.",
+    from: '  /** In the readout, e.g. "Thursday 2 October". Defaults to label. */\n  title?: string;\n}',
+    to: '  /** In the readout, e.g. "Thursday 2 October". Defaults to label. */\n  title?: string;\n  /** Greyed out (e.g. away day) and excluded from the header total/average (patched (hairline/patch.mjs)). */\n  muted?: boolean;\n}',
+  },
+  {
+    file: "combo-chart.tsx",
+    why: "Excludes muted (away) days from the ComboChart's own total and daily average.",
+    from: "  const total = values.reduce((s, v) => s + v, 0);\n  const daily = n ? total / n : 0;",
+    to: "  const counted = days.filter((d) => !d.muted); // patched (hairline/patch.mjs)\n  const total = counted.reduce((s, d) => s + d.value, 0);\n  const daily = counted.length ? total / counted.length : 0;",
+  },
+  {
+    file: "combo-chart.tsx",
+    why: "Renders muted (away) bars using the semantic muted-foreground token instead of the primary bar colour.",
+    from: "                      background: BAR,",
+    to: '                      background: d.muted ? "var(--muted-foreground)" : BAR, // patched (hairline/patch.mjs)',
+  },
 ]
 
 export function apply(read, write, patches = PATCHES) {

@@ -45,6 +45,8 @@ export const PlanSchema = z.object({
       date: z.iso.date(),
       expected: z.number(),
       actual: z.number(),
+      /** Whether the home was away (standby only) that day; unknown or missing = false. */
+      away: z.boolean().catch(false),
       /** The planned devices with a trusted model, by id: their own expectation, weather included. */
       devices: z.record(
         z.string(),

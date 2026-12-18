@@ -21,6 +21,7 @@ import { DeviceStats } from "@/features/energy/components/device-stats"
 import { DeviceTimeline } from "@/features/energy/components/device-timeline"
 import { PowerChart } from "@/features/energy/components/power-chart"
 import {
+  getAwayPeriods,
   getDevice,
   getDevices,
   getMeterStatus,
@@ -129,11 +130,12 @@ async function Stats({ params, className }: Slot) {
 }
 
 async function Days({ params, className }: Slot) {
-  const device = await load(params)
+  const [device, away] = await Promise.all([load(params), getAwayPeriods()])
   // By day only the log beside it is gone: it takes the row.
   return device ? (
     <DeviceDays
       device={device}
+      away={away}
       className={device.on === null ? TILE.stats : className}
     />
   ) : null
@@ -150,8 +152,9 @@ async function About({ params, className }: Slot) {
 }
 
 async function Power({ params, className }: Slot) {
-  const [device, t] = await Promise.all([
+  const [device, away, t] = await Promise.all([
     load(params),
+    getAwayPeriods(),
     getTranslations("energy"),
   ])
   if (!device) return null
@@ -164,6 +167,7 @@ async function Power({ params, className }: Slot) {
       title={t("power.deviceTitle")}
       description={t("power.deviceDescription")}
       ranges={{ day: device.power }}
+      away={away}
       now={last ? last.ts + 5 * 60_000 : 0}
       className={className}
     />

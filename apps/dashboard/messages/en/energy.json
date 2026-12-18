@@ -2,6 +2,10 @@
   "today": "Today",
   "week": "Week",
   "last7Days": "Last 7 days",
+  "away": {
+    "label": "Away",
+    "note": "Home ran on standby; left out of usual usage."
+  },
   "dailyTrend": {
     "title": "Energy each day, last 30 days",
     "daily": "Daily energy",

@@ -16,6 +16,7 @@ vi.mock("react", async (orig) => ({
   },
 }))
 vi.mock("next/cache", () => ({ io: async () => {} }))
+vi.mock("next/navigation", () => ({ unstable_rethrow: () => {} }))
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => key,
 }))
@@ -44,19 +45,27 @@ const refuse = () => {
 }
 const fetchSeries = vi.fn(async (): Promise<unknown[]> => refuse())
 const fetchExpected = vi.fn(async (): Promise<unknown[]> => refuse())
+const fetchAway = vi.fn(async (): Promise<unknown[]> => [])
 let detail = "daily"
 vi.mock("../server", () => ({
   fetchOverview: () => fetchOverview(),
   fetchDetail: async () => detail,
   fetchSeries: () => fetchSeries(),
   fetchExpected: () => fetchExpected(),
+  fetchAway: () => fetchAway(),
   fetchActivity: async () => refuse(),
   fetchDevices: () => fetchDevices(),
   fetchDevice: () => fetchDevice(),
 }))
 
-const { getActivity, getDashboard, getDevice, getDevices, getPower } =
-  await import("../queries")
+const {
+  getActivity,
+  getAwayPeriods,
+  getDashboard,
+  getDevice,
+  getDevices,
+  getPower,
+} = await import("../queries")
 
 describe("getDevice", () => {
   // 1.000.000 đ over the cycle's 400 kWh: 2.500 đ/kWh, whatever the devices' calendar-month kWh add up to.
@@ -155,5 +164,29 @@ describe("minute detail no longer kept", () => {
     fetchSeries.mockResolvedValue([{ ...point, coarsened }])
     const next = await import("../queries")
     expect((await next.getPower())?.coarsened).toBe(coarsened)
+  })
+})
+
+describe("getAwayPeriods", () => {
+  it("returns away periods on success and falls back to [] on backend failure", async () => {
+    const period = {
+      start: Date.parse("2026-12-16T00:00:00+07:00"),
+      end: Date.parse("2026-12-18T00:00:00+07:00"),
+      kind: "away",
+      confidence: 0.9,
+    }
+    fetchAway.mockResolvedValueOnce([period])
+    expect(await getAwayPeriods()).toEqual([period])
+
+    vi.resetModules()
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {})
+    fetchAway.mockRejectedValueOnce(new ApiError(500, "boom"))
+    try {
+      const next = await import("../queries")
+      expect(await next.getAwayPeriods()).toEqual([])
+      expect(errorSpy).toHaveBeenCalled()
+    } finally {
+      errorSpy.mockRestore()
+    }
   })
 })

@@ -23,6 +23,7 @@ import { Standby } from "@/features/energy/components/standby"
 import { UsageCompare } from "@/features/energy/components/usage-compare"
 import { localDate } from "@/features/energy/days"
 import {
+  getAwayPeriods,
   getDashboard,
   getDevices,
   getMeterStatus,
@@ -47,8 +48,9 @@ export async function generateMetadata(): Promise<Metadata> {
 type Props = { className?: string }
 
 async function Power({ className }: Props) {
-  const [power, t] = await Promise.all([
+  const [power, away, t] = await Promise.all([
     getPower(),
+    getAwayPeriods(),
     getTranslations("energy.power"),
   ])
   if (!power) return null // no home: the page shows NoHome once (Groups)
@@ -58,6 +60,7 @@ async function Power({ className }: Props) {
       description={t("description")}
       ranges={power.ranges}
       usual={power.usual}
+      away={away}
       now={power.now}
       coarsened={power.coarsened}
       className={className}
@@ -117,12 +120,13 @@ async function Rooms({ className }: Props) {
 }
 
 async function Days({ className }: Props) {
-  const data = await getDashboard()
+  const [data, away] = await Promise.all([getDashboard(), getAwayPeriods()])
   if (!data) return null
   // By day only there is no background load beside it: it takes the row.
   return (
     <DailyTrend
       days={data.days}
+      away={away}
       className={data.byDay ? "lg:col-span-12" : className}
     />
   )
@@ -134,7 +138,11 @@ async function Weeks({ className }: Props) {
 }
 
 async function Cycle({ className }: Props) {
-  const [data, bill] = await Promise.all([getDashboard(), getCurrentBill()])
+  const [data, bill, away] = await Promise.all([
+    getDashboard(),
+    getCurrentBill(),
+    getAwayPeriods(),
+  ])
   if (!data) return null
   return (
     <CycleCompare
@@ -142,6 +150,7 @@ async function Cycle({ className }: Props) {
       // Without a tariff there is no bill cycle: the calendar month stands in.
       start={bill?.period_start ?? `${localDate(data.now).slice(0, 8)}01`}
       now={data.now}
+      away={away}
       className={className}
     />
   )
@@ -161,13 +170,18 @@ async function Peers({ className }: Props) {
 }
 
 async function Background({ className }: Props) {
-  const [data, bill] = await Promise.all([getDashboard(), getCurrentBill()])
+  const [data, bill, away] = await Promise.all([
+    getDashboard(),
+    getCurrentBill(),
+    getAwayPeriods(),
+  ])
   if (!data || data.byDay) return null
   return (
     <Standby
       baseline={data.baseline}
       price={cyclePrice(bill)}
       now={data.now}
+      away={away}
       className={className}
     />
   )
@@ -255,6 +269,7 @@ async function Groups({ children }: { children: React.ReactNode }) {
   // tiles mount) out of the log as an unhandled rejection.
   for (const read of [
     getPower,
+    getAwayPeriods,
     getCurrentBill,
     getBillHistory,
     getForecast,

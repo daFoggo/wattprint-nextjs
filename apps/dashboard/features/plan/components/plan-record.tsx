@@ -11,7 +11,7 @@ import { Progress } from "@workspace/ui/components/hairline/progress"
 import { DeviceIcon } from "@/components/shared/device-icon"
 import { Tile } from "@/components/shared/tile"
 
-import { billFor, outcomeOf } from "../math"
+import { billFor, outcomeOf, planAwayBands } from "../math"
 import type { PlanHistoryItem } from "../schemas"
 import { at, formats, type CommitKey, type PlanData } from "./plan-data"
 
@@ -33,9 +33,12 @@ export function PlanRecord({
   deviceTypes: Record<string, string>
 }) {
   const t = useTranslations("plan")
+  const awayT = useTranslations("energy.away")
   const locale = useLocale()
   const f = formats(locale)
   const o = outcomeOf(p)
+  const counted = p.days.filter((d) => !d.away)
+  const awayBands = planAwayBands(p.days)
   const price = (kwh: number) =>
     billFor(p.forecast_kwh, tiers, vat) -
     billFor(p.forecast_kwh - kwh, tiers, vat)
@@ -45,12 +48,12 @@ export function PlanRecord({
   const saved = o.saved > 0 ? worth : 0
   const total =
     Math.round((Date.parse(p.end_on) - Date.parse(p.start_on)) / DAY) + 1
-  const expected = p.days.reduce((s, d) => s + d.expected, 0)
-  const actual = p.days.reduce((s, d) => s + d.actual, 0)
+  const expected = counted.reduce((s, d) => s + d.expected, 0)
+  const actual = counted.reduce((s, d) => s + d.actual, 0)
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-      {p.days.length ? (
+      {counted.length ? (
         <BalanceMeter
           title={t(`history.result.${o.verdict}`, {
             kwh: f.kwh.format(Math.abs(o.saved)),
@@ -106,8 +109,8 @@ export function PlanRecord({
                 : t("history.notSaved")}
             </span>
             <Progress
-              value={(p.days.length / total) * 100}
-              label={t("history.measured", { days: p.days.length, total })}
+              value={(counted.length / total) * 100}
+              label={t("history.measured", { days: counted.length, total })}
               showValue={false}
             />
             <span className="text-xs text-muted-foreground">
@@ -157,8 +160,11 @@ export function PlanRecord({
             key: d.date,
             label: f.date.format(at(d.date)),
             value: d.actual,
+            muted: d.away,
           }))}
           average={p.days.map((d) => d.expected)}
+          bands={awayBands.map((b) => ({ ...b, label: awayT("label") }))}
+          note={awayBands.length ? awayT("note") : undefined}
           format={{ maximumFractionDigits: 1 }}
           locales={locale}
           className="lg:col-span-12"

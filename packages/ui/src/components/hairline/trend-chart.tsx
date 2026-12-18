@@ -57,6 +57,8 @@ export interface TrendChartProps {
   label: string;
   /** For dates and numbers; the viewer's own by default. */
   locale?: string;
+  /** Shaded time bands behind the line (epoch ms), e.g. away periods (patched (hairline/patch.mjs)). */
+  bands?: { start: number; end: number; label?: string }[];
   className?: string;
 }
 
@@ -258,6 +260,7 @@ export function TrendChart({
   onActiveChange,
   label,
   locale,
+  bands, // patched (hairline/patch.mjs)
   className = "",
 }: TrendChartProps) {
   const reduced = useReducedMotion();
@@ -506,6 +509,35 @@ export function TrendChart({
               onPointerLeave={(ev) => ev.pointerType === "mouse" && setActiveIndex(null)}
               className="absolute inset-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
+              {/* patched (hairline/patch.mjs): shaded time bands behind the line */}
+              {width > 0 &&
+                bands?.map((b, bi) => {
+                  const left = Math.max(0, Math.min(width, x(b.start)));
+                  const right = Math.max(0, Math.min(width, x(b.end)));
+                  const w = right - left;
+                  if (w < 1) return null;
+                  const mid = left + w / 2;
+                  const shift = mid < 36 ? "0%" : mid > width - 36 ? "-100%" : "-50%";
+                  const labelX = mid < 36 ? left : mid > width - 36 ? right : mid;
+                  return (
+                    <React.Fragment key={`${b.start}-${b.end}-${bi}`}>
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute border-x border-dashed border-border bg-muted/80"
+                        style={{ left, width: w, top: TOP, height: plotH - TOP }}
+                      />
+                      {b.label ? (
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute whitespace-nowrap rounded-sm bg-muted px-1.5 py-0.5 text-[10.5px] font-medium leading-none text-muted-foreground"
+                          style={{ left: labelX, top: TOP + 4, transform: `translateX(${shift})` }}
+                        >
+                          {b.label}
+                        </span>
+                      ) : null}
+                    </React.Fragment>
+                  );
+                })}
               <div
                 className="absolute inset-0"
                 style={{

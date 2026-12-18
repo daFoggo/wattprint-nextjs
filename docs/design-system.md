@@ -357,6 +357,7 @@ vendored file is committed without its patch (for example after a bare `shadcn a
 | `voice-talk.tsx`, `voice-input.tsx`, `usage-meter.tsx` | A `visual` orb prop; translation hooks (feature patches) | See the notes in `patch.mjs` |
 | `empty-state-scenes.ts`, `empty-state.tsx` | `box` and `Shapes` exported (feature patch) | The demo-home cards on sign-in (`features/auth/components/demo-house-scene.tsx`) draw an isometric house in the EmptyState style without copying its geometry or theme tokens |
 | `code-input.tsx`, `inline-edit.tsx`, `relative-time.tsx` | Built-in status, resend, character-limit and relative-time strings go through `useHairlineText()` | Native account settings (`settings/account`) are Vietnamese first; built-in English labels ("Verified", "Resend code", "Saved", "min ago") must translate |
+| `trend-chart.tsx`, `combo-chart.tsx` | A `bands` prop for shaded range/slot bands behind the series, plus `note` and per-day `muted` on `ComboChart` (feature patch) | Energy history charts shade away periods (`GET /api/v1/energy/away`) behind the line/bars using semantic tokens with a clamped short label and a one-line note below the chart; plan charts grey out away days (`muted`) and leave them out of the header sum |
 
 Patches fix bugs first. A **feature patch** (marked above) is allowed only when the product needs a capability that no prop
 or wrapper can give; keep it small, say why in `patch.mjs`, and list it here so an upstream update re-checks it.

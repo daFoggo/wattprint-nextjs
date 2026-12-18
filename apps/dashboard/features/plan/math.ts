@@ -113,14 +113,15 @@ export function outcomeOf(p: {
   end_on: string
   sigma: number | null
   stopped_at: string | null
-  days: { expected: number; actual: number }[]
+  days: { expected: number; actual: number; away?: boolean }[]
 }) {
-  const saved = p.days.reduce((s, d) => s + d.expected - d.actual, 0)
+  const counted = p.days.filter((d) => !d.away)
+  const saved = counted.reduce((s, d) => s + d.expected - d.actual, 0)
   const stoppedOn = p.stopped_at ? localDate(Date.parse(p.stopped_at)) : null
   return {
     saved,
-    verdict: verdict(saved, p.sigma, p.days.length),
-    band: p.sigma === null ? null : 2 * p.sigma * Math.sqrt(p.days.length),
+    verdict: verdict(saved, p.sigma, counted.length),
+    band: p.sigma === null ? null : 2 * p.sigma * Math.sqrt(counted.length),
     whole: stoppedOn === null || stoppedOn > p.end_on,
     ranDays: stoppedOn
       ? Math.round(
@@ -199,6 +200,7 @@ export function preselected(
 export function deviceVs(
   planDays: {
     date: string
+    away?: boolean
     devices: Record<string, { expected: number; actual: number }>
   }[],
   deviceId: string,
@@ -208,6 +210,7 @@ export function deviceVs(
   to: string
 ) {
   const frozen = planDays.flatMap((d) => {
+    if (d.away) return []
     const v = d.date >= from && d.date < to ? d.devices[deviceId] : undefined
     return v ? [v] : []
   })
@@ -221,4 +224,20 @@ export function deviceVs(
   return now === null || baseline === null
     ? null
     : { now, before: baseline, weather: false }
+}
+
+/** Groups contiguous away plan days into `[from, to)` slot bands for `ComboChart`. */
+export function planAwayBands(days: readonly { away?: boolean }[]) {
+  const bands: { from: number; to: number }[] = []
+  let start: number | null = null
+  for (let i = 0; i < days.length; i++) {
+    if (days[i]?.away) {
+      if (start === null) start = i
+    } else if (start !== null) {
+      bands.push({ from: start, to: i })
+      start = null
+    }
+  }
+  if (start !== null) bands.push({ from: start, to: days.length })
+  return bands
 }

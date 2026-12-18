@@ -20,7 +20,14 @@ import { localDate as localDay } from "@/lib/time"
 import { Tile } from "@/components/shared/tile"
 
 import { stopPlanAction } from "../actions"
-import { billFor, deviceVs, plannedDevices, verdict, weekOf } from "../math"
+import {
+  billFor,
+  deviceVs,
+  planAwayBands,
+  plannedDevices,
+  verdict,
+  weekOf,
+} from "../math"
 import type { Plan, PlanAction } from "../schemas"
 import { at, formats, type CommitKey, type PlanData } from "./plan-data"
 
@@ -48,14 +55,17 @@ export function PlanProgress({
   labels: Record<string, string>
 }) {
   const t = useTranslations("plan")
+  const awayT = useTranslations("energy.away")
   const locale = useLocale()
   const f = formats(locale)
 
   const days = plan.days
-  const cumulative = days.reduce((s, d) => s + d.expected - d.actual, 0)
-  const outcome = verdict(cumulative, plan.sigma, days.length)
+  const counted = days.filter((d) => !d.away)
+  const awayBands = planAwayBands(days)
+  const cumulative = counted.reduce((s, d) => s + d.expected - d.actual, 0)
+  const outcome = verdict(cumulative, plan.sigma, counted.length)
   const band =
-    plan.sigma === null ? null : 2 * plan.sigma * Math.sqrt(days.length)
+    plan.sigma === null ? null : 2 * plan.sigma * Math.sqrt(counted.length)
   // Priced at the cycle's forecast when the plan started, as its actions were: the top tiers it kept the bill out of.
   const worth = Math.abs(
     billFor(plan.forecast_kwh, data.tiers, data.vat) -
@@ -80,8 +90,8 @@ export function PlanProgress({
     return result.ok
   }
 
-  const expectedSum = days.reduce((s, d) => s + d.expected, 0)
-  const actualSum = days.reduce((s, d) => s + d.actual, 0)
+  const expectedSum = counted.reduce((s, d) => s + d.expected, 0)
+  const actualSum = counted.reduce((s, d) => s + d.actual, 0)
   const labelOf = (a: PlanAction) =>
     a.device_id === null
       ? t("opportunities.alwaysOn")
@@ -98,7 +108,7 @@ export function PlanProgress({
   const thisWeek = weekOf(plan.start_on, data.today)
   // The week the user is in (the last one once the cycle has ended).
   const shown = Math.min(thisWeek, weekCount - 1)
-  const currentDays = days.filter(
+  const currentDays = counted.filter(
     (d) => weekOf(plan.start_on, d.date) === shown
   )
   const current = {
@@ -207,7 +217,7 @@ export function PlanProgress({
       </Tile>
 
       {/* The proof: the frozen expectation against the meter, the needle on the side that is ahead. */}
-      {days.length && !noModel ? (
+      {counted.length && !noModel ? (
         <BalanceMeter
           title={t(`progress.headline.${outcome}`, {
             kwh: f.kwh.format(Math.abs(cumulative)),
@@ -238,7 +248,7 @@ export function PlanProgress({
       <Tile
         title={ended ? t("progress.lastWeek") : t("progress.thisWeek")}
         description={
-          days.length ? t("progress.basis", { days: days.length }) : undefined
+          counted.length ? t("progress.basis", { days: counted.length }) : undefined
         }
         className="lg:col-span-12"
       >
@@ -339,7 +349,7 @@ export function PlanProgress({
                   {Array.from({ length: weekCount }, (_, w) => {
                     const from = Date.parse(plan.start_on) + w * 7 * DAY
                     const to = Math.min(from + 6 * DAY, Date.parse(plan.end_on))
-                    const week = days.filter(
+                    const week = counted.filter(
                       (d) => weekOf(plan.start_on, d.date) === w
                     )
                     const saved = week.reduce(
@@ -432,8 +442,14 @@ export function PlanProgress({
                         key: d.date,
                         label: f.date.format(at(d.date)),
                         value: d.actual,
+                        muted: d.away,
                       }))}
                       average={days.map((d) => d.expected)}
+                      bands={awayBands.map((b) => ({
+                        ...b,
+                        label: awayT("label"),
+                      }))}
+                      note={awayBands.length ? awayT("note") : undefined}
                       format={{ maximumFractionDigits: 1 }}
                       locales={locale}
                     />

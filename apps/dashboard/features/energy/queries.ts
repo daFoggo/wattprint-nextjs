@@ -2,6 +2,7 @@ import "server-only"
 
 import { getTranslations } from "next-intl/server"
 import { io } from "next/cache"
+import { unstable_rethrow } from "next/navigation"
 import { cache } from "react"
 import { z } from "zod"
 
@@ -13,8 +14,10 @@ import type messages from "@/messages/vi/energy.json"
 
 import { DAY, dateStart, localDate, localMidnight } from "./days"
 import { todaySoFar, usualWatts } from "./expected"
+import type { AwayPeriod } from "./schemas"
 import {
   fetchActivity,
+  fetchAway,
   fetchDetail,
   fetchDevice,
   fetchDevices,
@@ -278,4 +281,22 @@ export const getActivity = cache(async () => {
   const overview = await getOverview()
   if (!overview) return null
   return (await unlessByDay(fetchActivity(overview.accessToken))) ?? []
+})
+
+/**
+ * Periods when the home ran on standby only, over the last 90 days (matching the longest history chart).
+ * Deduped per request by React.cache; a failure becomes [] (logged) so an outage hides only the away band
+ * and never breaks the chart.
+ */
+export const getAwayPeriods = cache(async (): Promise<AwayPeriod[]> => {
+  const overview = await getOverview()
+  if (!overview) return []
+  const { now, accessToken } = overview
+  try {
+    return await fetchAway(accessToken, new Date(now - 90 * DAY), new Date(now))
+  } catch (error) {
+    unstable_rethrow(error)
+    console.error("away periods unavailable", error)
+    return []
+  }
 })

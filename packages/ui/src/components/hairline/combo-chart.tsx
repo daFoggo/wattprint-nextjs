@@ -32,6 +32,8 @@ export interface ComboDay {
   value: number;
   /** In the readout, e.g. "Thursday 2 October". Defaults to label. */
   title?: string;
+  /** Greyed out (e.g. away day) and excluded from the header total/average (patched (hairline/patch.mjs)). */
+  muted?: boolean;
 }
 
 export interface ComboChartProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -49,6 +51,10 @@ export interface ComboChartProps extends React.HTMLAttributes<HTMLDivElement> {
   unit?: string;
   format?: Intl.NumberFormatOptions;
   locales?: string | string[];
+  /** Shaded slot bands behind the bars (0..days.length), e.g. away periods (patched (hairline/patch.mjs)). */
+  bands?: { from: number; to: number; label?: string }[];
+  /** One-line note under the chart, e.g. explaining away bands (patched (hairline/patch.mjs)). */
+  note?: string;
 }
 
 const EASE = "cubic-bezier(0.16,1,0.3,1)";
@@ -127,6 +133,8 @@ export function ComboChart({
   unit, // patched (hairline/patch.mjs)
   format,
   locales,
+  bands, // patched (hairline/patch.mjs)
+  note, // patched (hairline/patch.mjs)
   className = "",
   ...props
 }: ComboChartProps) {
@@ -157,8 +165,9 @@ export function ComboChart({
     [averageProp, values, rolling],
   );
   const max = niceTop(Math.max(0, ...values, ...average));
-  const total = values.reduce((s, v) => s + v, 0);
-  const daily = n ? total / n : 0;
+  const counted = days.filter((d) => !d.muted); // patched (hairline/patch.mjs)
+  const total = counted.reduce((s, d) => s + d.value, 0);
+  const daily = counted.length ? total / counted.length : 0;
   const best = values.indexOf(Math.max(...values));
   const quiet = values.indexOf(Math.min(...values));
   const change = previous ? (total - previous) / previous : null;
@@ -349,6 +358,35 @@ export function ComboChart({
             className={`absolute inset-y-0 right-0 touch-pan-y select-none rounded-lg ${FOCUS}`}
             style={{ left: "var(--gutter)" }}
           >
+            {/* patched (hairline/patch.mjs): shaded slot bands behind the bars */}
+            {width > 0 &&
+              bands?.map((b, bi) => {
+                const left = Math.max(0, Math.min(width, b.from * slot));
+                const right = Math.max(0, Math.min(width, b.to * slot));
+                const w = right - left;
+                if (w < 1) return null;
+                const mid = left + w / 2;
+                const shift = mid < 36 ? "0%" : mid > width - 36 ? "-100%" : "-50%";
+                const labelX = mid < 36 ? left : mid > width - 36 ? right : mid;
+                return (
+                  <React.Fragment key={`${b.from}-${b.to}-${bi}`}>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute border-x border-dashed border-border bg-muted/80"
+                      style={{ left, width: w, top: TOP, height: plotH - TOP }}
+                    />
+                    {b.label ? (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute whitespace-nowrap rounded-sm bg-muted px-1.5 py-0.5 text-[10.5px] font-medium leading-none text-muted-foreground"
+                        style={{ left: labelX, top: TOP + 4, transform: `translateX(${shift})` }}
+                      >
+                        {b.label}
+                      </span>
+                    ) : null}
+                  </React.Fragment>
+                );
+              })}
             {days.map((d, i) => {
               const hovered = active === i;
               return (
@@ -364,7 +402,7 @@ export function ComboChart({
                       transformOrigin: "bottom",
                       // The bar is drawn full height and scaled, so its 4px rounded top stays round while it grows.
                       clipPath: `inset(${visible ? ((plotH - TOP) * (1 - d.value / max)).toFixed(1) : plotH - TOP}px 0 0 0 round 4px 4px 0 0)`,
-                      background: BAR,
+                      background: d.muted ? "var(--muted-foreground)" : BAR, // patched (hairline/patch.mjs)
                       opacity: hovered ? 1 : active !== null ? 0.18 : 0.32,
                       transition: reduced ? "none" : `clip-path 640ms ${EASE} ${Math.min(i, 40) * 14}ms, opacity 240ms ${EASE}`,
                     }}
@@ -438,6 +476,8 @@ export function ComboChart({
             </div>
           ))}
         </dl>
+        {/* patched (hairline/patch.mjs): one-line note under the chart */}
+        {note ? <p className="mt-3 text-xs text-muted-foreground">{note}</p> : null}
 
         <p aria-live="polite" className="sr-only">
           {keyboard && active !== null ? `${name(active)}: ${fmt(values[active])}, ${series[1].toLowerCase()} ${fmt(average[active])}` : ""}

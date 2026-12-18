@@ -13,6 +13,7 @@ import {
   measurable,
   saving,
   outcomeOf,
+  planAwayBands,
   plannedDevices,
   preselected,
   tierOf,
@@ -186,6 +187,19 @@ describe("outcomeOf", () => {
       ranDays: 0,
     })
   })
+  it("leaves away days out of saved, band, and verdict", () => {
+    const o = outcomeOf({
+      ...plan,
+      stopped_at: null,
+      days: [
+        { expected: 12, actual: 10, away: false },
+        { expected: 12, actual: 2, away: true },
+      ],
+    })
+    expect(o.saved).toBe(2)
+    expect(o.band).toBe(6)
+    expect(o.verdict).toBe("early")
+  })
 })
 
 describe("measuredBy", () => {
@@ -327,6 +341,43 @@ describe("deviceVs", () => {
     expect(
       deviceVs(days, "w", usual, null, "2026-11-20", "2026-11-23")
     ).toBeNull()
+  })
+  it("leaves away days out of the frozen device average", () => {
+    const withAway = [
+      ...days,
+      {
+        date: "2026-11-22",
+        expected: 9,
+        actual: 1,
+        away: true,
+        devices: { k: { expected: 10, actual: 0 } },
+      },
+    ]
+    expect(
+      deviceVs(withAway, "k", usual, 1.5, "2026-11-20", "2026-11-23")
+    ).toEqual({
+      now: 0.9,
+      before: 1.1,
+      weather: true,
+    })
+  })
+})
+
+describe("planAwayBands", () => {
+  it("groups contiguous away days into slot bands and returns [] when none", () => {
+    expect(planAwayBands([{ away: false }, { away: false }])).toEqual([])
+    expect(
+      planAwayBands([
+        { away: false },
+        { away: true },
+        { away: true },
+        { away: false },
+        { away: true },
+      ])
+    ).toEqual([
+      { from: 1, to: 3 },
+      { from: 4, to: 5 },
+    ])
   })
 })
 

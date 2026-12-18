@@ -113,3 +113,15 @@ export const ExpectedHourSchema = z.object({
   kwh: z.number().nullable(),
 })
 export type ExpectedHour = z.infer<typeof ExpectedHourSchema>
+
+/**
+ * GET /energy/away: a stretch of a day or more when the home ran on standby only.
+ * `start` and `end` are parsed to epoch ms; whole local days for members who see days only.
+ */
+export const AwayPeriodSchema = z.object({
+  start: Instant.transform((v) => Date.parse(v)),
+  end: Instant.transform((v) => Date.parse(v)),
+  kind: z.literal("away").default("away"),
+  confidence: z.number().min(0).max(1),
+})
+export type AwayPeriod = z.infer<typeof AwayPeriodSchema>

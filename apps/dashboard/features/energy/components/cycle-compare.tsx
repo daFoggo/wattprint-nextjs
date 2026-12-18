@@ -5,7 +5,9 @@ import { TrendChart } from "@workspace/ui/components/hairline/trend-chart"
 import { ChartKey } from "@/components/shared/chart-key"
 import { Tile } from "@/components/shared/tile"
 
+import { clipAwayBands } from "../away"
 import { dateStart, DAY, localDate, monthBefore, type Day } from "../days"
+import type { AwayPeriod } from "../schemas"
 
 const running = (values: number[]) => {
   let sum = 0
@@ -20,19 +22,28 @@ export function CycleCompare({
   days,
   start,
   now,
+  away = [],
   className,
 }: {
   days: Day[]
   /** First day of the running cycle, "YYYY-MM-DD". */
   start: string
   now: number
+  away?: AwayPeriod[]
   className?: string
 }) {
   const t = useTranslations("energy.cycleCompare")
+  const awayT = useTranslations("energy.away")
   const k = useTranslations("energy.chartKey")
   const locale = useLocale()
   const current = days.filter((d) => d.date >= start)
   if (!current.length) return null
+  const buckets = current.map((d) => dateStart(d.date))
+  const bands = clipAwayBands(
+    away,
+    buckets[0]!,
+    buckets[buckets.length - 1]! + DAY
+  )
   const kwh = new Map(days.map((d) => [d.date, d.value]))
   const before = dateStart(monthBefore(start))
   const previous = current.map(
@@ -62,7 +73,7 @@ export function CycleCompare({
       <>
         <TrendChart
           label={t("title")}
-          buckets={current.map((d) => dateStart(d.date))}
+          buckets={buckets}
           values={total}
           previous={was}
           previousLabel={t("previous")}
@@ -71,7 +82,11 @@ export function CycleCompare({
           format={{ maximumFractionDigits: 1 }}
           now={now}
           locale={locale}
+          bands={bands.map((b) => ({ ...b, label: awayT("label") }))}
         />
+        {bands.length ? (
+          <p className="text-xs text-muted-foreground">{awayT("note")}</p>
+        ) : null}
         <ChartKey
           items={[
             { label: k("now") },

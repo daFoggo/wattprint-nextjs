@@ -4,7 +4,9 @@ import { TrendChart } from "@workspace/ui/components/hairline/trend-chart"
 
 import { Tile } from "@/components/shared/tile"
 
-import { backgroundLoad, dateStart, localDate } from "../days"
+import { clipAwayBands } from "../away"
+import { backgroundLoad, dateStart, DAY, localDate } from "../days"
+import type { AwayPeriod } from "../schemas"
 
 const HOURS_A_YEAR = 8_760
 
@@ -16,20 +18,27 @@ export function Standby({
   baseline,
   price,
   now,
+  away = [],
   className,
 }: {
   baseline: { date: string; watts: number }[]
   /** VND per kWh, VAT included; leaves out the cost when the home has no tariff. */
   price: number | null
   now: number
+  away?: AwayPeriod[]
   className?: string
 }) {
   const t = useTranslations("energy.standby")
+  const awayT = useTranslations("energy.away")
   const locale = useLocale()
   // Whole days only: today's lowest so far covers a few hours.
   const last = baseline.filter((d) => d.date < localDate(now)).slice(-30)
   const watts = backgroundLoad(baseline, now)
   if (watts === null) return null
+  const buckets = last.map((d) => dateStart(d.date))
+  const bands = buckets.length
+    ? clipAwayBands(away, buckets[0]!, buckets[buckets.length - 1]! + DAY)
+    : []
   const kwh = (watts * HOURS_A_YEAR) / 1000
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const vnd = new Intl.NumberFormat(locale, {
@@ -58,14 +67,18 @@ export function Standby({
       </dl>
       <TrendChart
         label={t("chart")}
-        buckets={last.map((d) => dateStart(d.date))}
+        buckets={buckets}
         values={last.map((d) => d.watts)}
         interval="day"
         unit="W"
         format={{ maximumFractionDigits: 0 }}
         now={now}
         locale={locale}
+        bands={bands.map((b) => ({ ...b, label: awayT("label") }))}
       />
+      {bands.length ? (
+        <p className="text-xs text-muted-foreground">{awayT("note")}</p>
+      ) : null}
     </Tile>
   )
 }

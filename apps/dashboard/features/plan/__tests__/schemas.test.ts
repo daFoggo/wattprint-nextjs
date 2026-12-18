@@ -49,11 +49,44 @@ describe("PlanSchema", () => {
       date: "2026-11-20",
       expected: 12.9,
       actual: 12.5,
+      away: false,
       devices: {
         "0192a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5d": { expected: 1.2, actual: 0.9 },
       },
     })
     expect("extra" in plan).toBe(false)
+  })
+
+  it("reads PlanDay.away and defaults missing or unknown values to false", () => {
+    const plan = PlanSchema.parse({
+      id: "0192a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c",
+      start_on: "2026-12-14",
+      end_on: "2026-12-20",
+      model_version: "ctx-v2",
+      sigma: 2.5,
+      bias: 0,
+      forecast_kwh: 300,
+      actions: [action],
+      days: [
+        { date: "2026-12-15", expected: 10, actual: 9, devices: {} },
+        {
+          date: "2026-12-16",
+          expected: 10,
+          actual: 2,
+          away: true,
+          devices: {},
+        },
+        {
+          date: "2026-12-17",
+          expected: 10,
+          actual: 2,
+          away: "unknown",
+          devices: {},
+        },
+      ],
+      status: "active",
+    })
+    expect(plan.days.map((d) => d.away)).toEqual([false, true, false])
   })
 })
 
