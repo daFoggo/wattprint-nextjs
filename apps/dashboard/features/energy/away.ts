@@ -52,6 +52,19 @@ export function clipDailyBands(
   }))
 }
 
+/** True when away periods cover at least half of `[rangeStart, rangeEnd]`. */
+export function isMostlyAway(
+  periods: readonly TimeBand[],
+  rangeStart: number,
+  rangeEnd: number
+) {
+  const covered = clipAwayBands(periods, rangeStart, rangeEnd).reduce(
+    (sum, b) => sum + (b.end - b.start),
+    0
+  )
+  return covered > 0 && covered >= (rangeEnd - rangeStart) / 2
+}
+
 /** True when `t` (epoch ms) falls inside any `[start, end)` away band. */
 export function isInAwayBand(t: number, bands: readonly TimeBand[]) {
   return bands.some((b) => t >= b.start && t < b.end)

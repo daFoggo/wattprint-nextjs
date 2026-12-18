@@ -12,6 +12,7 @@ import { type CycleBill, cyclePrice } from "@/lib/price"
 
 import type messages from "@/messages/vi/energy.json"
 
+import { isMostlyAway } from "./away"
 import { DAY, dateStart, localDate, localMidnight } from "./days"
 import { todaySoFar, usualWatts } from "./expected"
 import type { AwayPeriod } from "./schemas"
@@ -165,15 +166,24 @@ export const getPower = cache(async () => {
   return { now, ranges, usual: day ? { day } : {}, coarsened }
 })
 
-/** Today's measured kWh against what the home's model expected for those hours; null without a model or a home. */
+/**
+ * Today's measured kWh against what the home's model expected for those hours, and whether the home was away for
+ * most of the day so far (the comparison then says nothing); null without a model or a home.
+ */
 export const getTodayUsual = cache(async () => {
   const overview = await getOverview()
   if (!overview) return null
   const { now, accessToken } = overview
-  const hours = await unlessByDay(
-    fetchExpected(accessToken, new Date(localMidnight(now)), new Date(now))
+  const [hours, away] = await Promise.all([
+    unlessByDay(
+      fetchExpected(accessToken, new Date(localMidnight(now)), new Date(now))
+    ),
+    getAwayPeriods(),
+  ])
+  const today = hours && todaySoFar(hours, now)
+  return (
+    today && { ...today, away: isMostlyAway(away, localMidnight(now), now) }
   )
-  return hours && todaySoFar(hours, now)
 })
 
 /** VND per kWh with VAT, for a home without a tariff (about the 2025 tariff's average). */
@@ -210,7 +220,8 @@ const tips = cache(async () => {
 })
 
 /** The running cycle's price (`cyclePrice`); before the cycle has kWh, the average rate. */
-const pricePerKwh = (bill: CycleBill | null | undefined) => cyclePrice(bill) ?? PRICE
+const pricePerKwh = (bill: CycleBill | null | undefined) =>
+  cyclePrice(bill) ?? PRICE
 
 const getDeviceRows = cache(async () => {
   const { accessToken } = await requirePermission("account:view")

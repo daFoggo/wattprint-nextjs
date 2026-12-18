@@ -86,10 +86,11 @@ export function BillSummary({
 }: {
   bill: CurrentBill
   /** Today's measured kWh against what the home's usage model expected for those hours; none without a model. */
-  usual?: { actual: number; expected: number } | null
+  usual?: { actual: number; expected: number; away: boolean } | null
   className?: string
 }) {
   const t = useTranslations("billing")
+  const awayT = useTranslations("energy.away")
   const locale = useLocale()
   const { vnd, kwh } = formats(locale)
   const tier = bill.tiers.find((x) => x.tier_no === bill.tier_no)
@@ -187,7 +188,11 @@ export function BillSummary({
               ),
             })}
           </p>
-          {vsUsual !== null ? (
+          {usual?.away ? (
+            <Badge size="sm" className="self-start">
+              {awayT("label")}
+            </Badge>
+          ) : vsUsual !== null ? (
             <p className="text-sm text-muted-foreground">
               {Math.abs(vsUsual) < 0.05
                 ? t("billSummary.asUsual")

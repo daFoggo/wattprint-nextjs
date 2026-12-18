@@ -213,3 +213,23 @@ describe("getAwayPeriods", () => {
     await expect(next.getAwayPeriods()).rejects.toBe(redirect)
   })
 })
+
+describe("getTodayUsual", () => {
+  const at = (time: string) => Date.parse(`2026-12-16T${time}+07:00`)
+
+  it.each([
+    ["00:00", true],
+    ["11:00", false],
+  ])("marks today away when the home left at %s", async (left, away) => {
+    vi.resetModules()
+    vi.useFakeTimers({ toFake: ["Date"], now: at("12:00") })
+    try {
+      fetchExpected.mockResolvedValueOnce([{ ts: at("00:00"), kwh: 1, p50: 2 }])
+      fetchAway.mockResolvedValueOnce([{ start: at(left), end: at("12:00") }])
+      const { getTodayUsual } = await import("../queries")
+      expect(await getTodayUsual()).toEqual({ actual: 1, expected: 2, away })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
