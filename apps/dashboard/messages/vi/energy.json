@@ -4,7 +4,8 @@
   "last7Days": "7 ngày qua",
   "away": {
     "label": "Vắng nhà",
-    "note": "Nhà chạy ở mức chờ, không tính vào mức dùng thường lệ."
+    "note": "Nhà chạy ở mức chờ, không tính vào mức dùng thường lệ.",
+    "planNote": "Nhà chạy ở mức chờ, không tính vào mức tiết kiệm."
   },
   "dailyTrend": {
     "title": "Điện năng mỗi ngày, 30 ngày qua",

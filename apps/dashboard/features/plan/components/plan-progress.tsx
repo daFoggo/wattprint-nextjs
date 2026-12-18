@@ -449,7 +449,7 @@ export function PlanProgress({
                         ...b,
                         label: awayT("label"),
                       }))}
-                      note={awayBands.length ? awayT("note") : undefined}
+                      note={awayBands.length ? awayT("planNote") : undefined}
                       format={{ maximumFractionDigits: 1 }}
                       locales={locale}
                     />

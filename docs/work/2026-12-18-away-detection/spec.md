@@ -25,3 +25,11 @@ Show detected away periods (`GET /api/v1/energy/away?since=<aware datetime>&unti
    - Plain one-line note under the chart only when the visible range contains an away period (`energy.away.note`: `Nhà chạy ở mức chờ, không tính vào mức dùng thường lệ.` / `Home ran on standby; left out of usual usage.`).
 5. Hairline `TrendChart` and `ComboChart` changes go through `packages/ui/hairline/patch.mjs` and are documented in `docs/design-system.md`.
 6. Tests for Zod parsing, query fallback, and band clipping/geometry.
+
+## Addendum: plan charts (added after R1)
+
+The first commit also reached the savings plan (`PlanDay.away`, `features/plan/math.ts`, `plan-progress`, `plan-record`, greyed `muted` combo bars). This was missing from the scope above.
+
+Reason: the backend's plan progress already leaves away days out of the savings and the measured-day count. The client must not add them back: away days are drawn greyed and shaded, and `ComboChart` leaves them out of its total, daily average, best and quietest day and the "over N days" texts (counted days only). The note under a plan chart says the days are left out of the savings (`energy.away.planNote`), not of "usual usage", which is the energy-history wording.
+
+Optional data: `fetchAway` aborts after 2 s (`AWAY_TIMEOUT_MS`), so a hung away endpoint shows no bands instead of holding the charts on skeletons.

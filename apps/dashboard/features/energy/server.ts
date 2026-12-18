@@ -78,6 +78,9 @@ export async function fetchExpected(token: string, from: Date, to: Date) {
     .parse(await apiFetch(`/expected?${query}`, { token }))
 }
 
+/** The bands are optional: past this a hung request is dropped (the caller shows none) rather than holding the charts. */
+export const AWAY_TIMEOUT_MS = 2000
+
 export async function fetchAway(token: string, since: Date, until: Date) {
   const query = new URLSearchParams({
     since: since.toISOString(),
@@ -85,5 +88,8 @@ export async function fetchAway(token: string, since: Date, until: Date) {
   })
   return z
     .array(AwayPeriodSchema)
-    .parse(await apiFetch(`/energy/away?${query}`, { token }))
+    .parse(await apiFetch(`/energy/away?${query}`, {
+      token,
+      signal: AbortSignal.timeout(AWAY_TIMEOUT_MS),
+    }))
 }

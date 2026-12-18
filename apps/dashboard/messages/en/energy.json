@@ -4,7 +4,8 @@
   "last7Days": "Last 7 days",
   "away": {
     "label": "Away",
-    "note": "Home ran on standby; left out of usual usage."
+    "note": "Home ran on standby; left out of usual usage.",
+    "planNote": "Home ran on standby; left out of the savings."
   },
   "dailyTrend": {
     "title": "Energy each day, last 30 days",

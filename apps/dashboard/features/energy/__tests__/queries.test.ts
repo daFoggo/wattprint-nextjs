@@ -16,7 +16,8 @@ vi.mock("react", async (orig) => ({
   },
 }))
 vi.mock("next/cache", () => ({ io: async () => {} }))
-vi.mock("next/navigation", () => ({ unstable_rethrow: () => {} }))
+const rethrow = vi.hoisted(() => vi.fn())
+vi.mock("next/navigation", () => ({ unstable_rethrow: rethrow }))
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => key,
 }))
@@ -45,14 +46,17 @@ const refuse = () => {
 }
 const fetchSeries = vi.fn(async (): Promise<unknown[]> => refuse())
 const fetchExpected = vi.fn(async (): Promise<unknown[]> => refuse())
-const fetchAway = vi.fn(async (): Promise<unknown[]> => [])
+const fetchAway = vi.fn(
+  async (_since?: Date, _until?: Date): Promise<unknown[]> => []
+)
 let detail = "daily"
 vi.mock("../server", () => ({
   fetchOverview: () => fetchOverview(),
   fetchDetail: async () => detail,
   fetchSeries: () => fetchSeries(),
   fetchExpected: () => fetchExpected(),
-  fetchAway: () => fetchAway(),
+  fetchAway: (_token: string, since: Date, until: Date) =>
+    fetchAway(since, until),
   fetchActivity: async () => refuse(),
   fetchDevices: () => fetchDevices(),
   fetchDevice: () => fetchDevice(),
@@ -188,5 +192,24 @@ describe("getAwayPeriods", () => {
     } finally {
       errorSpy.mockRestore()
     }
+  })
+
+  it("asks for the last 90 days, ending now", async () => {
+    vi.resetModules()
+    await (await import("../queries")).getAwayPeriods()
+    const [since, until] = fetchAway.mock.calls.at(-1)!
+    expect(until!.getTime() - since!.getTime()).toBe(90 * 86_400_000)
+    expect(Math.abs(until!.getTime() - Date.now())).toBeLessThan(60_000)
+  })
+
+  it("lets a Next redirect through instead of hiding it as an outage", async () => {
+    vi.resetModules()
+    const redirect = new Error("NEXT_REDIRECT")
+    fetchAway.mockRejectedValueOnce(redirect)
+    rethrow.mockImplementationOnce((e: unknown) => {
+      throw e
+    })
+    const next = await import("../queries")
+    await expect(next.getAwayPeriods()).rejects.toBe(redirect)
   })
 })

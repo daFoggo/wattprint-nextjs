@@ -166,10 +166,10 @@ export function ComboChart({
   );
   const max = niceTop(Math.max(0, ...values, ...average));
   const counted = days.filter((d) => !d.muted); // patched (hairline/patch.mjs)
-  const total = counted.reduce((s, d) => s + d.value, 0);
-  const daily = counted.length ? total / counted.length : 0;
-  const best = values.indexOf(Math.max(...values));
-  const quiet = values.indexOf(Math.min(...values));
+  const total = counted.reduce((s, d) => s + d.value, 0); // patched (hairline/patch.mjs)
+  const daily = counted.length ? total / counted.length : 0; // patched (hairline/patch.mjs)
+  const best = days.reduce((m, d, i) => (d.muted || (m >= 0 && d.value <= values[m]) ? m : i), -1); // patched (hairline/patch.mjs)
+  const quiet = days.reduce((m, d, i) => (d.muted || (m >= 0 && d.value >= values[m]) ? m : i), -1); // patched (hairline/patch.mjs)
   const change = previous ? (total - previous) / previous : null;
 
   // The plot's height is set by the card's width in CSS; read it so the drawing fits.
@@ -358,35 +358,42 @@ export function ComboChart({
             className={`absolute inset-y-0 right-0 touch-pan-y select-none rounded-lg ${FOCUS}`}
             style={{ left: "var(--gutter)" }}
           >
-            {/* patched (hairline/patch.mjs): shaded slot bands behind the bars */}
+            {/* patched (hairline/patch.mjs): shaded slot bands; a label shows only where it fits */}
             {width > 0 &&
-              bands?.map((b, bi) => {
-                const left = Math.max(0, Math.min(width, b.from * slot));
-                const right = Math.max(0, Math.min(width, b.to * slot));
-                const w = right - left;
-                if (w < 1) return null;
-                const mid = left + w / 2;
-                const shift = mid < 36 ? "0%" : mid > width - 36 ? "-100%" : "-50%";
-                const labelX = mid < 36 ? left : mid > width - 36 ? right : mid;
-                return (
-                  <React.Fragment key={`${b.from}-${b.to}-${bi}`}>
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute border-x border-dashed border-border bg-muted/80"
-                      style={{ left, width: w, top: TOP, height: plotH - TOP }}
-                    />
-                    {b.label ? (
-                      <span
+              (() => {
+                let prevEnd = -Infinity; // patched (hairline/patch.mjs)
+                return bands?.map((b, bi) => {
+                  const left = Math.max(0, Math.min(width, b.from * slot));
+                  const right = Math.max(0, Math.min(width, b.to * slot));
+                  const w = right - left;
+                  if (w < 1) return null;
+                  const mid = left + w / 2;
+                  const shift = mid < 36 ? "0%" : mid > width - 36 ? "-100%" : "-50%";
+                  const labelX = mid < 36 ? left : mid > width - 36 ? right : mid;
+                  const labelW = (b.label?.length ?? 0) * 6 + 12; // patched (hairline/patch.mjs)
+                  const labelLeft = labelX - (shift === "0%" ? 0 : shift === "-100%" ? labelW : labelW / 2); // patched (hairline/patch.mjs)
+                  const showLabel = !!b.label && w >= labelW && labelLeft >= prevEnd + 4; // patched (hairline/patch.mjs)
+                  if (showLabel) prevEnd = labelLeft + labelW; // patched (hairline/patch.mjs)
+                  return (
+                    <React.Fragment key={`${b.from}-${b.to}-${bi}`}>
+                      <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute whitespace-nowrap rounded-sm bg-muted px-1.5 py-0.5 text-[10.5px] font-medium leading-none text-muted-foreground"
-                        style={{ left: labelX, top: TOP + 4, transform: `translateX(${shift})` }}
-                      >
-                        {b.label}
-                      </span>
-                    ) : null}
-                  </React.Fragment>
-                );
-              })}
+                        className="pointer-events-none absolute border-x border-dashed border-border bg-muted/80"
+                        style={{ left, width: w, top: TOP, height: plotH - TOP }}
+                      />
+                      {showLabel ? (
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute whitespace-nowrap rounded-sm bg-muted px-1.5 py-0.5 text-[10.5px] font-medium leading-none text-muted-foreground"
+                          style={{ left: labelX, top: TOP + 4, transform: `translateX(${shift})` }}
+                        >
+                          {b.label}
+                        </span>
+                      ) : null}
+                    </React.Fragment>
+                  );
+                });
+              })()}
             {days.map((d, i) => {
               const hovered = active === i;
               return (
@@ -464,7 +471,7 @@ export function ComboChart({
         <dl className="mt-4 grid grid-cols-3 divide-x divide-border border-t border-border pt-2.5 @md:mt-5 @md:pt-3">
           {[
             { label: t("Best day"), value: values[best] ?? 0, note: days[best]?.label },
-            { label: t("Daily average"), value: daily, note: t("over {n} days", { n }) },
+            { label: t("Daily average"), value: daily, note: t("over {n} days", { n: counted.length /* patched (hairline/patch.mjs) */ }) },
             { label: t("Quietest day"), value: values[quiet] ?? 0, note: days[quiet]?.label },
           ].map((t) => (
             <div key={t.label} className="min-w-0 px-2.5 first:pl-0 last:pr-0 @md:px-3.5">
@@ -485,7 +492,7 @@ export function ComboChart({
         {/* patched (hairline/patch.mjs): a <table> ignores the 1px height of sr-only, so a div carries it. */}
         <div className="sr-only"><table>
           <caption>
-            {t("{title}: {total} over {n} days", { title, total: fmt(total), n })}
+            {t("{title}: {total} over {n} days", { title, total: fmt(total), n: counted.length /* patched (hairline/patch.mjs) */ })}
           </caption>
           <thead>
             <tr>

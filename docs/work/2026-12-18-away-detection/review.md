@@ -14,3 +14,15 @@
 ## Rulings & Minors
 
 - None open.
+
+## R1 findings and rulings (fix pass, base 56bfbb4 / 494c785)
+
+| # | Finding | Ruling |
+| :-- | :-- | :-- |
+| 1 | `ComboChart` labels used all days and best/quiet could pick an away day | Fixed in `patch.mjs`: counted days only for the tile, the screen-reader caption, best and quietest. Test `hairline/combo-chart.test.mjs` (14 days, 2 away: one very high, one very low). |
+| 2 | Plan part missing from the spec | Fixed: addendum in `spec.md`. |
+| 3 | Slow away endpoint held all charts | Fixed: `fetchAway` aborts after 2 s (`AWAY_TIMEOUT_MS`); the existing catch returns `[]`. Test `server.test.ts` (hung request rejects at the timeout). |
+| 4 | Query test gaps | Fixed: window is exactly 90 days ending now; a `unstable_rethrow` redirect is not swallowed. |
+| 5 | Band labels overlap at 375 px | Fixed: a label shows only when its band is at least as wide as the label and clears the previous label by 4 px. Not unit-tested (the chart measures its width in the browser, so a server render draws no bands). |
+| 6 | Patch markers | Fixed: every new line and block carries `patched (hairline/patch.mjs)`. |
+| 7 | Plan reused the energy note | Fixed: `energy.away.planNote` (vi, en), used by `plan-progress` and `plan-record`. |
