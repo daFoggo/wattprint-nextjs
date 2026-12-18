@@ -86,10 +86,10 @@ export async function fetchAway(token: string, since: Date, until: Date) {
     since: since.toISOString(),
     until: until.toISOString(),
   })
-  return z
-    .array(AwayPeriodSchema)
-    .parse(await apiFetch(`/energy/away?${query}`, {
+  return z.array(AwayPeriodSchema).parse(
+    await apiFetch(`/energy/away?${query}`, {
       token,
       signal: AbortSignal.timeout(AWAY_TIMEOUT_MS),
-    }))
+    })
+  )
 }

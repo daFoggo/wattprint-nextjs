@@ -248,7 +248,9 @@ export function PlanProgress({
       <Tile
         title={ended ? t("progress.lastWeek") : t("progress.thisWeek")}
         description={
-          counted.length ? t("progress.basis", { days: counted.length }) : undefined
+          counted.length
+            ? t("progress.basis", { days: counted.length })
+            : undefined
         }
         className="lg:col-span-12"
       >
