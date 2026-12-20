@@ -1,6 +1,6 @@
 """Slide catalog: every layout of the design system on WattPrint content, reused by each course deck.
 
-Run: uv run catalog.py, then .\embed-fonts.ps1 slides-catalog.pptx
+Run: uv run catalog.py, then .\\embed-fonts.ps1 slides-catalog.pptx
 Spec: wattprint-nextjs/docs/work/2026-12-10-slide-design-system/spec.md
 Figures are WattPrint's own where they exist; a slide whose figures are not measured says "minh họa" in its source line.
 """
@@ -338,7 +338,7 @@ def chart_rail(d):
         bar(d, x0 + 12 + i * 52, base, bw, v * scale, BRAND if 18 <= i <= 21 else TINT3)
         if i % 3 == 0:
             d.text(x0 + i * 52, base + 12, 64, 24, P(R(f"{i:02d}", 12, MUTED, font=MONO), align="ctr"), inset=False)
-    d.text(M, 264, 900, 24, P(mono("kWh mỗi giờ · trung bình 30 ngày", 10)), inset=False)
+    d.text(M, 232, 900, 24, P(mono("kWh mỗi giờ · trung bình 30 ngày", 10)), inset=False)
     rail(d, 1440, 312, 384, [("Đỉnh", "19 giờ, 1,48 kWh. Điều hòa và bếp điện chạy cùng lúc."),
                              ("Gợi ý", "Dời máy giặt sang sau 22 giờ giúp giảm đỉnh khoảng 12 %.")])
 

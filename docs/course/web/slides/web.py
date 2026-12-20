@@ -281,12 +281,13 @@ def s11_stack(d):
         x = M + i * (cw + 32)
         d.text(x, 248, cw, 28, P(mono(head, 12, BRAND_T)), inset=False)
         d.shape(x, 288, cw, 2, fill=INK)
+        off = 56 if any(r[0] for r in rows) else 0  # a column without logos uses the full width
         for j, (lg, n, v) in enumerate(rows):
             y = 296 + j * 80
             if lg:
                 tech(d, lg, x, y + 20, 36)
-            d.text(x + 56, y + 8, cw - 56, 32, P(R(n, 19, INK, font=SEMI)), inset=False)
-            d.text(x + 56, y + 40, cw - 56, 28, P(mono(v, 11)), inset=False)
+            d.text(x + off, y + 8, cw - off, 32, P(R(n, 19, INK, font=SEMI)), inset=False)
+            d.text(x + off, y + 40, cw - off, 28, P(mono(v, 11)), inset=False)
             d.shape(x, y + 79, cw, 1, fill=RULE)
     d.text(M, 952, RIGHT - M, 28, P(mono("Vercel · Docker Compose · GitHub Actions · Turborepo 2.11 · pnpm 12.29 · Vitest 5 · pytest · ESLint 10 · Mailpit (dev)", 10)), inset=False)
 
@@ -604,7 +605,7 @@ def s23_team(d):
             y = 380 + j * 120
             d.text(x + 40, y, 480, 24, P(mono(head, 11)), inset=False)
             d.text(x + 40, y + 28, 480, 72, P(R(body, 18, INK2), line=26), inset=False)
-        d.text(x + 40, 660, 300, 48, P(R(pct, 32, BRAND_T, font=MONO_M), R(" % commit của nhóm", 14, MUTED, font=MED)),
+        d.text(x + 40, 660, 480, 48, P(R(pct, 32, BRAND_T, font=MONO_M), R(" % commit của nhóm", 14, MUTED, font=MED)),
                inset=False)
     card(d, M, 768, RIGHT - M, 176, fill=TINT2, line=None)
     d.text(M + 32, 792, 600, 24, P(mono("Hướng phát triển", 11, BRAND_T)), inset=False)
@@ -733,7 +734,7 @@ def b5_splitting(d):
         ["next/dynamic", "Avatar ở dải Wappi của landing", "Script nặng nhất của dải, tải sau hydrate"],
         ["React.lazy", "Theme đăng nhập Keycloak", "Mỗi trang đăng nhập tải phần của nó"],
         ["useCallback", "Hàm của copilot-provider", "Thread không render lại khi provider đổi"],
-        ["useMemo", "Giá trị Context của panel", "Component dùng Context chỉ render khi giá trị đổi"],
+        ["useMemo", "Giá trị Context của panel", "Component dùng Context chỉ render khi nó đổi"],
         ["Server Components", "Phần không cần tương tác", "Không gửi JavaScript xuống trình duyệt"],
         ["optimizePackageImports", "Icon @tabler, cả hai app", "Chỉ đóng gói icon đang dùng"],
     ], row_h=88 * 3 // 4, size=18, hi=0)
@@ -898,7 +899,7 @@ def b15_wappi(d):
                    ("Gọi công cụ", "25 công cụ, tối đa 4 vòng, giới hạn trong hộ"),
                    ("Stream SSE", "meta, step, token rồi done hoặc error")])
     ledger(d, M, 440, [520, 1208], ["Quy tắc", "Cách làm"], [
-        ["Lệnh ghi", "Chạy thử và lưu thẻ đề xuất ở ai.ai_action; xác nhận mới chạy với khóa idempotent, hỗ trợ hoàn tác và SSE action_result"],
+        ["Lệnh ghi", "Lưu thẻ đề xuất ở ai.ai_action; xác nhận mới chạy, khóa idempotent, hoàn tác được, SSE action_result"],
         ["Mức chi tiết", "Hộ chọn theo ngày thì công cụ trả detail_note, Wappi nói rõ giới hạn"],
         ["Nhà cung cấp hỏng", "Chuyển sang nhà kế tiếp, nhà hỏng nghỉ 60 giây"],
         ["Một công cụ lỗi", "Vẫn trả lời từ phần còn lại; widget hỏng bị bỏ riêng"],

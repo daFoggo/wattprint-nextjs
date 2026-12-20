@@ -2,7 +2,7 @@
 
 Phone: iPhone 14 Pro from devices.css (MIT, wattprint-expo/docs/design-system/vendor/devices-css).
 Desktop: a plain browser window drawn in CSS, clipped so the screenshot follows the rounded corners.
-Run: uv run frames.py [screenshot dir] (needs Microsoft Edge; default dir web/report/img). Rerun only when a screenshot changes.
+Run: uv run frames.py [screenshot dir] (needs Google Chrome; default dir web/report/img). Rerun only when a screenshot changes.
 """
 # /// script
 # requires-python = ">=3.12"
@@ -20,7 +20,7 @@ HERE = Path(__file__).parent
 IMG = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE.parent / "web" / "report" / "img"
 OUT = IMG / "frames"  # beside its screenshots, so a deck never reads another deck's frames
 CSS = HERE.parents[2].parent / "wattprint-expo" / "docs" / "design-system" / "vendor" / "devices-css" / "devices.min.css"
-EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 
 PHONE = """<div class="device device-iphone-14-pro"><div class="device-frame">
 <img class="device-screen" src="{src}" style="object-fit:cover;object-position:top"></div>
@@ -42,7 +42,7 @@ def render(html, out, w, h):
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "f.html"
         src.write_text(page, encoding="utf-8")
-        subprocess.run([EDGE, "--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2",
+        subprocess.run([CHROME, "--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2",
                         "--default-background-color=00000000", f"--window-size={w + 16},{h + 200}",
                         f"--screenshot={out}", f"--user-data-dir={tmp}", src.as_uri()],
                        check=True, capture_output=True, timeout=60)
