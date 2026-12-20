@@ -16,8 +16,9 @@ Dashboard pages are served under `wattprint-web.vercel.app` (multi-zone rewrite)
 | 08-savings-plan.png | Savings plan | `/dashboard/plan` | 2026-12-20 | demo guest |
 | 09-alerts.png | Alerts | `/dashboard/alerts` | 2026-12-20 | demo guest |
 | 10-wappi-consent.png | Wappi chat, consent dialog before first use | `/dashboard/copilot` | 2026-12-20 | demo guest |
+| 10-wappi-answer.png | Wappi answer to "Thiết bị nào tốn điện nhất?" with the per-device chart | `/dashboard/copilot` | 2026-12-20 | demo guest (consent accepted with the owner's approval) |
 | 11-privacy.png | Privacy and data settings | `/dashboard/settings/privacy` | 2026-12-20 | demo guest |
 | 12-home-settings.png | Home settings (invite code, demo view) | `/dashboard/settings` | 2026-12-20 | demo guest |
 | 13-notification-settings.png | Notification settings | `/dashboard/settings/notifications` | 2026-12-20 | demo guest |
 
-Not captured: Wappi reply (needs the user's data-sharing consent), members page (403 for guest viewer).
+Not captured: members page (403 for guest viewer).
