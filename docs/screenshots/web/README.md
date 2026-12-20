@@ -20,5 +20,5 @@ Dashboard pages are served under `wattprint-web.vercel.app` (multi-zone rewrite)
 | 11-privacy.png | Privacy and data settings | `/dashboard/settings/privacy` | 2026-12-20 | demo guest |
 | 12-home-settings.png | Home settings (invite code, demo view) | `/dashboard/settings` | 2026-12-20 | demo guest |
 | 13-notification-settings.png | Notification settings | `/dashboard/settings/notifications` | 2026-12-20 | demo guest |
+| 14-members.png | Members of the owner's own home, invite button (light theme, 1568x727) | `/dashboard/settings/members` | 2026-12-20 | owner account (user's Chrome) |
 
-Not captured: members page (403 for guest viewer).
