@@ -33,3 +33,5 @@ mind was asked cut at 500 characters; now only the copy sent to classify is cut.
 - Province link: covered by `features/home/__tests__/queries.test.ts` (`isHomeOwner`); the demo home has a province,
   so the unset branch was not seen live.
 - Local state restored after the checks: the guest's Wappi consent turned back off, its test conversation deleted.
+- Final tree (2baf95a): `pnpm turbo run build --filter=dashboard --filter=web` 2/2 successful. Verify: one run exited 1
+  without a failing test in its output; the rerun (and the run before the commit) passed, Tasks 17/17, no diff/cmp output.
