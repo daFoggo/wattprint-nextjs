@@ -9,6 +9,7 @@ import {
   ConsentSchema,
   ConversationSchema,
   ConversationSummarySchema,
+  ReplyVerdictSchema,
   TranscriptSchema,
   type Purpose,
 } from "./schemas"
@@ -146,6 +147,20 @@ export async function transcribe(
       method: "POST",
       body: audio,
       headers: { "Content-Type": contentType },
+    })
+  )
+}
+
+/** What a spoken reply means for one pending card; runs nothing. */
+export async function classifyReply(
+  token: string,
+  body: { transcript: string; action_id: string; locale: "vi" | "en" }
+) {
+  return ReplyVerdictSchema.parse(
+    await apiFetch("/copilot/voice/classify-reply", {
+      token,
+      method: "POST",
+      ...json(body),
     })
   )
 }

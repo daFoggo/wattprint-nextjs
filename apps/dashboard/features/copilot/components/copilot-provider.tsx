@@ -22,7 +22,7 @@ import {
   setConsentAction,
   updateConversationAction,
 } from "../actions"
-import type { ActionResult, Message, Purpose, Thread } from "../schemas"
+import type { Action, ActionResult, Message, Purpose, Thread } from "../schemas"
 import {
   createCopilotStore,
   type Consents,
@@ -69,6 +69,8 @@ type CopilotState = {
     actionId: string,
     verb: "confirm" | "cancel" | "undo"
   ) => Promise<string | null>
+  /** The cards of an answer in the open conversation as they stand now (read at call time, not at render). */
+  actionsOf: (messageId: string) => Action[]
   select: (id?: string) => void
   loadThreads: () => void
   rename: (id: string, title: string) => void
@@ -575,6 +577,13 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
 
   const value: CopilotState = {
     runAction,
+    actionsOf: (messageId) => {
+      const { threads: all, activeId: open } = store.getState()
+      const message = all
+        .find((th) => th.id === open)
+        ?.messages?.find((m) => m.id === messageId)
+      return message?.role === "assistant" ? (message.actions ?? []) : []
+    },
     threads,
     loaded,
     active,

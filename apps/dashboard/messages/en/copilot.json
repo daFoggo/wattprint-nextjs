@@ -174,7 +174,17 @@
     "tooLong": "The recording is too long. Try a shorter one.",
     "failed": "Didn't catch that; try again.",
     "blocked": "The microphone is blocked. Allow it in your browser's site settings, then try again.",
-    "close": "Close"
+    "close": "Close",
+    "confirm": {
+      "ask": "{title}. Say confirm or cancel.",
+      "askAgain": "I didn't catch that. Confirm or cancel?",
+      "tap": "This one needs a tap. Press Confirm on the card.",
+      "leave": "Tap the card to confirm or cancel.",
+      "done": "Done.",
+      "cancelled": "Okay, cancelled.",
+      "failed": "That didn't work. You can try the card.",
+      "tapAsk": "{title}. Press Confirm on the card to do this."
+    }
   },
   "suggestions": {
     "devices": "Which device uses the most power?",

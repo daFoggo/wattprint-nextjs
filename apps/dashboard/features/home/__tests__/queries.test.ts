@@ -20,6 +20,7 @@ import {
   getPreferences,
   getProvinces,
   isDemoViewer,
+  isHomeOwner,
 } from "../queries"
 
 const noHome = () => new ApiError(404, "none", { code: "home_not_found" })
@@ -40,6 +41,15 @@ describe("home queries", () => {
     await expect(isDemoViewer()).resolves.toBe(false)
     server.fetchHome.mockRejectedValueOnce(noHome())
     await expect(isDemoViewer()).resolves.toBe(false)
+  })
+
+  it("knows the owner, the only role that may change the home (members and viewers may not)", async () => {
+    server.fetchHome.mockResolvedValueOnce({ role: "owner" })
+    await expect(isHomeOwner()).resolves.toBe(true)
+    server.fetchHome.mockResolvedValueOnce({ role: "member" })
+    await expect(isHomeOwner()).resolves.toBe(false)
+    server.fetchHome.mockRejectedValueOnce(noHome())
+    await expect(isHomeOwner()).resolves.toBe(false)
   })
 
   it("pairs the home with the preferences, and gives none without a home", async () => {

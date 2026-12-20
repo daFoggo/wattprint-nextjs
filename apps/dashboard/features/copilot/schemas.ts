@@ -275,6 +275,13 @@ export const ConsentSchema = z.object({
 })
 export type Purpose = z.infer<typeof ConsentSchema>["purpose"]
 
+/** POST /copilot/voice/classify-reply: what a spoken reply means for one card. */
+export const ReplyVerdictSchema = z.object({
+  label: z.enum(["confirm", "cancel", "modify", "unclear", "needs_tap"]),
+  confidence: z.number(),
+  modify_hint: z.string().nullish(),
+})
+
 export const TranscriptSchema = z.object({
   text: z.string(),
   language: z.string().nullable(),

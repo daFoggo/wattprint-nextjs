@@ -20,6 +20,9 @@ export const getHome = cache(async () => {
 /** A demo visitor: the backend refuses its writes to the home, so the pages leave out their controls. */
 export const isDemoViewer = async () => (await getHome())?.role === "viewer"
 
+/** Only the owner may change the home (its province, say), as in the app; members and demo viewers may not. */
+export const isHomeOwner = async () => (await getHome())?.role === "owner"
+
 /** The home and this account's choices, fresh per request. Null when the account has no home. */
 export const getHomeSettings = cache(async () => {
   const { accessToken } = await requirePermission("account:view")

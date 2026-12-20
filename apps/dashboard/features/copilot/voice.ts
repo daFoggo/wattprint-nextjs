@@ -1,4 +1,4 @@
-import { TranscriptSchema } from "./schemas"
+import { ReplyVerdictSchema, TranscriptSchema } from "./schemas"
 
 // Voice goes through the backend, never the browser's speech services.
 
@@ -43,6 +43,27 @@ export async function transcribeAudio(
     throw new VoiceError(body?.code ?? "error")
   }
   return TranscriptSchema.parse(await res.json()).text
+}
+
+/** What a spoken reply means for one pending card (voice-confirm.ts acts on it). */
+export async function classifyReply(
+  transcript: string,
+  actionId: string,
+  lang: string,
+  signal: AbortSignal
+) {
+  const res = await fetch("/api/copilot/voice/classify-reply", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      transcript,
+      action_id: actionId,
+      locale: lang === "en" ? "en" : "vi",
+    }),
+    signal,
+  })
+  if (!res.ok) throw new VoiceError("classify")
+  return ReplyVerdictSchema.parse(await res.json())
 }
 
 /** Where Wappi's voice reads a stored answer: an MP3 stream an <audio> plays as it arrives, sentence by sentence. */

@@ -11,8 +11,8 @@ Route trang web dưới `W app/[locale]/(dashboard)/(pages)/dashboard/` viết l
 
 | | Số tính năng |
 | --- | --- |
-| Cả hai | 53 |
-| Chỉ app | 3 (1 có chủ đích: đăng ký thiết bị đẩy) |
+| Cả hai | 54 |
+| Chỉ app | 2 (1 có chủ đích: đăng ký thiết bị đẩy) |
 | Web có một phần | 0 |
 | Không bên nào | 3 |
 | Chỉ web | 0 |
@@ -22,7 +22,7 @@ quyền riêng tư, giao diện sáng tối, thành viên, kế hoạch, hộ t�
 là hộp thư thông báo và xác nhận thẻ Wappi bằng giọng. Hộp thư kéo theo hai loại tin chỉ đi qua kênh đẩy (nhắc kế hoạch,
 đề xuất chủ động của Wappi): người chỉ dùng web không bao giờ thấy hai loại này.
 
-Cập nhật 2026-12-20: web đã có hộp thư (`docs/work/2026-12-20-notification-inbox/spec.md`), nên #1 và #2 xong. Còn #3.
+Cập nhật 2026-12-20: web đã có hộp thư (`docs/work/2026-12-20-notification-inbox/spec.md`), nên #1 và #2 xong. Sau đó #3 và #4 cũng xong (`docs/work/2026-12-20-web-parity-followups/spec.md`).
 
 Text2SQL không qua gateway (`envoy.yaml` không có route tới service này), nên không tính.
 
@@ -86,7 +86,7 @@ Text2SQL không qua gateway (`envoy.yaml` không có route tới service này), 
 | Wappi | Lịch sử: tìm, đổi tên, ghim, xoá | `GET/PATCH/DELETE /copilot/conversations[/{id}]` | W `features/copilot/components/copilot-workspace.tsx:41`, `features/copilot/server.ts:21-64` | A `features/copilot/api.ts:23-57`, `screens/wappi/components/conversation-sheet.tsx` | Cả hai | |
 | Wappi | Đánh giá câu trả lời | `PUT /copilot/messages/{id}/feedback` | W `features/copilot/server.ts:74` | A `features/copilot/api.ts:60` | Cả hai | |
 | Wappi | Giọng: ghi âm thành chữ, đọc câu trả lời, rảnh tay | `POST /copilot/voice/transcribe`, `POST …/speak`, `GET /copilot/messages/{id}/speech` | W `features/copilot/server.ts:144,159,174`, `features/copilot/components/voice-mode.tsx` | A `features/copilot/api.ts:94,120,131`, `app/(app)/wappi/voice.tsx` | Cả hai | |
-| Wappi | Xác nhận thẻ bằng giọng | `POST /copilot/voice/classify-reply` | không có | A `features/copilot/api.ts:174`, `features/copilot/voice/use-voice-session.ts` | Chỉ app | Web ở chế độ giọng vẫn phải bấm thẻ |
+| Wappi | Xác nhận thẻ bằng giọng | `POST /copilot/voice/classify-reply` | W `app/api/copilot/voice/classify-reply/route.ts`, `features/copilot/voice-confirm.ts`, `features/copilot/components/voice-mode.tsx` | A `features/copilot/api.ts:174`, `features/copilot/voice/use-voice-session.ts` | Cả hai | |
 | Wappi | Đề xuất chủ động khi theo dõi tiền chạm ngưỡng | hội thoại do copilot tạo (`services/proactive.py`) + dòng `wappi` kênh `push` | W hộp thư mở đúng hội thoại (`/dashboard/copilot?conversation=<id>`) | A hộp thư mở đúng hội thoại (`conversation_id`) | Cả hai | Đề xuất hết hạn sau `SYSTEM_PROPOSAL_TTL_HOURS` |
 | Wappi | Lệnh giao diện từ Wappi (đổi theme, ngôn ngữ, mở trang) | SSE `ui` commands | W `features/copilot/components/ui-commands.tsx` | A `features/copilot/actions/ui-command.ts` | Cả hai | |
 
@@ -97,7 +97,7 @@ Text2SQL không qua gateway (`envoy.yaml` không có route tới service này), 
 | Chủ nhà | Sửa nhà, mời, đổi mức dữ liệu (W `features/home/components/home-settings.tsx:49`, `features/privacy/components/members.tsx:49`) | `isOwner = role === 'owner' && !isDemo` (A `screens/settings/home-screen.tsx:98`) | App thêm điều kiện `!isDemo`; chỉ khác khi tài khoản chủ của nhà demo đăng nhập |
 | Thành viên | Xem danh sách, rời nhà (W `members.tsx:201`) | Rời nhà khi không phải nhà demo (A `home-screen.tsx:157`) | Không |
 | Người xem (demo) | Ẩn đã xem, phản hồi, theo dõi (W `…/dashboard/alerts/page.tsx:101`, `devices/[id]/page.tsx:225`) | `canWrite = role !== 'viewer'` (A `screens/alerts/alerts-screen.tsx:52`, `device-detail-screen.tsx:62`); `add-watch` chuyển hướng (A `add-watch-screen.tsx:101`) | Không |
-| Người xem | Thấy link "đặt tỉnh" trên ô thời tiết với mọi vai trò (W `…/dashboard/page.tsx:146`) | Chỉ chủ nhà được đặt tỉnh (A `screens/now/now-screen.tsx:160`) | Web dẫn người không phải chủ nhà tới trang họ không sửa được |
+| Người xem | Link "đặt tỉnh" trên ô thời tiết chỉ hiện với chủ nhà (W `…/dashboard/page.tsx`, `isHomeOwner`) | Chỉ chủ nhà được đặt tỉnh (A `screens/now/now-screen.tsx:160`) | Không |
 | Khách demo | Chặn ở server action (W `features/auth/account-actions.ts`, `isGuest`) | Tắt nút và hiện gợi ý (A `screens/settings/components/account-details.tsx:95`, `notifications-screen.tsx:107`) | Không về kết quả |
 
 ## Khoảng trống của web (xếp theo giá trị)

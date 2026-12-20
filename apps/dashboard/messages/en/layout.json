@@ -10,7 +10,8 @@
     "alerts": "Alerts",
     "notifications": "Notifications",
     "plan": "Savings plan",
-    "history": "Past plans"
+    "history": "Past plans",
+    "members": "Members"
   },
   "account": "Account",
   "accountLabel": "Account: {name}",

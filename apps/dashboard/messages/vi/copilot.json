@@ -174,7 +174,17 @@
     "tooLong": "Bản ghi dài quá, hãy nói ngắn hơn.",
     "failed": "Chưa nghe rõ, thử lại nhé.",
     "blocked": "Micro đang bị chặn. Cho phép micro trong cài đặt trang của trình duyệt rồi thử lại.",
-    "close": "Đóng"
+    "close": "Đóng",
+    "confirm": {
+      "ask": "{title}. Nói Xác nhận hoặc Huỷ.",
+      "askAgain": "Mình chưa nghe rõ. Xác nhận hay huỷ?",
+      "tap": "Việc này cần bạn bấm. Hãy bấm Xác nhận trên thẻ.",
+      "leave": "Bạn bấm vào thẻ để xác nhận hoặc huỷ.",
+      "done": "Xong rồi.",
+      "cancelled": "Đã huỷ.",
+      "failed": "Chưa làm được. Bạn thử lại bằng nút trên thẻ.",
+      "tapAsk": "{title}. Hãy bấm Xác nhận trên thẻ để làm việc này."
+    }
   },
   "suggestions": {
     "devices": "Thiết bị nào tốn điện nhất?",

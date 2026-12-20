@@ -10,7 +10,8 @@
     "alerts": "Cảnh báo",
     "notifications": "Thông báo",
     "plan": "Kế hoạch tiết kiệm",
-    "history": "Kế hoạch trước đây"
+    "history": "Kế hoạch trước đây",
+    "members": "Thành viên"
   },
   "account": "Tài khoản",
   "accountLabel": "Tài khoản: {name}",

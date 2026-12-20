@@ -24,12 +24,13 @@ import {
   acknowledgeAlertAction,
   sendAlertFeedbackAction,
 } from "@/features/insight/actions"
-import { isDemoViewer } from "@/features/home/queries"
+import { isDemoViewer, isHomeOwner } from "@/features/home/queries"
 import { AlertList } from "@/features/insight/components/alert-list"
 import { getAlertPage, getWatches } from "@/features/insight/queries"
 import { isWatched } from "@/features/insight/schemas"
 import { WeatherCard } from "@/features/weather/components/weather-card"
 import { getWeather } from "@/features/weather/queries"
+import { SETTINGS_PATH } from "@/config/routes"
 import { requirePermission } from "@/lib/dal"
 import { isExpectedDataError } from "@/lib/errors"
 
@@ -137,14 +138,18 @@ async function ByDay() {
   ) : null
 }
 
-/** The weather at the home's province; with none set, a link to set it. With the weather down, HideOnError hides it. */
+/**
+ * The weather at the home's province; with none set, the owner gets a link to set it (others cannot change the home, so
+ * they see nothing, as in the app). With the weather down, HideOnError hides it.
+ */
 async function Weather() {
-  const [weather, t] = await Promise.all([
+  const [weather, owner, t] = await Promise.all([
     getLocale().then(getWeather),
+    isHomeOwner(),
     getTranslations("weather"),
   ])
   if (weather === "unset")
-    return <PillLink href="/dashboard/settings">{t("unset")}</PillLink>
+    return owner ? <PillLink href={SETTINGS_PATH}>{t("unset")}</PillLink> : null
   return weather ? <WeatherCard weather={weather} /> : null
 }
 
