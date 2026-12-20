@@ -30,3 +30,23 @@ the panel through its own `<Suspense>` (`InboxCount`). Checked live.
 - Live, local stack, demo guest "REFIT House 2": groups, tabs, per-row and all reads with badge following, expand in place,
   links (alerts, Wappi conversation), account panel rows and count, 375 px light theme without horizontal scroll.
 - Not run: production; the failure toast live (covered by `inbox-panel.test.tsx`).
+
+## Follow-up change (base bf71f8b): mobile header inbox, empty panel
+
+### R1 (full)
+Snapshot 3426dab. must=0 should=1 minor=1.
+1. Should: `HeaderInbox`'s `aria-label` hid the unread count from screen readers. Fix: the name is an sr-only span inside
+   the link; the browser's accessibility tree reads "Thông báo … 1 tin chưa đọc". Markup only, checked live, no unit test.
+2. Minor: en `unreadCount` plural with identical branches. Fix: `"{count} unread"`.
+Declined to judge in R1 (Wappi's page had no mobile inbox icon): added it.
+
+### R2 (scoped)
+Snapshot c11e0ec. Both addressed, no new breakage. Verdict: ship.
+
+### Checks
+- Empty panel shows only EmptyState: `inbox-panel.test.tsx` (failed first).
+- Live: header icon and dot below md on pages and Wappi, hidden from 768 px; 375/768/1024/1440 without horizontal scroll,
+  dark and light; notification service stopped: a failed read rolls back with the toast, Overview loads without the dot,
+  the inbox page shows the app's shared error page (same as every page whose main read fails). Service restarted.
+- Local test rows removed after the checks.
+- `pnpm check` + skills diff + routing cmp: Tasks 17/17, no diff output.

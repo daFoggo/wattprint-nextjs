@@ -69,4 +69,10 @@ describe("InboxPanel", () => {
     await waitFor(() => expect(toastError).toHaveBeenCalledWith("readFailed"))
     expect(screen.getAllByRole("button", { name: "markRead" })).toHaveLength(2)
   })
+
+  it("shows only the empty state when there are no notifications", () => {
+    render(<InboxPanel entries={[]} markRead={vi.fn()} markAllRead={vi.fn()} />)
+    expect(screen.getByText("emptyTitle")).toBeTruthy()
+    expect(screen.queryByText("tabs.all")).toBeNull()
+  })
 })

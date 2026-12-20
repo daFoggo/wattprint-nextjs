@@ -23,5 +23,6 @@
   "caughtUpTitle": "Bạn đã đọc hết",
   "caughtUpDescription": "Tin mới sẽ hiện ở đây.",
   "inboxLink": "Hộp thư thông báo",
-  "readFailed": "Chưa lưu được, thử lại sau."
+  "readFailed": "Chưa lưu được, thử lại sau.",
+  "unreadCount": "{count} tin chưa đọc"
 }

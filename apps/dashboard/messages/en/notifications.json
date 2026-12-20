@@ -23,5 +23,6 @@
   "caughtUpTitle": "You're all caught up",
   "caughtUpDescription": "New notifications show up here.",
   "inboxLink": "Notification inbox",
-  "readFailed": "Couldn't save that. Try again later."
+  "readFailed": "Couldn't save that. Try again later.",
+  "unreadCount": "{count} unread"
 }

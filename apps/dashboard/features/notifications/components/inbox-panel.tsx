@@ -108,6 +108,18 @@ export function InboxPanel({
     await markAllRead().catch(() => undo(ids))
   }
 
+  // Nothing ever arrived: tabs and mark all read have nothing to act on.
+  if (!entries.length) {
+    return (
+      <section className="rounded-3xl border bg-background p-4 md:p-5">
+        <EmptyState
+          title={t("emptyTitle")}
+          description={t("emptyDescription")}
+        />
+      </section>
+    )
+  }
+
   return (
     <section className="flex flex-col gap-3 rounded-3xl border bg-background p-2 md:p-3">
       <div className="flex flex-wrap items-center gap-2 p-2">

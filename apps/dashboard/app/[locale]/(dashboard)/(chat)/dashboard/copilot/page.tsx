@@ -3,6 +3,7 @@ import { Suspense } from "react"
 import { getTranslations } from "next-intl/server"
 
 import { MainHeaderStart } from "@/components/layout/header/main-header-start"
+import { HeaderInbox } from "../../../_components/session-nav"
 import { CopilotWorkspace } from "@/features/copilot/components/copilot-workspace"
 import { requirePermission } from "@/lib/dal"
 
@@ -24,8 +25,9 @@ async function Guard() {
 export default function CopilotPage() {
   return (
     <main className="flex h-svh min-w-0 flex-1 flex-col gap-3 p-2 md:pl-0">
-      <div className="px-2 md:hidden">
+      <div className="flex items-center justify-between px-2 md:hidden">
         <MainHeaderStart />
+        <HeaderInbox />
       </div>
       <Suspense fallback={null}>
         <Guard />

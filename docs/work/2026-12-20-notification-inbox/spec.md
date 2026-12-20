@@ -33,3 +33,9 @@ cards (audit gap #3, separate change).
 
 - `refresh()` from a Server Action must re-render the layout's sidebar badge, not only the page. Checked live.
 - Marking read and navigating in one click: the action must not be lost when the Link navigates.
+
+## Follow-up (owner: "no limitations left locally"), base bf71f8b
+
+8. Below md the sidebar badge sits in a closed sheet, so the main header carries an inbox icon (md:hidden) with a dot when
+   something is unread, as the app's header does. The icon renders at once; the dot streams in.
+9. With no notifications at all, the panel shows only the empty state (no tabs, no mark all read).

@@ -5,6 +5,8 @@ import { MainHeaderStart } from "@/components/layout/header/main-header-start"
 import { Stagger } from "@/components/shared/stagger"
 import { CopilotToggle } from "@/features/copilot/components/copilot-entry"
 
+import { HeaderInbox } from "../_components/session-nav"
+
 /** The main column of the dashboard's pages: no header bar, the breadcrumb sits just above the page head and the page
  * scrolls with the document. Wappi's page has its own column ((chat)). */
 export default function PagesLayout({
@@ -21,7 +23,8 @@ export default function PagesLayout({
           {crumbs}
         </Suspense>
         {/* A box for ml-auto: the toggle's tooltip wraps the button. */}
-        <div className="ml-auto shrink-0">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          <HeaderInbox />
           <Suspense fallback={null}>
             <CopilotToggle />
           </Suspense>
