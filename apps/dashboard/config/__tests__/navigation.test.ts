@@ -8,6 +8,7 @@ import {
   NAV_SCOPES,
   resolveScope,
   sectionsFor,
+  withBadges,
   type NavScope,
 } from "../navigation"
 
@@ -85,6 +86,24 @@ describe("filterNav", () => {
     const none = filterNav(SCOPES, () => false)
     expect(none).toHaveLength(SCOPES.length)
     expect(none.every((scope) => scope.sections.length === 0)).toBe(true)
+  })
+})
+
+describe("withBadges", () => {
+  it("puts a count on the matching link only, in groups too", () => {
+    const links = (scopes: NavScope[]) =>
+      scopes.flatMap((scope) =>
+        scope.sections.flatMap((section) =>
+          section.entries.flatMap((e) => ("items" in e ? e.items : [e]))
+        )
+      )
+    const badged = links(
+      withBadges(SCOPES, { "/dashboard/notifications": "3" })
+    )
+    expect(badged.filter((l) => l.badge)).toEqual([
+      expect.objectContaining({ href: "/dashboard/notifications", badge: "3" }),
+    ])
+    expect(links(SCOPES).some((l) => l.badge)).toBe(false)
   })
 })
 

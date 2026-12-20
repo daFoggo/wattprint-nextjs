@@ -1,0 +1,27 @@
+{
+  "title": "Thông báo",
+  "description": "Mọi tin WattPrint đã gửi bạn, qua email hay điện thoại: cảnh báo, bậc giá, tổng kết tuần, nhắc kế hoạch và gợi ý của Wappi.",
+  "readAll": "Đánh dấu đã đọc hết",
+  "settings": "Cài đặt thông báo",
+  "unread": "Chưa đọc",
+  "groups": {
+    "today": "Hôm nay",
+    "yesterday": "Hôm qua",
+    "older": "Trước đó"
+  },
+  "kinds": {
+    "wappi": "Wappi gợi ý",
+    "plan_checkin": "Nhắc kế hoạch"
+  },
+  "emptyTitle": "Chưa có thông báo",
+  "emptyDescription": "Khi có cảnh báo, sắp lên bậc giá hay tổng kết tuần, tin sẽ hiện ở đây.",
+  "tabs": {
+    "unread": "Chưa đọc",
+    "all": "Tất cả"
+  },
+  "markRead": "Đánh dấu đã đọc: {title}",
+  "caughtUpTitle": "Bạn đã đọc hết",
+  "caughtUpDescription": "Tin mới sẽ hiện ở đây.",
+  "inboxLink": "Hộp thư thông báo",
+  "readFailed": "Chưa lưu được, thử lại sau."
+}

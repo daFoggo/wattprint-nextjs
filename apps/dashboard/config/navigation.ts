@@ -7,6 +7,7 @@ import {
   ALERTS_PATH,
   PLAN_PATH,
   DEVICES_PATH,
+  INBOX_PATH,
   SETTINGS_PATH,
   STATISTICS_PATH,
 } from "@/config/routes"
@@ -16,7 +17,14 @@ import {
  * components) because `entries` cross from a Server Component to the client `NavTree`.
  */
 export type NavIconName =
-  "overview" | "statistics" | "devices" | "alerts" | "plan" | "bill" | "settings"
+  | "overview"
+  | "statistics"
+  | "devices"
+  | "alerts"
+  | "inbox"
+  | "plan"
+  | "bill"
+  | "settings"
 
 export type NavLink = {
   /** Message key in `layout.nav`, translated at render; unknown keys show as is. */
@@ -94,6 +102,12 @@ export const NAV_SCOPES: NavScope[] = [
             title: "bill",
             href: BILL_PATH,
             icon: "bill",
+            permission: "account:view",
+          },
+          {
+            title: "notifications",
+            href: INBOX_PATH,
+            icon: "inbox",
             permission: "account:view",
           },
           {
@@ -193,6 +207,26 @@ export function filterNav(
       })
       return entries.length ? [{ ...section, entries }] : []
     }),
+  }))
+}
+
+/** Sets `badge` on the links whose href is a key of `badges` (counts known only at render time). */
+export function withBadges(
+  scopes: NavScope[],
+  badges: Record<string, string>
+): NavScope[] {
+  const badge = (link: NavLink): NavLink =>
+    link.href in badges ? { ...link, badge: badges[link.href] } : link
+  return scopes.map((scope) => ({
+    ...scope,
+    sections: scope.sections.map((section) => ({
+      ...section,
+      entries: section.entries.map((entry) =>
+        "items" in entry
+          ? { ...entry, items: entry.items.map(badge) }
+          : badge(entry)
+      ),
+    })),
   }))
 }
 

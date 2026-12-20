@@ -25,6 +25,7 @@ export const DASHBOARD_CLIENT_NAMESPACES = [
   "insight.auto",
   "insight.devices",
   "insight.watches",
+  "notifications",
   "plan",
   "privacy",
   "weather",

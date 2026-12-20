@@ -18,6 +18,8 @@ export const GUEST_EMAIL_DOMAIN = "guest.wattprint.local"
 export const STATISTICS_PATH = "/dashboard/statistics"
 export const DEVICES_PATH = "/dashboard/devices"
 export const ALERTS_PATH = "/dashboard/alerts"
+/** The inbox; `NOTIFICATIONS_PATH` is its settings. */
+export const INBOX_PATH = "/dashboard/notifications"
 export const PLAN_PATH = "/dashboard/plan"
 export const PLAN_HISTORY_PATH = "/dashboard/plan/history"
 export const planPath = (id: string) => `${PLAN_PATH}/${encodeURIComponent(id)}`

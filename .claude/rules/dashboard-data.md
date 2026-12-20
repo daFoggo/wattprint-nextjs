@@ -14,6 +14,8 @@ Source of truth: docs/adding-a-feature.md §1–4, §8 and docs/data-fetching.md
   logged: they only mark ended watch widgets, so their outage must not stop the chat from opening.
   Exception: away periods (`features/energy/queries.ts` `getAwayPeriods`) become `[]`,
   logged: they only draw shaded bands on energy history charts and swap the Overview bill tile's vs-usual chip for an away label, so a missing or failed away request must never show an error state.
+  Exception: the sidebar's unread notification count (`features/notifications/queries.ts` `getUnreadCount`) becomes 0,
+  logged: it only decorates the inbox link, so the notification service being down must not break the sidebar.
 - `server.ts` parses every response with the Zod DTO and returns only the fields the UI needs. Unknown endpoint: read the OpenAPI export (`wattprint-fastapi/services/core/scripts/export_openapi.py`; the gateway does not serve `/openapi.json`), never guess.
 - Authorize next to the data (`requirePermission` / `verifySession` in the query or action), never in a layout.
 - Actions are public endpoints: authorize → Zod-validate → write → `refresh()` → `redirect`.

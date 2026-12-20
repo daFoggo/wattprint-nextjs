@@ -9,7 +9,7 @@ export function linkButton({
   size = "lg",
   className,
 }: {
-  variant?: "primary" | "outline"
+  variant?: "primary" | "outline" | "ghost"
   size?: "md" | "lg"
   className?: string
 } = {}) {
@@ -21,7 +21,9 @@ export function linkButton({
     "focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
     variant === "primary"
       ? "bg-primary text-primary-foreground hover:bg-primary/90"
-      : "text-foreground ring-1 ring-border ring-inset hover:bg-accent",
+      : variant === "ghost"
+        ? "text-muted-foreground hover:bg-accent hover:text-foreground"
+        : "text-foreground ring-1 ring-border ring-inset hover:bg-accent",
     className
   )
 }

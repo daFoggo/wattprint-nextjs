@@ -1,0 +1,27 @@
+{
+  "title": "Notifications",
+  "description": "Everything WattPrint sent you, by email or to your phone: alerts, tariff tiers, weekly summaries, plan check-ins and Wappi's suggestions.",
+  "readAll": "Mark all read",
+  "settings": "Notification settings",
+  "unread": "Unread",
+  "groups": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "older": "Earlier"
+  },
+  "kinds": {
+    "wappi": "Wappi suggests",
+    "plan_checkin": "Plan check-in"
+  },
+  "emptyTitle": "No notifications yet",
+  "emptyDescription": "Alerts, tier warnings and weekly summaries show up here when they arrive.",
+  "tabs": {
+    "unread": "Unread",
+    "all": "All"
+  },
+  "markRead": "Mark read: {title}",
+  "caughtUpTitle": "You're all caught up",
+  "caughtUpDescription": "New notifications show up here.",
+  "inboxLink": "Notification inbox",
+  "readFailed": "Couldn't save that. Try again later."
+}

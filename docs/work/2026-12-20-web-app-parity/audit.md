@@ -11,9 +11,9 @@ Route trang web dưới `W app/[locale]/(dashboard)/(pages)/dashboard/` viết l
 
 | | Số tính năng |
 | --- | --- |
-| Cả hai | 50 |
-| Chỉ app | 5 (1 có chủ đích: đăng ký thiết bị đẩy) |
-| Web có một phần | 1 (đề xuất chủ động của Wappi) |
+| Cả hai | 53 |
+| Chỉ app | 3 (1 có chủ đích: đăng ký thiết bị đẩy) |
+| Web có một phần | 0 |
 | Không bên nào | 3 |
 | Chỉ web | 0 |
 
@@ -21,6 +21,8 @@ Phần lớn điều chủ project nghi là web thiếu thì web đã có: theo 
 quyền riêng tư, giao diện sáng tối, thành viên, kế hoạch, hộ tương tự, điện chờ, mẹo thiết bị. Khoảng trống thật của web
 là hộp thư thông báo và xác nhận thẻ Wappi bằng giọng. Hộp thư kéo theo hai loại tin chỉ đi qua kênh đẩy (nhắc kế hoạch,
 đề xuất chủ động của Wappi): người chỉ dùng web không bao giờ thấy hai loại này.
+
+Cập nhật 2026-12-20: web đã có hộp thư (`docs/work/2026-12-20-notification-inbox/spec.md`), nên #1 và #2 xong. Còn #3.
 
 Text2SQL không qua gateway (`envoy.yaml` không có route tới service này), nên không tính.
 
@@ -53,8 +55,8 @@ Text2SQL không qua gateway (`envoy.yaml` không có route tới service này), 
 | Riêng tư | Xuất dữ liệu JSON | `GET /users/me`, `/homes/current`, `/users/me/preferences`, `/users/me/consents` | W `app/dashboard/settings/privacy/export/route.ts`, `features/privacy/server.ts:101-114` | A `features/privacy/api.ts:67-76` | Cả hai | |
 | Riêng tư | Xoá mọi hội thoại | `DELETE /copilot/conversations` | W `features/copilot/server.ts:63` | A `features/copilot/api.ts:54` | Cả hai | |
 | Thông báo | 3 công tắc: bất thường, sắp lên bậc, tổng kết tuần | `GET/PATCH /users/me/preferences` | W `features/home/server.ts:31,40`, `…/dashboard/settings/notifications/page.tsx` | A `features/notifications/api.ts:16,36`, `screens/settings/notifications-screen.tsx` | Cả hai | Một bộ công tắc áp cho cả email và đẩy (decisions.md D2) |
-| Thông báo | Hộp thư thông báo, chấm chưa đọc | `GET /notifications` | không có | A `features/notifications/api.ts:22`, `screens/notifications/notifications-screen.tsx`, `screens/layout/app-header.tsx:33` | Chỉ app | Danh sách gồm cả dòng kênh `email` (`USER_CHANNELS = ("email","push")`, notification `services/notification.py:13`), nên web dùng được |
-| Thông báo | Đánh dấu đã đọc một, tất cả | `POST /notifications/{id}/read`, `POST /notifications/read-all` | không có | A `features/notifications/api.ts:26` | Chỉ app | |
+| Thông báo | Hộp thư thông báo, chấm chưa đọc | `GET /notifications` | W `features/notifications/server.ts`, `…/dashboard/notifications/page.tsx`, badge ở `session-nav.tsx` | A `features/notifications/api.ts:22`, `screens/notifications/notifications-screen.tsx`, `screens/layout/app-header.tsx:33` | Cả hai | Danh sách gồm cả dòng kênh `email` (`USER_CHANNELS = ("email","push")`, notification `services/notification.py:13`), nên web dùng được |
+| Thông báo | Đánh dấu đã đọc một, tất cả | `POST /notifications/{id}/read`, `POST /notifications/read-all` | W `features/notifications/actions.ts` | A `features/notifications/api.ts:26` | Cả hai | |
 | Thông báo | Đăng ký thiết bị nhận đẩy | `PUT/DELETE /notifications/devices` | không áp dụng | A `lib/auth/session.ts:171,179` | Chỉ app | Có chủ đích (FCM) |
 | Thông báo | Gửi thử | `POST /notifications/test` | không có | không có | Không bên nào | Chỉ để kiểm thử (spec §5) |
 | Thông báo | Xoá thông báo | không có endpoint | không có | không có | Không bên nào | Backend chưa có route xoá |
@@ -85,7 +87,7 @@ Text2SQL không qua gateway (`envoy.yaml` không có route tới service này), 
 | Wappi | Đánh giá câu trả lời | `PUT /copilot/messages/{id}/feedback` | W `features/copilot/server.ts:74` | A `features/copilot/api.ts:60` | Cả hai | |
 | Wappi | Giọng: ghi âm thành chữ, đọc câu trả lời, rảnh tay | `POST /copilot/voice/transcribe`, `POST …/speak`, `GET /copilot/messages/{id}/speech` | W `features/copilot/server.ts:144,159,174`, `features/copilot/components/voice-mode.tsx` | A `features/copilot/api.ts:94,120,131`, `app/(app)/wappi/voice.tsx` | Cả hai | |
 | Wappi | Xác nhận thẻ bằng giọng | `POST /copilot/voice/classify-reply` | không có | A `features/copilot/api.ts:174`, `features/copilot/voice/use-voice-session.ts` | Chỉ app | Web ở chế độ giọng vẫn phải bấm thẻ |
-| Wappi | Đề xuất chủ động khi theo dõi tiền chạm ngưỡng | hội thoại do copilot tạo (`services/proactive.py`) + dòng `wappi` kênh `push` | W thấy hội thoại trong lịch sử, không có tín hiệu | A hộp thư mở đúng hội thoại (`conversation_id`) | Web một phần | Đề xuất hết hạn sau `SYSTEM_PROPOSAL_TTL_HOURS`; web không báo nên dễ bỏ lỡ |
+| Wappi | Đề xuất chủ động khi theo dõi tiền chạm ngưỡng | hội thoại do copilot tạo (`services/proactive.py`) + dòng `wappi` kênh `push` | W hộp thư mở đúng hội thoại (`/dashboard/copilot?conversation=<id>`) | A hộp thư mở đúng hội thoại (`conversation_id`) | Cả hai | Đề xuất hết hạn sau `SYSTEM_PROPOSAL_TTL_HOURS` |
 | Wappi | Lệnh giao diện từ Wappi (đổi theme, ngôn ngữ, mở trang) | SSE `ui` commands | W `features/copilot/components/ui-commands.tsx` | A `features/copilot/actions/ui-command.ts` | Cả hai | |
 
 ## Quyền theo vai trò
